@@ -66,13 +66,13 @@ const keAturan = (r: AturanRow): AturanServis => ({
 
 // ---------- Penanganan error ----------
 
-interface GalatSupabase {
+export interface GalatSupabase {
   message: string;
   code?: string;
 }
 
 // Mengubah error Supabase/PostgreSQL menjadi pesan yang mudah dipahami
-function buatError(galat: GalatSupabase): Error {
+export function buatError(galat: GalatSupabase): Error {
   const pesan = galat.message.toLowerCase();
 
   if (galat.code === 'PGRST205' || galat.code === '42P01' || pesan.includes('schema cache')) {
