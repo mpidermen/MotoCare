@@ -1,8 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import * as ImagePicker from 'expo-image-picker';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -15,6 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MotoColors, StatusColors } from '@/constants/motocare-theme';
 import { useMotoCare } from '@/context/motocare-context';
 import { formatKm, tanggalHariIni } from '@/data/motocare';
+import { hapusFotoServis, unggahFotoServis } from '@/services/motocare-db';
 
 // Halaman /tambah-servis (tampil sebagai modal). Bisa dibuka dengan /tambah-servis?jenis=...
 export default function TambahServisScreen() {
@@ -27,6 +30,7 @@ export default function TambahServisScreen() {
   const [loading, setLoading] = useState(false);
   const [kilometer, setKilometer] = useState('');
   const [catatan, setCatatan] = useState('');
+  const [foto, setFoto] = useState<ImagePicker.ImagePickerAsset | null>(null);
 
   // Kilometer servis tertinggi untuk JENIS yang sedang dipilih (0 = jenis ini belum pernah dicatat).
   // Servis baru jenis ini tidak boleh di bawah angka tersebut. Berubah otomatis saat jenis diganti.
@@ -47,6 +51,31 @@ export default function TambahServisScreen() {
   const tampilkanError = (judul: string, pesan: string) => {
     setPesanError(`${judul}: ${pesan}`);
     Alert.alert(judul, pesan);
+  };
+
+  const pilihDariGaleri = async () => {
+    const hasil = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [4, 3],
+      quality: 0.75,
+    });
+    if (!hasil.canceled && hasil.assets[0]) setFoto(hasil.assets[0]);
+  };
+
+  const ambilFoto = async () => {
+    const izin = await ImagePicker.requestCameraPermissionsAsync();
+    if (!izin.granted) {
+      Alert.alert('Izin kamera diperlukan', 'Izinkan akses kamera untuk mengambil foto dokumentasi servis.');
+      return;
+    }
+    const hasil = await ImagePicker.launchCameraAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [4, 3],
+      quality: 0.75,
+    });
+    if (!hasil.canceled && hasil.assets[0]) setFoto(hasil.assets[0]);
   };
 
   const simpan = async () => {
@@ -79,9 +108,31 @@ export default function TambahServisScreen() {
 
     setLoading(true);
     try {
-      // Tampilan diperbarui langsung (optimistic), lalu dikirim ke Supabase. Gagal = otomatis dibatalkan.
-      await tambahServis({ jenis, tanggal: tanggalHariIni(), kilometer: angka, catatan: catatan.trim() });
-      router.back(); // tutup halaman ini dan kembali ke halaman sebelumnya
+      // Foto diunggah ke bucket private terlebih dahulu; database hanya menyimpan path-nya.
+      let fotoPath: string | null = null;
+      try {
+        if (foto) {
+          fotoPath = await unggahFotoServis(
+            foto.uri,
+            motor.id,
+            foto.mimeType ?? 'image/jpeg',
+          );
+        }
+        await tambahServis({
+          jenis,
+          tanggal: tanggalHariIni(),
+          kilometer: angka,
+          catatan: catatan.trim(),
+          fotoPath,
+        });
+        router.back();
+      } catch (galat) {
+        // Jika insert riwayat gagal setelah upload berhasil, hapus file agar tidak tertinggal.
+        if (fotoPath) {
+          try { await hapusFotoServis(fotoPath); } catch { /* boleh dibersihkan manual nanti */ }
+        }
+        throw galat;
+      }
     } catch (e) {
       setPesanError(e instanceof Error ? e.message : 'Gagal menyimpan servis.');
       setLoading(false);
@@ -126,6 +177,24 @@ export default function TambahServisScreen() {
         placeholderTextColor={MotoColors.textSecondary}
         style={styles.input}
       />
+
+      <Text style={styles.label}>Foto dokumentasi servis (opsional)</Text>
+      <View style={styles.fotoAksi}>
+        <Pressable style={styles.tombolFoto} onPress={ambilFoto}>
+          <Text style={styles.tombolFotoText}>Ambil Foto</Text>
+        </Pressable>
+        <Pressable style={styles.tombolFoto} onPress={pilihDariGaleri}>
+          <Text style={styles.tombolFotoText}>Pilih dari Galeri</Text>
+        </Pressable>
+      </View>
+      {foto && (
+        <View style={styles.pratinjauFoto}>
+          <Image source={{ uri: foto.uri }} style={styles.fotoPreview} />
+          <Pressable onPress={() => setFoto(null)} style={styles.hapusFoto}>
+            <Text style={styles.hapusFotoText}>Hapus Foto</Text>
+          </Pressable>
+        </View>
+      )}
 
       <Text style={styles.info}>
         {kmTerakhirJenis > 0
@@ -206,6 +275,44 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     fontSize: 16,
     color: MotoColors.text,
+  },
+  fotoAksi: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  tombolFoto: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: MotoColors.accent,
+    borderRadius: 12,
+    paddingVertical: 13,
+    alignItems: 'center',
+    backgroundColor: MotoColors.accentSoft,
+  },
+  tombolFotoText: {
+    color: MotoColors.accent,
+    fontWeight: '700',
+    fontSize: 13,
+  },
+  pratinjauFoto: {
+    gap: 8,
+    alignItems: 'flex-start',
+  },
+  fotoPreview: {
+    width: '100%',
+    height: 210,
+    borderRadius: 14,
+    backgroundColor: MotoColors.border,
+  },
+  hapusFoto: {
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    backgroundColor: StatusColors.perlu.bg,
+  },
+  hapusFotoText: {
+    color: StatusColors.perlu.fg,
+    fontWeight: '700',
   },
   kotakError: {
     backgroundColor: StatusColors.perlu.bg,

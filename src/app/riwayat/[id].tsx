@@ -1,12 +1,13 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CardShadow, MotoColors, StatusColors } from '@/constants/motocare-theme';
 import { useMotoCare } from '@/context/motocare-context';
 import { cariIkon, formatKm, formatTanggal, hitungJarakSejakServis } from '@/data/motocare';
+import { ambilUrlFotoServis } from '@/services/motocare-db';
 
 // Dynamic route: /riwayat/1, /riwayat/2, dst. Nilai id diambil dari URL.
 export default function DetailServisScreen() {
@@ -16,8 +17,31 @@ export default function DetailServisScreen() {
   const [konfirmasiHapus, setKonfirmasiHapus] = useState(false);
   const [menghapus, setMenghapus] = useState(false);
   const [pesanError, setPesanError] = useState('');
+  const [urlFoto, setUrlFoto] = useState<string | null>(null);
+  const [memuatFoto, setMemuatFoto] = useState(false);
 
   const servis = riwayat.find((r) => r.id === Number(id));
+
+  useEffect(() => {
+    let aktif = true;
+    const muatFoto = async () => {
+      if (!servis?.fotoPath) {
+        setUrlFoto(null);
+        return;
+      }
+      setMemuatFoto(true);
+      try {
+        const url = await ambilUrlFotoServis(servis.fotoPath);
+        if (aktif) setUrlFoto(url);
+      } catch {
+        if (aktif) setPesanError('Foto dokumentasi tidak dapat dimuat.');
+      } finally {
+        if (aktif) setMemuatFoto(false);
+      }
+    };
+    void muatFoto();
+    return () => { aktif = false; };
+  }, [servis?.fotoPath]);
 
   // router.canGoBack: cek dulu apakah ada halaman sebelumnya.
   // Kalau ada -> back(), kalau tidak (misal dibuka langsung lewat link) -> replace() ke daftar riwayat.
@@ -99,6 +123,19 @@ export default function DetailServisScreen() {
         <Text style={styles.catatan}>
           {servis.catatan.length > 0 ? servis.catatan : 'Tidak ada catatan.'}
         </Text>
+
+        {servis.fotoPath && (
+          <View style={styles.bagianFoto}>
+            <Text style={styles.catatanLabel}>Foto Dokumentasi</Text>
+            {memuatFoto ? (
+              <ActivityIndicator color={MotoColors.accent} />
+            ) : urlFoto ? (
+              <Image source={{ uri: urlFoto }} style={styles.fotoDokumentasi} resizeMode="cover" />
+            ) : (
+              <Text style={styles.catatan}>Foto belum dapat ditampilkan.</Text>
+            )}
+          </View>
+        )}
       </View>
 
       <Pressable
@@ -130,6 +167,17 @@ export default function DetailServisScreen() {
 }
 
 const styles = StyleSheet.create({
+  bagianFoto: {
+    alignSelf: 'stretch',
+    gap: 8,
+    marginTop: 8,
+  },
+  fotoDokumentasi: {
+    width: '100%',
+    height: 230,
+    borderRadius: 14,
+    backgroundColor: MotoColors.border,
+  },
   kotakError: {
     backgroundColor: StatusColors.perlu.bg,
     borderRadius: 14,

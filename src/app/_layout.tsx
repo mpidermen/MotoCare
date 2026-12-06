@@ -7,8 +7,12 @@ import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { MotoColors } from '@/constants/motocare-theme';
 import { AuthProvider, useAuth } from '@/context/auth-context';
 import { MotoCareProvider } from '@/context/motocare-context';
+import { aturPenangananNotifikasi, dengarKetukan } from '@/services/notifikasi';
 
 SplashScreen.preventAutoHideAsync();
+
+// Modul 5: atur cara notifikasi tampil saat aplikasi terbuka (sekali, saat aplikasi mulai)
+aturPenangananNotifikasi();
 
 // CODELAB 4: Route Guard. Komponen ini membaca status login dari AuthContext dan
 // mengarahkan pengguna sesuai aturan:
@@ -32,6 +36,12 @@ function RootNavigator() {
       router.replace('/'); // aturan 3
     }
   }, [session, isLoading, diGrupAuth, router]);
+
+  // Modul 5: ketuk notifikasi -> buka halaman pengingat (hanya kalau sudah login)
+  useEffect(() => {
+    if (!session) return;
+    return dengarKetukan(() => router.push('/pengingat'));
+  }, [session, router]);
 
   // Selama loading atau menunggu redirect, tampilkan spinner di atas Stack.
   // Ini mencegah halaman privat sempat terlihat sekilas (flicker) sebelum dialihkan.
@@ -64,6 +74,8 @@ function RootNavigator() {
           name="ubah-motor"
           options={{ title: 'Ubah Data Motor', presentation: 'modal' }}
         />
+        {/* Modul 5: pengingat servis (expo-notifications) */}
+        <Stack.Screen name="pengingat" options={{ title: 'Pengingat Servis' }} />
       </Stack>
 
       {sedangMengalihkan && (

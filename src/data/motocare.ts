@@ -20,6 +20,7 @@ export interface RiwayatServis {
   tanggal: string; // format 'YYYY-MM-DD'
   kilometer: number;
   catatan: string;
+  fotoPath?: string | null; // path dokumentasi foto di Supabase Storage
 }
 
 // Data yang diisi pengguna di form (id dan motorId dibuat oleh sistem)
@@ -45,6 +46,29 @@ export interface Pengingat {
   progress: number; // 0..1, seberapa jauh interval sudah terpakai
   status: StatusServis;
 }
+
+// ---------- MODUL 5: tipe untuk jadwal notifikasi ----------
+
+// Jadwal pengingat notifikasi yang disimpan di tabel pengingat_servis
+export type TipePengingat = 'waktu' | 'km';
+
+export interface JadwalPengingat {
+  id: number;
+  motorId: string;
+  jenis: string;
+  tipe: TipePengingat;
+  waktuPengingat: string | null; // ISO; hanya untuk tipe 'waktu' = notifikasi berikutnya
+  ulangHari: number | null; // kosong = sekali saja
+  aktif: boolean;
+  notificationIds: string[]; // id notifikasi terjadwal di HP ini
+  statusTerakhir: 'segera' | 'perlu' | null; // tipe 'km': status yang sudah pernah diberi notifikasi
+}
+
+// Data yang diisi pengguna di form pengingat
+export type DataPengingat = Pick<
+  JadwalPengingat,
+  'motorId' | 'jenis' | 'tipe' | 'waktuPengingat' | 'ulangHari' | 'aktif'
+>;
 
 // ---------- ATURAN BAWAAN ----------
 // Daftar jenis servis + ikonnya. Nilai intervalKm di sini adalah nilai bawaan (sama dengan yang
