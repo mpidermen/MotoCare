@@ -4,7 +4,9 @@ import {
   aturanServis as aturanBawaan,
   type AturanServis,
   type DataMotor,
+  type DataPengingat,
   type DataServis,
+  type JadwalPengingat,
   type Motor,
   type RiwayatServis,
 } from '@/data/motocare';
@@ -19,6 +21,21 @@ import {
   simpanMotorBaru,
   simpanServisBaru,
 } from '@/services/motocare-db';
+import { cekIzin, mintaIzin, type StatusIzin } from '@/services/notifikasi';
+import {
+  ambilPengingat,
+  hapusPengingatDb,
+  perbaruiPengingat,
+  simpanPengingatBaru,
+} from '@/services/pengingat-db';
+import {
+  batalkanNotifikasiPengingat,
+  evaluasiPengingatKm,
+  pasangJadwalWaktu,
+  sinkronkanSemua,
+  type PembaruanJadwal,
+  type PembaruanStatusKm,
+} from '@/services/pengingat-service';
 
 // Context menyimpan data motor & riwayat milik pengguna yang sedang login, diambil dari Supabase.
 // Semua halaman membacanya lewat useMotoCare() tanpa prop drilling.
@@ -48,7 +65,20 @@ type MotoCareContextType = {
   hapusMotor: () => Promise<void>;
   tambahServis: (data: DataServis) => Promise<void>;
   hapusServis: (id: number) => Promise<void>;
+  // Modul 5: pengingat servis (notifikasi lokal)
+  jadwalPengingat: JadwalPengingat[]; // semua pengingat akun ini (halaman menyaring per motor)
+  errorPengingat: string | null; // gagal memuat pengingat tidak mengganggu fitur lain
+  izinNotifikasi: StatusIzin;
+  mintaIzinNotifikasi: () => Promise<StatusIzin>;
+  tambahPengingat: (data: DataPengingat) => Promise<void>;
+  ubahPengingat: (id: number, ubah: PerubahanForm) => Promise<void>;
+  hapusPengingat: (id: number) => Promise<void>;
 };
+
+// Bagian pengingat yang boleh diubah dari form
+export type PerubahanForm = Partial<
+  Pick<JadwalPengingat, 'jenis' | 'waktuPengingat' | 'ulangHari' | 'aktif'>
+>;
 
 const MotoCareContext = createContext<MotoCareContextType | null>(null);
 
@@ -65,10 +95,51 @@ export function MotoCareProvider({ children }: { children: ReactNode }) {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Modul 5: pengingat servis
+  const [jadwal, setJadwal] = useState<JadwalPengingat[]>([]);
+  const [errorPengingat, setErrorPengingat] = useState<string | null>(null);
+  const [izin, setIzin] = useState<StatusIzin>('belum');
+
   // Penghitung untuk id sementara (data yang belum dikonfirmasi database)
   const penghitung = useRef(0);
   // Penanda provider masih terpasang, supaya setState tidak dipanggil setelah dilepas
   const terpasang = useRef(true);
+
+  // Simpan hasil sinkron notifikasi (id notifikasi dan jadwal berikutnya) ke database dan state
+  const simpanPerubahanJadwal = useCallback(async (perubahan: PembaruanJadwal[]) => {
+    for (const u of perubahan) {
+      await perbaruiPengingat(u.id, {
+        notificationIds: u.notificationIds,
+        waktuPengingat: u.waktuPengingat,
+      });
+    }
+    if (perubahan.length > 0 && terpasang.current) {
+      setJadwal((prev) =>
+        prev.map((p) => {
+          const u = perubahan.find((x) => x.id === p.id);
+          return u ? { ...p, notificationIds: u.notificationIds, waktuPengingat: u.waktuPengingat } : p;
+        }),
+      );
+    }
+  }, []);
+
+  // Pengingat dimuat TERPISAH dari data utama: kalau tabelnya belum dibuat, dashboard tetap jalan.
+  const muatPengingat = useCallback(
+    async (motorDb: Motor[]) => {
+      try {
+        const daftar = await ambilPengingat();
+        if (!terpasang.current) return;
+        setJadwal(daftar);
+        setErrorPengingat(null);
+        setIzin(await cekIzin());
+        // Samakan notifikasi di HP dengan database (pasang yang belum, batalkan yang yatim)
+        await simpanPerubahanJadwal(await sinkronkanSemua(daftar, motorDb));
+      } catch (galat) {
+        if (terpasang.current) setErrorPengingat(pesanDari(galat));
+      }
+    },
+    [simpanPerubahanJadwal],
+  );
 
   // SELECT: ambil motor, riwayat, dan aturan sekaligus (paralel dengan Promise.all)
   const muatData = useCallback(async () => {
@@ -85,10 +156,11 @@ export function MotoCareProvider({ children }: { children: ReactNode }) {
       // Pertahankan motor yang sedang dipilih kalau masih ada; kalau tidak, pilih yang pertama
       setMotorAktifId((lama) => (motorDb.some((m) => m.id === lama) ? lama : (motorDb[0]?.id ?? '')));
       setError(null);
+      void muatPengingat(motorDb); // tidak ditunggu: tidak menahan tampilan dashboard
     } catch (galat) {
       if (terpasang.current) setError(pesanDari(galat));
     }
-  }, []);
+  }, [muatPengingat]);
 
   // Dipanggil sekali saat provider dipasang (setelah login)
   useEffect(() => {
@@ -114,6 +186,115 @@ export function MotoCareProvider({ children }: { children: ReactNode }) {
 
   const periksaAdaMotor = () => {
     if (!adaMotor) throw new Error('Belum ada motor. Tambahkan motor terlebih dahulu.');
+  };
+
+  // ---------- Modul 5: pengingat servis ----------
+
+  // Simpan perubahan status pengingat km (supaya notifikasi tidak dikirim berulang)
+  const terapkanStatusKm = async (pembaruan: PembaruanStatusKm[]) => {
+    for (const u of pembaruan) {
+      await perbaruiPengingat(u.id, { statusTerakhir: u.statusTerakhir });
+      setJadwal((prev) =>
+        prev.map((p) => (p.id === u.id ? { ...p, statusTerakhir: u.statusTerakhir } : p)),
+      );
+    }
+  };
+
+  // Evaluasi pengingat berdasarkan kilometer. Gagal di sini TIDAK boleh menggagalkan pembaruan kilometer.
+  const jalankanEvaluasiKm = async (
+    motorEval: Motor,
+    riwayatEval: RiwayatServis[],
+    kirim: boolean,
+  ) => {
+    try {
+      const pembaruan = await evaluasiPengingatKm({
+        jadwal,
+        motor: motorEval,
+        riwayat: riwayatEval,
+        aturan,
+        kirim,
+      });
+      await terapkanStatusKm(pembaruan);
+    } catch {
+      // pengingat hanya tambahan; kegagalannya diabaikan
+    }
+  };
+
+  // Pastikan izin notifikasi ada (menampilkan dialog izin kalau masih boleh ditanya)
+  const pastikanIzin = async () => {
+    let status = await cekIzin();
+    if (status === 'belum') status = await mintaIzin();
+    setIzin(status);
+    if (status === 'belum' || status === 'ditolak') {
+      throw new Error(
+        'Izin notifikasi belum diberikan. Izinkan notifikasi untuk MotoCare agar pengingat bisa berbunyi.',
+      );
+    }
+  };
+
+  const mintaIzinNotifikasi = async (): Promise<StatusIzin> => {
+    const status = await mintaIzin();
+    setIzin(status);
+    if (status === 'diizinkan') {
+      try {
+        await simpanPerubahanJadwal(await sinkronkanSemua(jadwal, daftarMotor));
+      } catch (galat) {
+        setErrorPengingat(pesanDari(galat));
+      }
+    }
+    return status;
+  };
+
+  // Pasang notifikasi untuk satu pengingat waktu, lalu simpan id notifikasinya
+  const terapkanJadwal = async (p: JadwalPengingat) => {
+    const namaMotor = daftarMotor.find((m) => m.id === p.motorId)?.nama ?? 'motor kamu';
+    const hasil = await pasangJadwalWaktu(p, namaMotor);
+    await perbaruiPengingat(p.id, {
+      notificationIds: hasil.notificationIds,
+      waktuPengingat: hasil.waktuPengingat,
+    });
+    setJadwal((prev) => prev.map((x) => (x.id === p.id ? { ...x, ...hasil } : x)));
+  };
+
+  // INSERT pengingat
+  const tambahPengingat = async (data: DataPengingat) => {
+    if (!daftarMotor.some((m) => m.id === data.motorId)) throw new Error('Motor tidak ditemukan.');
+    if (data.aktif) await pastikanIzin();
+    const baru = await simpanPengingatBaru(data);
+    setJadwal((prev) => [...prev, baru]);
+    if (baru.tipe === 'waktu') await terapkanJadwal(baru);
+  };
+
+  // UPDATE pengingat (juga dipakai untuk mengaktifkan / menonaktifkan)
+  const ubahPengingat = async (id: number, ubah: PerubahanForm) => {
+    const lama = jadwal.find((p) => p.id === id);
+    if (!lama) return;
+    const baru: JadwalPengingat = { ...lama, ...ubah };
+    if (baru.aktif) await pastikanIzin();
+
+    const jenisBerubah = ubah.jenis !== undefined && ubah.jenis !== lama.jenis;
+    await perbaruiPengingat(id, {
+      ...ubah,
+      ...(jenisBerubah ? { statusTerakhir: null } : {}),
+    });
+    const tersimpan: JadwalPengingat = jenisBerubah ? { ...baru, statusTerakhir: null } : baru;
+    setJadwal((prev) => prev.map((p) => (p.id === id ? tersimpan : p)));
+
+    // Jadwal berubah: batalkan yang lama dan pasang yang baru (juga membatalkan saat dinonaktifkan)
+    if (tersimpan.tipe === 'waktu') await terapkanJadwal(tersimpan);
+  };
+
+  // DELETE pengingat
+  const hapusPengingat = async (id: number) => {
+    const p = jadwal.find((x) => x.id === id);
+    if (!p) return;
+    await hapusPengingatDb(id);
+    setJadwal((prev) => prev.filter((x) => x.id !== id));
+    try {
+      await batalkanNotifikasiPengingat(p);
+    } catch {
+      // kalau gagal membatalkan, sinkronisasi saat aplikasi dibuka akan membersihkannya
+    }
   };
 
   // INSERT motor
@@ -164,6 +345,8 @@ export function MotoCareProvider({ children }: { children: ReactNode }) {
       );
       throw galat;
     }
+    // Modul 5: kilometer manual baru tersimpan -> evaluasi pengingat berdasarkan kilometer
+    await jalankanEvaluasiKm({ ...sebelumnya, kilometerSaatIni: kilometerBaru }, semuaRiwayat, true);
   };
 
   // DELETE motor (riwayat servisnya ikut terhapus di database)
@@ -182,6 +365,16 @@ export function MotoCareProvider({ children }: { children: ReactNode }) {
       setMotorAktifId(motorDihapus.id);
       throw galat;
     }
+    // Modul 5: pengingat motor ini ikut terhapus di database; batalkan notifikasinya di HP
+    const pengingatMotorIni = jadwal.filter((p) => p.motorId === motorDihapus.id);
+    setJadwal((prev) => prev.filter((p) => p.motorId !== motorDihapus.id));
+    for (const p of pengingatMotorIni) {
+      try {
+        await batalkanNotifikasiPengingat(p);
+      } catch {
+        // dibersihkan oleh sinkronisasi saat aplikasi dibuka
+      }
+    }
   };
 
   // INSERT servis
@@ -191,13 +384,20 @@ export function MotoCareProvider({ children }: { children: ReactNode }) {
     const idSementara = -(++penghitung.current); // id negatif = belum dikonfirmasi database
 
     setSemuaRiwayat((prev) => [...prev, { id: idSementara, motorId, ...data }]);
+    let servisDb: RiwayatServis;
     try {
-      const servisDb = await simpanServisBaru(motorId, data);
+      servisDb = await simpanServisBaru(motorId, data);
       setSemuaRiwayat((prev) => prev.map((r) => (r.id === idSementara ? servisDb : r)));
     } catch (galat) {
       setSemuaRiwayat((prev) => prev.filter((r) => r.id !== idSementara)); // rollback
       throw galat;
     }
+    // Modul 5: servis tercatat -> status pengingat km untuk jenis itu direset (tanpa kirim notifikasi)
+    await jalankanEvaluasiKm(
+      motor,
+      [...semuaRiwayat.filter((r) => r.id !== idSementara), servisDb],
+      false,
+    );
   };
 
   // DELETE servis
@@ -233,6 +433,13 @@ export function MotoCareProvider({ children }: { children: ReactNode }) {
         hapusMotor,
         tambahServis,
         hapusServis,
+        jadwalPengingat: jadwal,
+        errorPengingat,
+        izinNotifikasi: izin,
+        mintaIzinNotifikasi,
+        tambahPengingat,
+        ubahPengingat,
+        hapusPengingat,
       }}>
       {children}
     </MotoCareContext.Provider>
