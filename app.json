@@ -32,6 +32,20 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "MotoCare memakai lokasi Anda hanya saat Estimasi Perjalanan dijalankan, untuk memperkirakan jarak tempuh."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#2563EB",
+          "defaultChannel": "servis",
+          "enableRemoteNotifications": false
+        }
       ]
     ],
     "experiments": {
