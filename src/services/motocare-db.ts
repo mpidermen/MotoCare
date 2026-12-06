@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import * as ImageManipulator from 'expo-image-manipulator';
 import {
   cariIkon,
   type AturanServis,
@@ -32,6 +33,7 @@ interface RiwayatRow {
   tanggal: string; // 'YYYY-MM-DD'
   kilometer: number;
   catatan: string;
+  foto_path: string | null;
 }
 
 interface AturanRow {
@@ -56,6 +58,7 @@ const keRiwayat = (r: RiwayatRow): RiwayatServis => ({
   tanggal: r.tanggal,
   kilometer: r.kilometer,
   catatan: r.catatan,
+  fotoPath: r.foto_path,
 });
 
 const keAturan = (r: AturanRow): AturanServis => ({
@@ -103,7 +106,7 @@ export async function ambilDaftarMotor(): Promise<Motor[]> {
 export async function ambilSemuaRiwayat(): Promise<RiwayatServis[]> {
   const { data, error } = await supabase
     .from('riwayat_servis')
-    .select('id, motor_id, jenis, tanggal, kilometer, catatan')
+    .select('id, motor_id, jenis, tanggal, kilometer, catatan, foto_path')
     .order('tanggal', { ascending: false })
     .returns<RiwayatRow[]>();
   if (error) throw buatError(error);
@@ -146,8 +149,9 @@ export async function simpanServisBaru(motorId: string, data: DataServis): Promi
       tanggal: data.tanggal,
       kilometer: data.kilometer,
       catatan: data.catatan,
+      foto_path: data.fotoPath ?? null,
     })
-    .select('id, motor_id, jenis, tanggal, kilometer, catatan')
+    .select('id, motor_id, jenis, tanggal, kilometer, catatan, foto_path')
     .single<RiwayatRow>();
   if (error) throw buatError(error);
   return keRiwayat(baris);
@@ -183,5 +187,97 @@ export async function hapusMotorDb(id: string): Promise<void> {
 
 export async function hapusServisDb(id: number): Promise<void> {
   const { error } = await supabase.from('riwayat_servis').delete().eq('id', id);
+  if (error) throw buatError(error);
+}
+
+
+// ---------- FOTO DOKUMENTASI SERVIS (Supabase Storage) ----------
+// Bucket bersifat private. Path selalu diawali UUID pengguna yang sedang login.
+const BUCKET_FOTO_SERVIS = 'foto-servis';
+
+
+
+
+export async function unggahFotoServis(
+  uri: string,
+  motorId: string,
+  mimeType = 'image/jpeg',
+): Promise<string> {
+  const { data: auth, error: authError } = await supabase.auth.getUser();
+
+  if (authError || !auth.user) {
+    throw new Error('Sesi login tidak ditemukan. Silakan login kembali.');
+  }
+
+  try {
+    // Kompres foto dan ubah format menjadi JPEG.
+    const fotoKompres = await ImageManipulator.manipulateAsync(
+      uri,
+      [
+        {
+          resize: {
+            width: 1280,
+          },
+        },
+      ],
+      {
+        compress: 0.7,
+        format: ImageManipulator.SaveFormat.JPEG,
+      },
+    );
+
+    // Baca file hasil kompresi.
+    const response = await fetch(fotoKompres.uri);
+
+    if (!response.ok) {
+      throw new Error('Foto hasil kompresi tidak dapat dibaca.');
+    }
+
+    const blob = await response.blob();
+
+    const fileBlob = new Blob([blob], {
+      type: 'image/jpeg',
+    });
+
+    // Buat path penyimpanan.
+    const path = `${auth.user.id}/${motorId}/${Date.now()}-${Math.random()
+      .toString(36)
+      .slice(2, 8)}.jpg`;
+
+    // Upload foto yang sudah dikompres.
+    const { error } = await supabase.storage
+      .from(BUCKET_FOTO_SERVIS)
+      .upload(path, fileBlob, {
+        contentType: 'image/jpeg',
+        upsert: false,
+      });
+
+    if (error) {
+      throw buatError(error);
+    }
+
+    return path;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+
+    throw new Error('Gagal mengompres atau mengunggah foto servis.');
+  }
+}
+
+
+
+
+export async function ambilUrlFotoServis(path: string): Promise<string> {
+  const { data, error } = await supabase.storage
+    .from(BUCKET_FOTO_SERVIS)
+    .createSignedUrl(path, 60 * 60);
+  if (error) throw buatError(error);
+  return data.signedUrl;
+}
+
+export async function hapusFotoServis(path: string): Promise<void> {
+  const { error } = await supabase.storage.from(BUCKET_FOTO_SERVIS).remove([path]);
   if (error) throw buatError(error);
 }

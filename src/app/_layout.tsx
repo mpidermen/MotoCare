@@ -74,8 +74,7 @@ function RootNavigator() {
           name="ubah-motor"
           options={{ title: 'Ubah Data Motor', presentation: 'modal' }}
         />
-        {/* Modul 5: estimasi perjalanan (expo-location) dan pengingat servis (expo-notifications) */}
-        <Stack.Screen name="estimasi-perjalanan" options={{ title: 'Estimasi Perjalanan' }} />
+        {/* Modul 5: pengingat servis (expo-notifications) */}
         <Stack.Screen name="pengingat" options={{ title: 'Pengingat Servis' }} />
       </Stack>
 

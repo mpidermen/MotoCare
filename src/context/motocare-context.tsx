@@ -16,6 +16,7 @@ import {
   ambilSemuaRiwayat,
   hapusMotorDb,
   hapusServisDb,
+  hapusFotoServis as hapusFotoServisStorage,
   perbaruiKilometer,
   perbaruiMotor,
   simpanMotorBaru,
@@ -408,6 +409,9 @@ export function MotoCareProvider({ children }: { children: ReactNode }) {
     setSemuaRiwayat((prev) => prev.filter((r) => r.id !== id));
     try {
       await hapusServisDb(id);
+      if (servisDihapus.fotoPath) {
+        try { await hapusFotoServisStorage(servisDihapus.fotoPath); } catch { /* file yatim tidak menggagalkan penghapusan riwayat */ }
+      }
     } catch (galat) {
       setSemuaRiwayat((prev) => [...prev, servisDihapus]); // rollback
       throw galat;

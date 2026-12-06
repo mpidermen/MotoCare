@@ -20,6 +20,7 @@ export interface RiwayatServis {
   tanggal: string; // format 'YYYY-MM-DD'
   kilometer: number;
   catatan: string;
+  fotoPath?: string | null; // path dokumentasi foto di Supabase Storage
 }
 
 // Data yang diisi pengguna di form (id dan motorId dibuat oleh sistem)
@@ -46,20 +47,7 @@ export interface Pengingat {
   status: StatusServis;
 }
 
-// ---------- MODUL 5: tipe untuk estimasi perjalanan dan jadwal notifikasi ----------
-
-// Status hasil simulasi perjalanan (GPS). Terpisah dari StatusServis karena hanya perkiraan.
-export type StatusSimulasi = 'aman' | 'mendekati' | 'perlu' | 'belum';
-
-export interface HasilSimulasi {
-  jenis: string;
-  ikon: IconName;
-  intervalKm: number;
-  jarakSejakServisKm: number | null; // dari kilometer MANUAL; null = belum pernah tercatat
-  jarakSetelahKm: number | null; // jarakSejakServisKm + estimasi perjalanan
-  sisaSetelahKm: number | null; // negatif = diperkirakan sudah lewat
-  status: StatusSimulasi;
-}
+// ---------- MODUL 5: tipe untuk jadwal notifikasi ----------
 
 // Jadwal pengingat notifikasi yang disimpan di tabel pengingat_servis
 export type TipePengingat = 'waktu' | 'km';
@@ -194,59 +182,6 @@ export function hitungPengingat(
     };
   });
 }
-
-// MODUL 5: simulasi "kalau saya menempuh sekian km lagi, bagaimana status servisnya?".
-// Ini HANYA perhitungan di layar: tidak mengubah kilometer motor maupun riwayat servis.
-//  - jarak sejak servis memakai kilometer MANUAL (kilometerSaatIni) seperti hitungPengingat
-//  - estimasi perjalanan (dari GPS / rencana) hanya ditambahkan pada hitungan simulasi
-export function simulasiPerjalanan(
-  kilometerSaatIni: number,
-  estimasiKm: number,
-  riwayat: RiwayatServis[],
-  daftarAturan: AturanServis[] = aturanServis,
-  batasMendekatiKm: number = BATAS_SEGERA_KM,
-): HasilSimulasi[] {
-  const tambahan = Math.max(0, estimasiKm);
-  return daftarAturan.map((aturan) => {
-    const servisJenisIni = riwayat.filter((r) => r.jenis === aturan.jenis);
-    if (servisJenisIni.length === 0) {
-      return {
-        jenis: aturan.jenis,
-        ikon: aturan.ikon,
-        intervalKm: aturan.intervalKm,
-        jarakSejakServisKm: null,
-        jarakSetelahKm: null,
-        sisaSetelahKm: null,
-        status: 'belum' as StatusSimulasi,
-      };
-    }
-    const kmTerakhir = Math.max(...servisJenisIni.map((r) => r.kilometer));
-    const jarakSejak = Math.max(0, kilometerSaatIni - kmTerakhir);
-    const jarakSetelah = jarakSejak + tambahan;
-    const sisaSetelah = aturan.intervalKm - jarakSetelah;
-
-    let status: StatusSimulasi = 'aman';
-    if (sisaSetelah <= 0) status = 'perlu';
-    else if (sisaSetelah <= batasMendekatiKm) status = 'mendekati';
-
-    return {
-      jenis: aturan.jenis,
-      ikon: aturan.ikon,
-      intervalKm: aturan.intervalKm,
-      jarakSejakServisKm: jarakSejak,
-      jarakSetelahKm: jarakSetelah,
-      sisaSetelahKm: sisaSetelah,
-      status,
-    };
-  });
-}
-
-export const LABEL_SIMULASI: Record<StatusSimulasi, string> = {
-  aman: 'Masih Aman',
-  mendekati: 'Mendekati',
-  perlu: 'Perlu Servis',
-  belum: 'Belum Ada Data',
-};
 
 const URUTAN_STATUS: Record<StatusServis, number> = { perlu: 0, segera: 1, aman: 2, belum: 3 };
 

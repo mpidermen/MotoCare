@@ -34,17 +34,19 @@
         }
       ],
       [
-        "expo-location",
-        {
-          "locationWhenInUsePermission": "MotoCare memakai lokasi Anda hanya saat Estimasi Perjalanan dijalankan, untuk memperkirakan jarak tempuh."
-        }
-      ],
-      [
         "expo-notifications",
         {
           "color": "#2563EB",
           "defaultChannel": "servis",
           "enableRemoteNotifications": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "MotoCare memerlukan akses galeri untuk memilih foto dokumentasi servis.",
+          "cameraPermission": "MotoCare memerlukan akses kamera untuk mengambil foto dokumentasi servis.",
+          "microphonePermission": false
         }
       ]
     ],

@@ -195,19 +195,13 @@ export default function Index() {
             </Pressable>
           </View>
 
-          {/* Modul 5: estimasi perjalanan (GPS) dan pengingat servis (notifikasi) */}
+          {/* Modul 5: pengingat servis (notifikasi lokal) */}
           <View style={styles.aksiBaris}>
-            <Pressable
-              style={({ pressed }) => [styles.aksi, styles.aksiSekunder, pressed && styles.ditekan]}
-              onPress={() => router.push('/estimasi-perjalanan')}>
-              <MaterialCommunityIcons name="map-marker-distance" size={20} color={MotoColors.accent} />
-              <Text style={styles.aksiTextSekunder}>Estimasi Jarak</Text>
-            </Pressable>
             <Pressable
               style={({ pressed }) => [styles.aksi, styles.aksiSekunder, pressed && styles.ditekan]}
               onPress={() => router.push('/pengingat')}>
               <Ionicons name="notifications" size={20} color={MotoColors.accent} />
-              <Text style={styles.aksiTextSekunder}>Pengingat</Text>
+              <Text style={styles.aksiTextSekunder}>Pengingat Servis</Text>
             </Pressable>
           </View>
 
