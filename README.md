@@ -54,3 +54,13 @@ Join our community of developers creating universal apps.
 
 - [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
 - [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+
+
+## Dokumentasi foto servis (expo-image-picker)
+
+1. Jalankan `npx expo install expo-image-picker` agar versi paket sesuai Expo SDK 58.
+2. Jalankan SQL `supabase/migrations/20261207_dokumentasi_foto_servis.sql` di Supabase SQL Editor.
+3. Restart aplikasi dengan `npx expo start -c`.
+4. Saat menambah riwayat servis, pilih **Ambil Foto** atau **Pilih dari Galeri**. Foto disimpan di bucket private `foto-servis` dan path-nya ditautkan ke riwayat servis.
+
+Foto dibatasi 5 MB dan hanya dapat diakses oleh akun pemiliknya melalui signed URL.

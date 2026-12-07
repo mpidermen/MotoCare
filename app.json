@@ -32,6 +32,22 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#2563EB",
+          "defaultChannel": "servis",
+          "enableRemoteNotifications": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "MotoCare memerlukan akses galeri untuk memilih foto dokumentasi servis.",
+          "cameraPermission": "MotoCare memerlukan akses kamera untuk mengambil foto dokumentasi servis.",
+          "microphonePermission": false
+        }
       ]
     ],
     "experiments": {

@@ -1,22 +1,36 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import * as ImagePicker from 'expo-image-picker';
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Alert,
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MotoColors, StatusColors } from '@/constants/motocare-theme';
 import { useMotoCare } from '@/context/motocare-context';
-import { aturanServis, formatKm, tanggalHariIni } from '@/data/motocare';
+import { formatKm, tanggalHariIni } from '@/data/motocare';
+import { hapusFotoServis, unggahFotoServis } from '@/services/motocare-db';
 
 // Halaman /tambah-servis (tampil sebagai modal). Bisa dibuka dengan /tambah-servis?jenis=...
 export default function TambahServisScreen() {
   const insets = useSafeAreaInsets();
-  const { motor, riwayat, tambahServis } = useMotoCare();
+  const { motor, riwayat, aturan, tambahServis } = useMotoCare();
   const { jenis: jenisDariRoute } = useLocalSearchParams<{ jenis?: string }>();
 
   // useState: nilai yang sedang diisi pengguna di form
-  const [jenis, setJenis] = useState<string>(aturanServis[0].jenis);
+  const [jenis, setJenis] = useState<string>(aturan[0]?.jenis ?? '');
+  const [loading, setLoading] = useState(false);
   const [kilometer, setKilometer] = useState('');
   const [catatan, setCatatan] = useState('');
+  const [foto, setFoto] = useState<ImagePicker.ImagePickerAsset | null>(null);
 
   // Kilometer servis tertinggi untuk JENIS yang sedang dipilih (0 = jenis ini belum pernah dicatat).
   // Servis baru jenis ini tidak boleh di bawah angka tersebut. Berubah otomatis saat jenis diganti.
@@ -26,10 +40,10 @@ export default function TambahServisScreen() {
 
   // useEffect: setiap parameter jenis dari route berubah, pilih jenis tersebut di form
   useEffect(() => {
-    if (jenisDariRoute && aturanServis.some((a) => a.jenis === jenisDariRoute)) {
+    if (jenisDariRoute && aturan.some((a) => a.jenis === jenisDariRoute)) {
       setJenis(jenisDariRoute);
     }
-  }, [jenisDariRoute]);
+  }, [jenisDariRoute, aturan]);
 
   // Pesan error yang tampil di layar. Alert.alert tidak muncul di web, jadi pesannya juga ditulis di halaman.
   const [pesanError, setPesanError] = useState('');
@@ -39,7 +53,33 @@ export default function TambahServisScreen() {
     Alert.alert(judul, pesan);
   };
 
-  const simpan = () => {
+  const pilihDariGaleri = async () => {
+    const hasil = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [4, 3],
+      quality: 0.75,
+    });
+    if (!hasil.canceled && hasil.assets[0]) setFoto(hasil.assets[0]);
+  };
+
+  const ambilFoto = async () => {
+    const izin = await ImagePicker.requestCameraPermissionsAsync();
+    if (!izin.granted) {
+      Alert.alert('Izin kamera diperlukan', 'Izinkan akses kamera untuk mengambil foto dokumentasi servis.');
+      return;
+    }
+    const hasil = await ImagePicker.launchCameraAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [4, 3],
+      quality: 0.75,
+    });
+    if (!hasil.canceled && hasil.assets[0]) setFoto(hasil.assets[0]);
+  };
+
+  const simpan = async () => {
+    if (loading) return; // cegah klik ganda
     setPesanError('');
 
     // Kalau kolom kilometer dikosongkan, pakai kilometer motor saat ini
@@ -66,8 +106,37 @@ export default function TambahServisScreen() {
       return;
     }
 
-    tambahServis({ jenis, tanggal: tanggalHariIni(), kilometer: angka, catatan: catatan.trim() });
-    router.back(); // tutup halaman ini dan kembali ke halaman sebelumnya
+    setLoading(true);
+    try {
+      // Foto diunggah ke bucket private terlebih dahulu; database hanya menyimpan path-nya.
+      let fotoPath: string | null = null;
+      try {
+        if (foto) {
+          fotoPath = await unggahFotoServis(
+            foto.uri,
+            motor.id,
+            foto.mimeType ?? 'image/jpeg',
+          );
+        }
+        await tambahServis({
+          jenis,
+          tanggal: tanggalHariIni(),
+          kilometer: angka,
+          catatan: catatan.trim(),
+          fotoPath,
+        });
+        router.back();
+      } catch (galat) {
+        // Jika insert riwayat gagal setelah upload berhasil, hapus file agar tidak tertinggal.
+        if (fotoPath) {
+          try { await hapusFotoServis(fotoPath); } catch { /* boleh dibersihkan manual nanti */ }
+        }
+        throw galat;
+      }
+    } catch (e) {
+      setPesanError(e instanceof Error ? e.message : 'Gagal menyimpan servis.');
+      setLoading(false);
+    }
   };
 
   return (
@@ -77,14 +146,14 @@ export default function TambahServisScreen() {
       contentContainerStyle={[styles.konten, { paddingBottom: insets.bottom + 24 }]}>
       <Text style={styles.label}>Jenis servis</Text>
       <View style={styles.chipBaris}>
-        {aturanServis.map((aturan) => {
-          const aktif = aturan.jenis === jenis;
+        {aturan.map((item) => {
+          const aktif = item.jenis === jenis;
           return (
             <Pressable
-              key={aturan.jenis}
-              onPress={() => setJenis(aturan.jenis)}
+              key={item.jenis}
+              onPress={() => setJenis(item.jenis)}
               style={[styles.chip, aktif && styles.chipAktif]}>
-              <Text style={[styles.chipText, aktif && styles.chipTextAktif]}>{aturan.jenis}</Text>
+              <Text style={[styles.chipText, aktif && styles.chipTextAktif]}>{item.jenis}</Text>
             </Pressable>
           );
         })}
@@ -109,6 +178,24 @@ export default function TambahServisScreen() {
         style={styles.input}
       />
 
+      <Text style={styles.label}>Foto dokumentasi servis (opsional)</Text>
+      <View style={styles.fotoAksi}>
+        <Pressable style={styles.tombolFoto} onPress={ambilFoto}>
+          <Text style={styles.tombolFotoText}>Ambil Foto</Text>
+        </Pressable>
+        <Pressable style={styles.tombolFoto} onPress={pilihDariGaleri}>
+          <Text style={styles.tombolFotoText}>Pilih dari Galeri</Text>
+        </Pressable>
+      </View>
+      {foto && (
+        <View style={styles.pratinjauFoto}>
+          <Image source={{ uri: foto.uri }} style={styles.fotoPreview} />
+          <Pressable onPress={() => setFoto(null)} style={styles.hapusFoto}>
+            <Text style={styles.hapusFotoText}>Hapus Foto</Text>
+          </Pressable>
+        </View>
+      )}
+
       <Text style={styles.info}>
         {kmTerakhirJenis > 0
           ? `Isi antara ${formatKm(kmTerakhirJenis)} km (${jenis} terakhir) dan ${formatKm(motor.kilometerSaatIni)} km (kilometer saat ini). `
@@ -122,8 +209,15 @@ export default function TambahServisScreen() {
         </View>
       )}
 
-      <Pressable style={styles.tombol} onPress={simpan}>
-        <Text style={styles.tombolText}>Simpan Servis</Text>
+      <Pressable
+        style={[styles.tombol, loading && { opacity: 0.6 }]}
+        onPress={simpan}
+        disabled={loading}>
+        {loading ? (
+          <ActivityIndicator color={MotoColors.onNavy} />
+        ) : (
+          <Text style={styles.tombolText}>Simpan Servis</Text>
+        )}
       </Pressable>
       <Pressable style={styles.tombolSekunder} onPress={() => router.back()}>
         <Text style={styles.tombolSekunderText}>Batal</Text>
@@ -181,6 +275,44 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     fontSize: 16,
     color: MotoColors.text,
+  },
+  fotoAksi: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  tombolFoto: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: MotoColors.accent,
+    borderRadius: 12,
+    paddingVertical: 13,
+    alignItems: 'center',
+    backgroundColor: MotoColors.accentSoft,
+  },
+  tombolFotoText: {
+    color: MotoColors.accent,
+    fontWeight: '700',
+    fontSize: 13,
+  },
+  pratinjauFoto: {
+    gap: 8,
+    alignItems: 'flex-start',
+  },
+  fotoPreview: {
+    width: '100%',
+    height: 210,
+    borderRadius: 14,
+    backgroundColor: MotoColors.border,
+  },
+  hapusFoto: {
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    backgroundColor: StatusColors.perlu.bg,
+  },
+  hapusFotoText: {
+    color: StatusColors.perlu.fg,
+    fontWeight: '700',
   },
   kotakError: {
     backgroundColor: StatusColors.perlu.bg,
