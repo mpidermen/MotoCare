@@ -1,6 +1,6 @@
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -55,12 +55,19 @@ function teksJadwal(p: JadwalPengingat): string {
 
 export default function PengingatScreen() {
   const insets = useSafeAreaInsets();
+  const { motorId, pengingatId } = useLocalSearchParams<{
+    motorId?: string;
+    pengingatId?: string;
+  }>();
+  const motorDariNotifikasiRef = useRef<string | null>(null);
 
   // 2.1 STATE
   const {
     motor,
     adaMotor,
     daftarMotor,
+    isLoading,
+    pilihMotor,
     riwayat,
     aturan,
     pilihMotor,
@@ -84,6 +91,17 @@ export default function PengingatScreen() {
   const [pesanError, setPesanError] = useState('');
   const [sibukId, setSibukId] = useState<number | null>(null);
   const [konfirmasiHapusId, setKonfirmasiHapusId] = useState<number | null>(null);
+
+  // Jika notifikasi menyertakan motorId, pilih motor tersebut sebelum menampilkan daftar.
+  useEffect(() => {
+    if (!motorId || isLoading || motorDariNotifikasiRef.current === motorId) return;
+
+    const motorTujuanAda = daftarMotor.some((item) => item.id === motorId);
+    if (!motorTujuanAda) return;
+
+    motorDariNotifikasiRef.current = motorId;
+    pilihMotor(motorId);
+  }, [motorId, isLoading, daftarMotor, pilihMotor]);
 
   // Hanya pengingat milik motor yang sedang dipilih (pengingat motor lain tidak tercampur)
   const daftar = jadwalPengingat.filter((p) => p.motorId === motor.id);
@@ -306,7 +324,12 @@ export default function PengingatScreen() {
           const hitung = statusKm.find((x) => x.jenis === p.jenis);
           const warna = StatusColors[p.aktif ? 'aman' : 'belum'];
           return (
-            <View key={p.id} style={styles.card}>
+            <View
+              key={p.id}
+              style={[
+                styles.card,
+                String(p.id) === pengingatId && styles.cardDisorot,
+              ]}>
               <View style={styles.baris}>
                 <View style={[styles.ikon, { backgroundColor: warna.bg }]}>
                   <MaterialCommunityIcons name={cariIkon(p.jenis)} size={22} color={warna.fg} />
@@ -478,6 +501,10 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   tombolTambahText: { color: MotoColors.onNavy, fontSize: 14, fontWeight: '700' },
+  cardDisorot: {
+    borderColor: MotoColors.accent,
+    borderWidth: 2,
+  },
   card: {
     backgroundColor: MotoColors.card,
     borderRadius: 18,
