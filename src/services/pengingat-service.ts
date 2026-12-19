@@ -12,14 +12,15 @@ import {
   cekIzin,
   daftarTerjadwal,
   jadwalkanPadaWaktu,
-  kirimSekarang,
+  kirimPushKeServer,
   type DataNotifikasi,
 } from '@/services/notifikasi';
 
-// MODUL 5: logika pengingat servis. Menggabungkan data pengingat (database) dengan notifikasi lokal (HP).
+// MODUL 5: logika pengingat servis.
+// Modul 6: pengingat berdasarkan kilometer dikirim melalui Supabase Edge Function.
 // Dua jenis pengingat:
-//  - 'waktu': dijadwalkan di HP pada tanggal/jam tertentu (bisa berulang tiap N hari)
-//  - 'km'   : TIDAK dijadwalkan. Dievaluasi hanya saat pengguna memperbarui kilometer MANUAL.
+//  - 'waktu': tetap dijadwalkan secara lokal di HP pada tanggal/jam tertentu
+//  - 'km'   : dievaluasi saat pengguna memperbarui kilometer MANUAL dan dikirim sebagai push
 // Aplikasi tidak pernah mengklaim tahu kilometer terkini kalau pengguna belum memperbaruinya.
 
 export interface HasilJadwal {
@@ -41,10 +42,10 @@ async function idYangAda(p: JadwalPengingat): Promise<string[]> {
 // Pasang ulang notifikasi untuk satu pengingat 'waktu': batalkan yang lama dulu, lalu pasang yang baru.
 // Dipakai saat pengingat dibuat, diubah, diaktifkan, atau dinonaktifkan.
 export async function pasangJadwalWaktu(p: JadwalPengingat, namaMotor: string): Promise<HasilJadwal> {
-  await batalkan(await idYangAda(p)); // 1. bersihkan dulu (anti ganda)
+  await batalkan(await idYangAda(p));
 
   const tanpaJadwal: HasilJadwal = { notificationIds: [], waktuPengingat: p.waktuPengingat };
-  if (p.tipe !== 'waktu' || !p.aktif || !p.waktuPengingat) return tanpaJadwal; // nonaktif = tidak ada notifikasi
+  if (p.tipe !== 'waktu' || !p.aktif || !p.waktuPengingat) return tanpaJadwal;
   if ((await cekIzin()) !== 'diizinkan') return tanpaJadwal;
 
   const waktu = hitungJadwalMendatang(new Date(p.waktuPengingat), p.ulangHari);
@@ -61,7 +62,7 @@ export async function pasangJadwalWaktu(p: JadwalPengingat, namaMotor: string): 
       );
     }
   } catch (e) {
-    await batalkan(ids); // gagal di tengah jalan: jangan sisakan sebagian
+    await batalkan(ids);
     throw e;
   }
   return { notificationIds: ids, waktuPengingat: waktu[0] ? waktu[0].toISOString() : p.waktuPengingat };
@@ -75,10 +76,7 @@ export interface PembaruanJadwal extends HasilJadwal {
   id: number;
 }
 
-// Dipanggil saat aplikasi dibuka / data dimuat ulang. Memastikan notifikasi di HP cocok dengan database:
-//  - notifikasi yatim (pengingatnya sudah dihapus / nonaktif / bertipe km) dibatalkan
-//  - pengingat aktif yang jadwalnya belum terpasang (atau perlu maju ke tanggal berikutnya) dipasang
-// Mengembalikan pengingat yang datanya berubah, supaya bisa disimpan ke database.
+// Dipanggil saat aplikasi dibuka / data dimuat ulang. Memastikan notifikasi lokal cocok dengan database.
 export async function sinkronkanSemua(
   daftar: JadwalPengingat[],
   daftarMotor: Motor[],
@@ -105,9 +103,7 @@ export async function sinkronkanSemua(
       ? hitungJadwalMendatang(new Date(p.waktuPengingat), p.ulangHari).length
       : 0;
 
-    // Sudah pas (jumlah sama dan masih belum lewat): biarkan, jangan dibuat ulang
     if (!perluDiMaju && ada.length === dibutuhkan && ada.length > 0) continue;
-    // Sekali saja dan sudah lewat, tidak ada yang perlu dipasang
     if (dibutuhkan === 0 && ada.length === 0) continue;
 
     const hasil = await pasangJadwalWaktu(p, namaMotor);
@@ -124,8 +120,8 @@ export interface PembaruanStatusKm {
 }
 
 // Dipanggil setelah pengguna MEMPERBARUI kilometer manual (kirim = true), atau setelah mencatat servis
-// (kirim = false, hanya mereset status). `motor.kilometerSaatIni` harus sudah berisi kilometer terbaru.
-// Notifikasi hanya dikirim saat status BERUBAH menjadi 'segera' atau 'perlu', jadi tidak berulang-ulang.
+// (kirim = false, hanya mereset status). Kilometer terkini harus berasal dari input manual pengguna.
+// Push dikirim hanya saat status berubah menjadi 'segera' atau 'perlu', agar tidak berulang-ulang.
 export async function evaluasiPengingatKm(opsi: {
   jadwal: JadwalPengingat[];
   motor: Motor;
@@ -137,7 +133,6 @@ export async function evaluasiPengingatKm(opsi: {
   const punyaMotorIni = jadwal.filter((p) => p.motorId === motor.id && p.tipe === 'km' && p.aktif);
   if (punyaMotorIni.length === 0) return [];
 
-  const izinOk = (await cekIzin()) === 'diizinkan';
   const hitung = hitungPengingat(
     motor.kilometerSaatIni,
     riwayat.filter((r) => r.motorId === motor.id),
@@ -150,22 +145,33 @@ export async function evaluasiPengingatKm(opsi: {
     if (!h) continue;
 
     if (h.status === 'segera' || h.status === 'perlu') {
-      if (!kirim || !izinOk || p.statusTerakhir === h.status) continue; // belum waktunya / sudah pernah
+      if (!kirim || p.statusTerakhir === h.status) continue;
+
       const sisa = h.sisaKm ?? 0;
       const kmCatat = formatKm(motor.kilometerSaatIni);
+      const data: DataNotifikasi = {
+        ...dataNotifikasi(p),
+        type: 'kilometer_reminder',
+        status: h.status,
+        kilometer: motor.kilometerSaatIni,
+      };
+
       if (h.status === 'perlu') {
-        await kirimSekarang(
+        await kirimPushKeServer(
           `Waktunya Servis: ${p.jenis}`,
           `${p.jenis} ${motor.nama} sudah mencapai interval servis menurut kilometer yang kamu catat (${kmCatat} km). Buka MotoCare untuk melihat kebutuhan servis.`,
-          dataNotifikasi(p),
+          data,
         );
       } else {
-        await kirimSekarang(
+        await kirimPushKeServer(
           `Servis Mendekati: ${p.jenis}`,
           `Menurut kilometer yang kamu catat (${kmCatat} km), ${p.jenis} ${motor.nama} tinggal sekitar ${formatKm(sisa)} km lagi. Buka MotoCare untuk melihat kebutuhan servis.`,
-          dataNotifikasi(p),
+          data,
         );
       }
+
+      // Status baru dikembalikan setelah Edge Function berhasil menerima permintaan.
+      // Context akan menyimpannya ke pengingat_servis.status_terakhir.
       pembaruan.push({ id: p.id, statusTerakhir: h.status });
     } else if (p.statusTerakhir !== null) {
       // Status kembali aman / belum ada data (misalnya setelah servis dicatat): reset
