@@ -31,7 +31,6 @@ import {
   urutkanRiwayat,
 } from '@/data/motocare';
 import { keluar } from '@/services/auth-service';
-import { supabase } from '@/lib/supabase';
 
 // Dashboard hanya menampilkan beberapa riwayat terbaru; sisanya ada di halaman /riwayat
 const JUMLAH_RIWAYAT_RINGKAS = 3;
@@ -76,49 +75,9 @@ export default function Index() {
     }
   };
 
-  // Modul 6: pengujian push notification melalui Supabase Edge Function.
-  const kirimTesPush = async () => {
-    if (!user?.id) {
-      Alert.alert('Gagal', 'Kamu belum login.');
-      return;
-    }
-
-    try {
-      setMengirimTesPush(true);
-
-      const { data, error } = await supabase.functions.invoke('send-push', {
-        body: {
-          title: 'Tes Notifikasi MotoCare',
-          body: 'Push Notification MotoCare berhasil diterima!',
-          data: {
-            type: 'test',
-            app: 'motocare',
-          },
-        },
-      });
-
-      if (error) {
-        throw error;
-      }
-
-      Alert.alert(
-        'Respons Push Notification',
-        JSON.stringify(data, null, 2),
-      );
-    } catch (error) {
-      Alert.alert(
-        'Gagal Mengirim Notifikasi',
-        error instanceof Error ? error.message : 'Terjadi kesalahan.',
-      );
-    } finally {
-      setMengirimTesPush(false);
-    }
-  };
-
   // useState: sapaan dan status modal perbarui kilometer
   const [sapaan, setSapaan] = useState('Halo');
   const [modalKm, setModalKm] = useState(false);
-  const [mengirimTesPush, setMengirimTesPush] = useState(false);
 
 
   // useEffect dengan [] : dijalankan sekali setelah render pertama untuk mengisi sapaan sesuai jam
@@ -246,30 +205,6 @@ export default function Index() {
               <Text style={styles.aksiTextSekunder}>Pengingat Servis</Text>
             </Pressable>
           </View>
-
-          {/* Modul 6: tombol khusus pengujian push notification */}
-          {__DEV__ && (
-            <View style={styles.aksiBaris}>
-              <Pressable
-                disabled={mengirimTesPush}
-                style={({ pressed }) => [
-                  styles.aksi,
-                  styles.aksiSekunder,
-                  pressed && styles.ditekan,
-                  mengirimTesPush && { opacity: 0.6 },
-                ]}
-                onPress={kirimTesPush}>
-                {mengirimTesPush ? (
-                  <ActivityIndicator size="small" color={MotoColors.accent} />
-                ) : (
-                  <Ionicons name="paper-plane" size={20} color={MotoColors.accent} />
-                )}
-                <Text style={styles.aksiTextSekunder}>
-                  {mengirimTesPush ? 'Mengirim...' : 'Tes Push Notification'}
-                </Text>
-              </Pressable>
-            </View>
-          )}
 
           {/* Servis terakhir */}
           <Text style={styles.judulSeksi}>Servis Terakhir</Text>
