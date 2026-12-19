@@ -23,6 +23,7 @@ import { MotoCareProvider } from '@/context/motocare-context';
 import {
   aturPenangananNotifikasi,
   daftarkanTokenPush,
+  dengarPerubahanTokenPush,
   dengarKetukan,
 } from '@/services/notifikasi';
 
@@ -49,16 +50,21 @@ function RootNavigator() {
     }
   }, [session, isLoading, diGrupAuth, router]);
 
-  // Modul 6: daftarkan Expo Push Token ketika pengguna login.
+  // Modul 6: daftarkan token dan pantau perubahan token selama sesi login.
   useEffect(() => {
     if (!session?.user.id) return;
 
-    daftarkanTokenPush(session.user.id).catch((error: unknown) => {
+    const userId = session.user.id;
+    const hentikanListener = dengarPerubahanTokenPush(userId);
+
+    daftarkanTokenPush(userId).catch((error: unknown) => {
       console.warn(
         'Registrasi push notification gagal:',
         error instanceof Error ? error.message : error,
       );
     });
+
+    return hentikanListener;
   }, [session?.user.id]);
 
   // Modul 5 dan 6: ketukan notifikasi membuka halaman pengingat.
