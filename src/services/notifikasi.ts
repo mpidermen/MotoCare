@@ -296,11 +296,66 @@ export async function daftarTerjadwal(): Promise<
   return hasil;
 }
 
-export function dengarKetukan(aksi: () => void): () => void {
+export interface TujuanNotifikasi {
+  pengingatId?: string;
+  motorId?: string;
+}
+
+/**
+ * Validasi payload dari push sebelum menentukan halaman tujuan.
+ * Payload yang tidak dikenal atau notifikasi tes tidak mengubah navigasi.
+ */
+export function tujuanDariNotifikasi(data: unknown): TujuanNotifikasi | null {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+
+  const payload = data as Record<string, unknown>;
+  if (payload.app !== 'motocare' || payload.type === 'test') return null;
+
+  const tujuan: TujuanNotifikasi = {};
+
+  if (typeof payload.pengingatId === 'number' && Number.isFinite(payload.pengingatId)) {
+    tujuan.pengingatId = String(payload.pengingatId);
+  }
+
+  if (typeof payload.motorId === 'string' && payload.motorId.trim() !== '') {
+    tujuan.motorId = payload.motorId;
+  }
+
+  // Hanya payload MotoCare yang berisi konteks pengingat yang diarahkan.
+  if (!tujuan.pengingatId && !tujuan.motorId) return null;
+
+  return tujuan;
+}
+
+export type ResponsKetukanNotifikasi = Notifications.NotificationResponse;
+
+export async function ambilResponsNotifikasiTerakhir(): Promise<ResponsKetukanNotifikasi | null> {
+  if (!DIDUKUNG) return null;
+  return Notifications.getLastNotificationResponseAsync();
+}
+
+export async function bersihkanResponsNotifikasiTerakhir(): Promise<void> {
+  if (!DIDUKUNG) return;
+  await Notifications.clearLastNotificationResponseAsync();
+}
+
+/**
+ * Listener meneruskan payload dan identifier agar navigasi dapat divalidasi
+ * serta event foreground/background tidak diproses dua kali.
+ */
+export function dengarKetukan(
+  aksi: (data: unknown, identifier: string) => void,
+): () => void {
   if (!DIDUKUNG) return () => {};
 
-  const langganan =
-    Notifications.addNotificationResponseReceivedListener(() => aksi());
+  const langganan = Notifications.addNotificationResponseReceivedListener((response) => {
+    const identifier = [
+      response.notification.request.identifier,
+      response.actionIdentifier,
+    ].join(':');
+
+    aksi(response.notification.request.content.data, identifier);
+  });
 
   return () => langganan.remove();
 }
