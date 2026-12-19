@@ -8,7 +8,7 @@ import {
   useSegments,
 } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import {
   ActivityIndicator,
   StyleSheet,
@@ -25,6 +25,9 @@ import {
   daftarkanTokenPush,
   dengarPerubahanTokenPush,
   dengarKetukan,
+  ambilResponsNotifikasiTerakhir,
+  bersihkanResponsNotifikasiTerakhir,
+  tujuanDariNotifikasi,
 } from '@/services/notifikasi';
 
 SplashScreen.preventAutoHideAsync();
@@ -36,6 +39,39 @@ function RootNavigator() {
   const { session, isLoading } = useAuth();
   const segments = useSegments();
   const router = useRouter();
+
+  // Simpan sesi terbaru agar listener notifikasi yang dipasang sekali tetap akurat.
+  const sessionRef = useRef(session);
+  sessionRef.current = session;
+  const pendingKetukanRef = useRef<{ data: unknown; identifier: string } | null>(null);
+  const ketukanDiprosesRef = useRef(new Set<string>());
+
+  const prosesKetukanNotifikasi = useCallback(
+    (data: unknown, identifier: string) => {
+      if (!sessionRef.current) {
+        pendingKetukanRef.current = { data, identifier };
+        return;
+      }
+
+      if (ketukanDiprosesRef.current.has(identifier)) return;
+
+      const tujuan = tujuanDariNotifikasi(data);
+      ketukanDiprosesRef.current.add(identifier);
+
+      if (tujuan) {
+        router.push({
+          pathname: '/pengingat',
+          params: tujuan,
+        });
+      }
+
+      // Hindari respons cold-start yang sama diproses lagi pada pembukaan berikutnya.
+      bersihkanResponsNotifikasiTerakhir().catch((error: unknown) => {
+        console.warn('Gagal membersihkan respons notifikasi:', error);
+      });
+    },
+    [router],
+  );
 
   const diGrupAuth = (segments as string[])[0] === '(auth)';
 
@@ -67,14 +103,43 @@ function RootNavigator() {
     return hentikanListener;
   }, [session?.user.id]);
 
-  // Modul 5 dan 6: ketukan notifikasi membuka halaman pengingat.
+  // Pasang listener sejak root aktif dan periksa respons yang membuka aplikasi
+  // dari kondisi terminated (cold-start). Identifier mencegah event ganda.
+  useEffect(() => {
+    const hentikan = dengarKetukan(prosesKetukanNotifikasi);
+
+    ambilResponsNotifikasiTerakhir()
+      .then((response) => {
+        if (!response) return;
+
+        const identifier = [
+          response.notification.request.identifier,
+          response.actionIdentifier,
+        ].join(':');
+
+        prosesKetukanNotifikasi(
+          response.notification.request.content.data,
+          identifier,
+        );
+      })
+      .catch((error: unknown) => {
+        console.warn('Gagal membaca respons notifikasi terakhir:', error);
+      });
+
+    return hentikan;
+  }, [prosesKetukanNotifikasi]);
+
+  // Jika pengguna mengetuk notifikasi sebelum sesi selesai dipulihkan,
+  // lanjutkan navigasi setelah sesi tersedia.
   useEffect(() => {
     if (!session) return;
 
-    return dengarKetukan(() => {
-      router.push('/pengingat');
-    });
-  }, [session, router]);
+    const pending = pendingKetukanRef.current;
+    if (!pending) return;
+
+    pendingKetukanRef.current = null;
+    prosesKetukanNotifikasi(pending.data, pending.identifier);
+  }, [session?.user.id, prosesKetukanNotifikasi]);
 
   const sedangMengalihkan =
     isLoading ||
