@@ -1,25 +1,36 @@
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter, useSegments } from 'expo-router';
+
+import {
+  DarkTheme,
+  DefaultTheme,
+  Stack,
+  ThemeProvider,
+  useRouter,
+  useSegments,
+} from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
-import { ActivityIndicator, StyleSheet, useColorScheme, View } from 'react-native';
+import {
+  ActivityIndicator,
+  StyleSheet,
+  useColorScheme,
+  View,
+} from 'react-native';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { MotoColors } from '@/constants/motocare-theme';
 import { AuthProvider, useAuth } from '@/context/auth-context';
 import { MotoCareProvider } from '@/context/motocare-context';
-import { aturPenangananNotifikasi, dengarKetukan } from '@/services/notifikasi';
+import {
+  aturPenangananNotifikasi,
+  daftarkanTokenPush,
+  dengarKetukan,
+} from '@/services/notifikasi';
 
 SplashScreen.preventAutoHideAsync();
 
-// Modul 5: atur cara notifikasi tampil saat aplikasi terbuka (sekali, saat aplikasi mulai)
+// Atur tampilan notifikasi ketika aplikasi sedang terbuka.
 aturPenangananNotifikasi();
 
-// CODELAB 4: Route Guard. Komponen ini membaca status login dari AuthContext dan
-// mengarahkan pengguna sesuai aturan:
-//  1. Masih loading                  -> jangan redirect (tunggu pemeriksaan sesi selesai)
-//  2. Belum login, bukan di (auth)   -> arahkan ke /login
-//  3. Sudah login, masih di (auth)   -> arahkan ke dashboard /
-//  4. Logout                         -> session jadi null, otomatis kembali ke aturan nomor 2
 function RootNavigator() {
   const { session, isLoading } = useAuth();
   const segments = useSegments();
@@ -27,25 +38,42 @@ function RootNavigator() {
 
   const diGrupAuth = (segments as string[])[0] === '(auth)';
 
+  // Route Guard.
   useEffect(() => {
-    if (isLoading) return; // aturan 1
+    if (isLoading) return;
 
     if (!session && !diGrupAuth) {
-      router.replace('/login'); // aturan 2 dan 4
+      router.replace('/login');
     } else if (session && diGrupAuth) {
-      router.replace('/'); // aturan 3
+      router.replace('/');
     }
   }, [session, isLoading, diGrupAuth, router]);
 
-  // Modul 5: ketuk notifikasi -> buka halaman pengingat (hanya kalau sudah login)
+  // Modul 6: daftarkan Expo Push Token ketika pengguna login.
+  useEffect(() => {
+    if (!session?.user.id) return;
+
+    daftarkanTokenPush(session.user.id).catch((error: unknown) => {
+      console.warn(
+        'Registrasi push notification gagal:',
+        error instanceof Error ? error.message : error,
+      );
+    });
+  }, [session?.user.id]);
+
+  // Modul 5 dan 6: ketukan notifikasi membuka halaman pengingat.
   useEffect(() => {
     if (!session) return;
-    return dengarKetukan(() => router.push('/pengingat'));
+
+    return dengarKetukan(() => {
+      router.push('/pengingat');
+    });
   }, [session, router]);
 
-  // Selama loading atau menunggu redirect, tampilkan spinner di atas Stack.
-  // Ini mencegah halaman privat sempat terlihat sekilas (flicker) sebelum dialihkan.
-  const sedangMengalihkan = isLoading || (!session && !diGrupAuth) || (!!session && diGrupAuth);
+  const sedangMengalihkan =
+    isLoading ||
+    (!session && !diGrupAuth) ||
+    (!!session && diGrupAuth);
 
   return (
     <>
@@ -56,12 +84,16 @@ function RootNavigator() {
           headerTitleStyle: { fontWeight: '700' },
           contentStyle: { backgroundColor: MotoColors.background },
         }}>
-        {/* Halaman login dan register (grup route (auth)) */}
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-        {/* Dashboard punya header sendiri di dalam halaman, jadi header Stack disembunyikan */}
         <Stack.Screen name="index" options={{ headerShown: false }} />
-        <Stack.Screen name="riwayat/index" options={{ title: 'Riwayat Servis' }} />
-        <Stack.Screen name="riwayat/[id]" options={{ title: 'Detail Servis' }} />
+        <Stack.Screen
+          name="riwayat/index"
+          options={{ title: 'Riwayat Servis' }}
+        />
+        <Stack.Screen
+          name="riwayat/[id]"
+          options={{ title: 'Detail Servis' }}
+        />
         <Stack.Screen
           name="tambah-servis"
           options={{ title: 'Tambah Servis', presentation: 'modal' }}
@@ -74,8 +106,10 @@ function RootNavigator() {
           name="ubah-motor"
           options={{ title: 'Ubah Data Motor', presentation: 'modal' }}
         />
-        {/* Modul 5: pengingat servis (expo-notifications) */}
-        <Stack.Screen name="pengingat" options={{ title: 'Pengingat Servis' }} />
+        <Stack.Screen
+          name="pengingat"
+          options={{ title: 'Pengingat Servis' }}
+        />
       </Stack>
 
       {sedangMengalihkan && (
@@ -89,11 +123,12 @@ function RootNavigator() {
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <ThemeProvider
+      value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <AnimatedSplashOverlay />
 
-      {/* AuthProvider paling luar: status login bisa dibaca semua halaman dan oleh route guard */}
       <AuthProvider>
         <AuthedApp />
       </AuthProvider>
@@ -101,10 +136,9 @@ export default function RootLayout() {
   );
 }
 
-// key = id pengguna: saat ganti akun, data MotoCare di memori ikut di-reset
-// supaya data akun lain tidak terbawa.
 function AuthedApp() {
   const { user } = useAuth();
+
   return (
     <MotoCareProvider key={user?.id ?? 'tamu'}>
       <RootNavigator />

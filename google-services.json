@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "561595421106",
+    "project_id": "motocare-1b87a",
+    "storage_bucket": "motocare-1b87a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:561595421106:android:eeb5a1f882d026986e54ab",
+        "android_client_info": {
+          "package_name": "com.mpidermen.motocare"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBdLb2yJnx72zX9LenEidKyWic12hvltMs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

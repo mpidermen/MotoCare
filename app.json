@@ -11,6 +11,8 @@
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "com.mpidermen.motocare",
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -38,7 +40,7 @@
         {
           "color": "#2563EB",
           "defaultChannel": "servis",
-          "enableRemoteNotifications": false
+          "enableRemoteNotifications": true
         }
       ],
       [
@@ -48,11 +50,26 @@
           "cameraPermission": "MotoCare memerlukan akses kamera untuk mengambil foto dokumentasi servis.",
           "microphonePermission": false
         }
-      ]
+      ],
+      "expo-image",
+      "expo-secure-store",
+      "expo-status-bar",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "80795b91-bf6f-4236-8835-d6a84c8a20b8"
+      }
+    },
+    "owner": "mpidermen"
   }
 }

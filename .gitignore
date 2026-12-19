@@ -43,3 +43,6 @@ example
 /android
 
 .env
+
+# Firebase Admin SDK credentials
+*firebase-adminsdk*.json
