@@ -9,16 +9,14 @@ import {
 import {
   batalkan,
   daftarTerjadwal,
-  jadwalkanPadaWaktu,
   kirimPushKeServer,
   type DataNotifikasi,
 } from '@/services/notifikasi';
 
-// MODUL 5: logika pengingat servis.
-// Modul 6: pengingat berdasarkan kilometer dikirim melalui Supabase Edge Function.
-// Dua jenis pengingat:
-//  - 'waktu': tetap dijadwalkan secara lokal di HP pada tanggal/jam tertentu
-//  - 'km'   : dievaluasi saat pengguna memperbarui kilometer MANUAL dan dikirim sebagai push
+// MODUL 5–6: logika pengingat servis.
+// Pengingat 'waktu' dikirim oleh Supabase Cron melalui Expo Push API.
+// Pengingat 'km' dievaluasi saat pengguna memperbarui kilometer MANUAL dan dikirim sebagai push.
+// Penjadwalan lokal untuk pengingat waktu dinonaktifkan agar tidak terjadi notifikasi ganda.
 // Aplikasi tidak pernah mengklaim tahu kilometer terkini kalau pengguna belum memperbaruinya.
 
 export interface HasilJadwal {
