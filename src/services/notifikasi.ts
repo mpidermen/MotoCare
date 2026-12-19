@@ -72,7 +72,10 @@ export async function mintaIzin(): Promise<StatusIzin> {
 // MODUL 6: REGISTRASI EXPO PUSH TOKEN
 // =====================================================
 
-export async function daftarkanTokenPush(userId: string): Promise<string | null> {
+export async function daftarkanTokenPush(
+  userId: string,
+  devicePushToken?: Notifications.DevicePushToken,
+): Promise<string | null> {
   if (!DIDUKUNG || !Device.isDevice) {
     console.warn('Push notification membutuhkan perangkat fisik.');
     return null;
@@ -106,11 +109,15 @@ export async function daftarkanTokenPush(userId: string): Promise<string | null>
     throw new Error('EAS Project ID tidak ditemukan.');
   }
 
+  // Listener memberikan native device token terbaru. Dengan meneruskannya
+  // ke getExpoPushTokenAsync, kita memperoleh Expo Push Token yang baru.
   const hasilToken = await Notifications.getExpoPushTokenAsync({
     projectId,
+    ...(devicePushToken ? { devicePushToken } : {}),
   });
 
   const expoPushToken = hasilToken.data;
+  const tokenLama = await getAuthToken(KUNCI_TOKEN_PUSH);
 
   const { error } = await supabase
     .from('device_push_tokens')
@@ -131,10 +138,41 @@ export async function daftarkanTokenPush(userId: string): Promise<string | null>
     throw new Error(`Gagal menyimpan Expo Push Token: ${error.message}`);
   }
 
-  // Simpan token khusus perangkat ini agar dapat dihapus ketika logout.
+  // Jika token berubah, hapus token lama milik akun ini agar tidak tertinggal
+  // sebagai perangkat aktif. Token baru sudah disimpan terlebih dahulu.
+  if (tokenLama && tokenLama !== expoPushToken) {
+    const { error: hapusError } = await supabase
+      .from('device_push_tokens')
+      .delete()
+      .eq('user_id', userId)
+      .eq('expo_push_token', tokenLama);
+
+    if (hapusError) {
+      throw new Error(`Token baru tersimpan, tetapi token lama gagal dihapus: ${hapusError.message}`);
+    }
+  }
+
+  // Simpan token terbaru di penyimpanan aman perangkat.
   await saveAuthToken(KUNCI_TOKEN_PUSH, expoPushToken);
 
   return expoPushToken;
+}
+
+// Dengarkan perubahan native push token dari Android/iOS.
+// Saat token berubah, ambil Expo Push Token baru dan sinkronkan ke Supabase.
+export function dengarPerubahanTokenPush(userId: string): () => void {
+  if (!DIDUKUNG || !Device.isDevice) return () => {};
+
+  const subscription = Notifications.addPushTokenListener((devicePushToken) => {
+    daftarkanTokenPush(userId, devicePushToken).catch((error: unknown) => {
+      console.warn(
+        'Pembaruan Expo Push Token gagal:',
+        error instanceof Error ? error.message : error,
+      );
+    });
+  });
+
+  return () => subscription.remove();
 }
 
 // Hapus token perangkat yang sedang digunakan.
