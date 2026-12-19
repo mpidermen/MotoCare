@@ -156,23 +156,28 @@ export async function evaluasiPengingatKm(opsi: {
         kilometer: motor.kilometerSaatIni,
       };
 
-      if (h.status === 'perlu') {
-        await kirimPushKeServer(
-          `Waktunya Servis: ${p.jenis}`,
-          `${p.jenis} ${motor.nama} sudah mencapai interval servis menurut kilometer yang kamu catat (${kmCatat} km). Buka MotoCare untuk melihat kebutuhan servis.`,
-          data,
-        );
-      } else {
-        await kirimPushKeServer(
-          `Servis Mendekati: ${p.jenis}`,
-          `Menurut kilometer yang kamu catat (${kmCatat} km), ${p.jenis} ${motor.nama} tinggal sekitar ${formatKm(sisa)} km lagi. Buka MotoCare untuk melihat kebutuhan servis.`,
-          data,
-        );
-      }
+      try {
+        if (h.status === 'perlu') {
+          await kirimPushKeServer(
+            `Waktunya Servis: ${p.jenis}`,
+            `${p.jenis} ${motor.nama} sudah mencapai interval servis menurut kilometer yang kamu catat (${kmCatat} km). Buka MotoCare untuk melihat kebutuhan servis.`,
+            data,
+          );
+        } else {
+          await kirimPushKeServer(
+            `Servis Mendekati: ${p.jenis}`,
+            `Menurut kilometer yang kamu catat (${kmCatat} km), ${p.jenis} ${motor.nama} tinggal sekitar ${formatKm(sisa)} km lagi. Buka MotoCare untuk melihat kebutuhan servis.`,
+            data,
+          );
+        }
 
-      // Status baru dikembalikan setelah Edge Function berhasil menerima permintaan.
-      // Context akan menyimpannya ke pengingat_servis.status_terakhir.
-      pembaruan.push({ id: p.id, statusTerakhir: h.status });
+        // Simpan status hanya setelah server berhasil mengirim ke minimal satu perangkat.
+        pembaruan.push({ id: p.id, statusTerakhir: h.status });
+      } catch (error) {
+        // Pengingat yang gagal dikirim tidak mengubah status, sehingga bisa dicoba lagi
+        // saat kilometer diperbarui berikutnya. Pengingat lain tetap diproses.
+        console.warn(`Push pengingat kilometer gagal untuk ${p.jenis}:`, error);
+      }
     } else if (p.statusTerakhir !== null) {
       // Status kembali aman / belum ada data (misalnya setelah servis dicatat): reset
       pembaruan.push({ id: p.id, statusTerakhir: null });
