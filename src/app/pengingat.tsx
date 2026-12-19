@@ -70,7 +70,6 @@ export default function PengingatScreen() {
     pilihMotor,
     riwayat,
     aturan,
-    pilihMotor,
     jadwalPengingat,
     errorPengingat,
     izinNotifikasi,
