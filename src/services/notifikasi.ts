@@ -218,8 +218,12 @@ export async function kirimPushKeServer(
     throw new Error('Server tidak berhasil memproses Push Notification.');
   }
 
-  if (typeof hasil.sent === 'number' && hasil.sent === 0) {
-    console.warn('Push Notification tidak dikirim: belum ada perangkat aktif yang terdaftar.');
+  if (typeof hasil.sent !== 'number' || hasil.sent < 1) {
+    throw new Error(
+      typeof hasil.message === 'string'
+        ? hasil.message
+        : 'Tidak ada perangkat aktif yang menerima permintaan Push Notification.',
+    );
   }
 }
 
