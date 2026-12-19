@@ -1,4 +1,3 @@
-
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
@@ -8,7 +7,7 @@ import { supabase } from '@/lib/supabase';
 import { getAuthToken, saveAuthToken, deleteAuthToken } from '@/lib/secure-token';
 
 // Modul 5: notifikasi lokal.
-// Modul 6: registrasi Expo Push Token ke Supabase.
+// Modul 6: registrasi Expo Push Token ke Supabase dan pengiriman push melalui Edge Function.
 
 export const CHANNEL_ID = 'servis';
 const DIDUKUNG = Platform.OS !== 'web';
@@ -194,6 +193,34 @@ export async function hapusTokenPushTerdaftar(): Promise<void> {
   }
 
   await deleteAuthToken(KUNCI_TOKEN_PUSH);
+}
+
+// Kirim push melalui server agar semua perangkat aktif milik akun yang login menerima notifikasi.
+// Supabase client otomatis menyertakan JWT sesi pengguna; Edge Function memverifikasi identitasnya.
+export async function kirimPushKeServer(
+  judul: string,
+  isi: string,
+  data: DataNotifikasi,
+): Promise<void> {
+  const { data: hasil, error } = await supabase.functions.invoke('send-push', {
+    body: {
+      title: judul,
+      body: isi,
+      data,
+    },
+  });
+
+  if (error) {
+    throw new Error(`Gagal mengirim Push Notification: ${error.message}`);
+  }
+
+  if (!hasil || hasil.ok !== true) {
+    throw new Error('Server tidak berhasil memproses Push Notification.');
+  }
+
+  if (typeof hasil.sent === 'number' && hasil.sent === 0) {
+    console.warn('Push Notification tidak dikirim: belum ada perangkat aktif yang terdaftar.');
+  }
 }
 
 // =====================================================
