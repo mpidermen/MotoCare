@@ -216,8 +216,9 @@ export function MotoCareProvider({ children }: { children: ReactNode }) {
         kirim,
       });
       await terapkanStatusKm(pembaruan);
-    } catch {
-      // pengingat hanya tambahan; kegagalannya diabaikan
+    } catch (error) {
+      // Pengingat hanya fitur tambahan; kegagalannya tidak membatalkan pembaruan kilometer.
+      console.warn('Evaluasi pengingat kilometer gagal:', error);
     }
   };
 
