@@ -6,10 +6,8 @@ import {
   type Motor,
   type RiwayatServis,
 } from '@/data/motocare';
-import { hitungJadwalMendatang } from '@/lib/jadwal';
 import {
   batalkan,
-  cekIzin,
   daftarTerjadwal,
   jadwalkanPadaWaktu,
   kirimPushKeServer,
@@ -39,33 +37,11 @@ async function idYangAda(p: JadwalPengingat): Promise<string[]> {
   return Array.from(new Set([...p.notificationIds, ...diHp]));
 }
 
-// Pasang ulang notifikasi untuk satu pengingat 'waktu': batalkan yang lama dulu, lalu pasang yang baru.
-// Dipakai saat pengingat dibuat, diubah, diaktifkan, atau dinonaktifkan.
-export async function pasangJadwalWaktu(p: JadwalPengingat, namaMotor: string): Promise<HasilJadwal> {
+// Pengingat waktu sekarang sepenuhnya dijadwalkan oleh Supabase Cron.
+// Fungsi ini hanya membersihkan notifikasi lokal lama dan mempertahankan waktu database.
+export async function pasangJadwalWaktu(p: JadwalPengingat, _namaMotor: string): Promise<HasilJadwal> {
   await batalkan(await idYangAda(p));
-
-  const tanpaJadwal: HasilJadwal = { notificationIds: [], waktuPengingat: p.waktuPengingat };
-  if (p.tipe !== 'waktu' || !p.aktif || !p.waktuPengingat) return tanpaJadwal;
-  if ((await cekIzin()) !== 'diizinkan') return tanpaJadwal;
-
-  const waktu = hitungJadwalMendatang(new Date(p.waktuPengingat), p.ulangHari);
-  const ids: string[] = [];
-  try {
-    for (const w of waktu) {
-      ids.push(
-        await jadwalkanPadaWaktu(
-          w,
-          'Waktunya Cek Servis Motor!',
-          `Jadwal ${p.jenis} untuk ${namaMotor} sudah tiba. Buka MotoCare untuk melihat kebutuhan servis.`,
-          dataNotifikasi(p),
-        ),
-      );
-    }
-  } catch (e) {
-    await batalkan(ids);
-    throw e;
-  }
-  return { notificationIds: ids, waktuPengingat: waktu[0] ? waktu[0].toISOString() : p.waktuPengingat };
+  return { notificationIds: [], waktuPengingat: p.waktuPengingat };
 }
 
 export async function batalkanNotifikasiPengingat(p: JadwalPengingat): Promise<void> {
@@ -76,40 +52,27 @@ export interface PembaruanJadwal extends HasilJadwal {
   id: number;
 }
 
-// Dipanggil saat aplikasi dibuka / data dimuat ulang. Memastikan notifikasi lokal cocok dengan database.
+// Dipanggil saat aplikasi dibuka / data dimuat ulang.
+// Bersihkan seluruh notifikasi waktu lokal peninggalan versi sebelumnya.
+// Waktu pengingat dan status aktif di database tidak diubah.
 export async function sinkronkanSemua(
   daftar: JadwalPengingat[],
-  daftarMotor: Motor[],
+  _daftarMotor: Motor[],
 ): Promise<PembaruanJadwal[]> {
-  if ((await cekIzin()) !== 'diizinkan') return [];
-
   const terjadwal = await daftarTerjadwal();
-  const butuhNotifikasi = new Set(
-    daftar.filter((p) => p.tipe === 'waktu' && p.aktif).map((p) => p.id),
-  );
-
-  // 1. Batalkan yang yatim
-  const yatim = terjadwal.filter((n) => !butuhNotifikasi.has(n.pengingatId)).map((n) => n.id);
-  if (yatim.length > 0) await batalkan(yatim);
-
-  // 2. Pastikan yang aktif terpasang
-  const pembaruan: PembaruanJadwal[] = [];
-  for (const p of daftar) {
-    if (!butuhNotifikasi.has(p.id)) continue;
-    const namaMotor = daftarMotor.find((m) => m.id === p.motorId)?.nama ?? 'motor kamu';
-    const perluDiMaju = p.waktuPengingat !== null && new Date(p.waktuPengingat).getTime() <= Date.now();
-    const ada = terjadwal.filter((n) => n.pengingatId === p.id).map((n) => n.id).sort();
-    const dibutuhkan = p.waktuPengingat
-      ? hitungJadwalMendatang(new Date(p.waktuPengingat), p.ulangHari).length
-      : 0;
-
-    if (!perluDiMaju && ada.length === dibutuhkan && ada.length > 0) continue;
-    if (dibutuhkan === 0 && ada.length === 0) continue;
-
-    const hasil = await pasangJadwalWaktu(p, namaMotor);
-    pembaruan.push({ id: p.id, ...hasil });
+  if (terjadwal.length > 0) {
+    await batalkan(terjadwal.map((n) => n.id));
   }
-  return pembaruan;
+
+  // Kosongkan ID lokal yang tersimpan di database untuk semua pengingat waktu.
+  // Pengingat KM tidak disentuh.
+  return daftar
+    .filter((p) => p.tipe === 'waktu' && p.notificationIds.length > 0)
+    .map((p) => ({
+      id: p.id,
+      notificationIds: [],
+      waktuPengingat: p.waktuPengingat,
+    }));
 }
 
 // ---------- Pengingat berdasarkan kilometer ----------
