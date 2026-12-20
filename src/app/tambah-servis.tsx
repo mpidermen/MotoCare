@@ -182,10 +182,10 @@ export default function TambahServisScreen() {
 
       <Text style={[styles.label, { color: colors.text }]}>Foto dokumentasi servis (opsional)</Text>
       <View style={styles.fotoAksi}>
-        <Pressable style={styles.tombolFoto} onPress={ambilFoto}>
-          <Text style={styles.tombolFotoText}>Ambil Foto</Text>
+        <Pressable style={[styles.tombolFoto, { backgroundColor: colors.accentSoft, borderColor: colors.accent }]} onPress={ambilFoto}>
+          <Text style={[styles.tombolFotoText, { color: colors.accent }]}>Ambil Foto</Text>
         </Pressable>
-        <Pressable style={styles.tombolFoto} onPress={pilihDariGaleri}>
+        <Pressable style={[styles.tombolFoto, { backgroundColor: colors.accentSoft, borderColor: colors.accent }]} onPress={pilihDariGaleri}>
           <Text style={styles.tombolFotoText}>Pilih dari Galeri</Text>
         </Pressable>
       </View>
