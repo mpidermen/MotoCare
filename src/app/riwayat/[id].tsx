@@ -3,6 +3,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAppTheme } from '@/context/theme-context';
 
 import { CardShadow, MotoColors, StatusColors } from '@/constants/motocare-theme';
 import { useMotoCare } from '@/context/motocare-context';
@@ -12,6 +13,7 @@ import { ambilUrlFotoServis } from '@/services/motocare-db';
 // Dynamic route: /riwayat/1, /riwayat/2, dst. Nilai id diambil dari URL.
 export default function DetailServisScreen() {
   const insets = useSafeAreaInsets();
+  const { colors } = useAppTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { motor, riwayat, hapusServis } = useMotoCare();
   const [konfirmasiHapus, setKonfirmasiHapus] = useState(false);
@@ -95,7 +97,7 @@ export default function DetailServisScreen() {
 
   return (
     <ScrollView
-      style={styles.layar}
+      style={[styles.layar, { backgroundColor: colors.background }]}
       contentContainerStyle={[styles.konten, { paddingBottom: insets.bottom + 24 }]}>
       {/* Mengubah judul header sesuai jenis servis yang sedang dibuka */}
       <Stack.Screen options={{ title: servis.jenis }} />
