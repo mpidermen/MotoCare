@@ -28,7 +28,7 @@ export function SheetModal({ visible, judul, onClose, children }: SheetModalProp
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView
         style={styles.latar}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         {/* Area gelap di atas panel: ketuk untuk menutup */}
         <Pressable style={styles.areaTutup} onPress={onClose} />
 
@@ -43,7 +43,7 @@ export function SheetModal({ visible, judul, onClose, children }: SheetModalProp
               <Ionicons name="close" size={20} color={colors.textSecondary} />
             </Pressable>
           </View>
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.isi}>
+          <ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled" contentContainerStyle={styles.isi}>
             {children}
           </ScrollView>
         </View>
