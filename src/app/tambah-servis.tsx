@@ -161,7 +161,7 @@ export default function TambahServisScreen() {
         })}
       </View>
 
-      <Text style={styles.label}>Kilometer saat servis</Text>
+      <Text style={[styles.label, { color: colors.text }]}>Kilometer saat servis</Text>
       <TextInput
         value={kilometer}
         onChangeText={setKilometer}
@@ -171,16 +171,16 @@ export default function TambahServisScreen() {
         style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
       />
 
-      <Text style={styles.label}>Catatan (opsional)</Text>
+      <Text style={[styles.label, { color: colors.text }]}>Catatan (opsional)</Text>
       <TextInput
         value={catatan}
         onChangeText={setCatatan}
         placeholder="Contoh: ganti oli 0,8 liter"
         placeholderTextColor={MotoColors.textSecondary}
-        style={styles.input}
+        style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
       />
 
-      <Text style={styles.label}>Foto dokumentasi servis (opsional)</Text>
+      <Text style={[styles.label, { color: colors.text }]}>Foto dokumentasi servis (opsional)</Text>
       <View style={styles.fotoAksi}>
         <Pressable style={styles.tombolFoto} onPress={ambilFoto}>
           <Text style={styles.tombolFotoText}>Ambil Foto</Text>
