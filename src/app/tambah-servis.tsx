@@ -3,9 +3,11 @@ import * as ImagePicker from 'expo-image-picker';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
   Alert,
   Image,
   Pressable,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -142,7 +144,8 @@ export default function TambahServisScreen() {
   };
 
   return (
-    <ScrollView keyboardDismissMode="on-drag"
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <ScrollView keyboardDismissMode="on-drag"
       style={[styles.layar, { backgroundColor: colors.background }]}
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={[styles.konten, { paddingBottom: insets.bottom + 24 }]}>
@@ -225,6 +228,7 @@ export default function TambahServisScreen() {
         <Text style={[styles.tombolSekunderText, { color: colors.accent }]}>Batal</Text>
       </Pressable>
     </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
