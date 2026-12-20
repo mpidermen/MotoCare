@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useAppTheme } from '@/context/theme-context';
 import { MotoColors, StatusColors } from '@/constants/motocare-theme';
 import { useMotoCare } from '@/context/motocare-context';
 import { formatKm, tanggalHariIni } from '@/data/motocare';
@@ -22,6 +23,7 @@ import { hapusFotoServis, unggahFotoServis } from '@/services/motocare-db';
 // Halaman /tambah-servis (tampil sebagai modal). Bisa dibuka dengan /tambah-servis?jenis=...
 export default function TambahServisScreen() {
   const insets = useSafeAreaInsets();
+  const { colors } = useAppTheme();
   const { motor, riwayat, aturan, tambahServis } = useMotoCare();
   const { jenis: jenisDariRoute } = useLocalSearchParams<{ jenis?: string }>();
 
@@ -141,10 +143,10 @@ export default function TambahServisScreen() {
 
   return (
     <ScrollView
-      style={styles.layar}
+      style={[styles.layar, { backgroundColor: colors.background }]}
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={[styles.konten, { paddingBottom: insets.bottom + 24 }]}>
-      <Text style={styles.label}>Jenis servis</Text>
+      <Text style={[styles.label, { color: colors.text }]}>Jenis servis</Text>
       <View style={styles.chipBaris}>
         {aturan.map((item) => {
           const aktif = item.jenis === jenis;
@@ -166,7 +168,7 @@ export default function TambahServisScreen() {
         placeholder={`Kosongkan untuk ${formatKm(motor.kilometerSaatIni)} km`}
         placeholderTextColor={MotoColors.textSecondary}
         keyboardType="numeric"
-        style={styles.input}
+        style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
       />
 
       <Text style={styles.label}>Catatan (opsional)</Text>
@@ -196,7 +198,7 @@ export default function TambahServisScreen() {
         </View>
       )}
 
-      <Text style={styles.info}>
+      <Text style={[styles.info, { color: colors.textSecondary }]}>
         {kmTerakhirJenis > 0
           ? `Isi antara ${formatKm(kmTerakhirJenis)} km (${jenis} terakhir) dan ${formatKm(motor.kilometerSaatIni)} km (kilometer saat ini). `
           : ''}
