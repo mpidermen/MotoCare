@@ -28,11 +28,11 @@ export default function TabLayout() {
         tabBarLabelStyle: { fontSize: 10, fontWeight: '700', marginTop: 2 },
         tabBarItemStyle: { borderRadius: 14 },
       }}>
-      <Tabs.Screen name="index" options={{ title: 'Beranda', tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'home' : 'home-outline'} size={size} color={color} /> }} />
-      <Tabs.Screen name="motor" options={{ title: 'Motor', tabBarIcon: ({ color, size, focused }) => <MaterialCommunityIcons name="motorbike" size={size} color={color} /> }} />
-      <Tabs.Screen name="pengingat" options={{ title: 'Pengingat', tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'notifications' : 'notifications-outline'} size={size} color={color} /> }} />
-      <Tabs.Screen name="riwayat" options={{ title: 'Riwayat', tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'time' : 'time-outline'} size={size} color={color} /> }} />
-      <Tabs.Screen name="profil" options={{ title: 'Profil', tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'person' : 'person-outline'} size={size} color={color} /> }} />
+      <Tabs.Screen name="index" options={{ title: 'Beranda', tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'home' : 'home-outline'} size={size} color={String(color)} /> }} />
+      <Tabs.Screen name="motor" options={{ title: 'Motor', tabBarIcon: ({ color, size, focused }) => <MaterialCommunityIcons name="motorbike" size={size} color={String(color)} /> }} />
+      <Tabs.Screen name="pengingat" options={{ title: 'Pengingat', tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'notifications' : 'notifications-outline'} size={size} color={String(color)} /> }} />
+      <Tabs.Screen name="riwayat" options={{ title: 'Riwayat', tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'time' : 'time-outline'} size={size} color={String(color)} /> }} />
+      <Tabs.Screen name="profil" options={{ title: 'Profil', tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'person' : 'person-outline'} size={size} color={String(color)} /> }} />
     </Tabs>
   );
 }
