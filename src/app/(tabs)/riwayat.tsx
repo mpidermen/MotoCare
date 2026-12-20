@@ -30,6 +30,11 @@ export default function RiwayatScreen() {
     <ScrollView
       style={[styles.layar, { backgroundColor: colors.background }]}
       contentContainerStyle={[styles.konten, { paddingBottom: insets.bottom + 24 }]}>
+      <View style={{ gap: 4 }}>
+        <Text style={{ color: colors.accent, fontSize: 11, fontWeight: '900', letterSpacing: 1.5 }}>CATATAN PERAWATAN</Text>
+        <Text style={{ color: colors.text, fontSize: 28, fontWeight: '900' }}>Riwayat Servis</Text>
+        <Text style={{ color: colors.textSecondary, fontSize: 13 }}>Semua aktivitas servis motor Anda tersimpan di sini.</Text>
+      </View>
       <Text style={[styles.label, { color: colors.text }]}>Filter jenis servis</Text>
       <View style={styles.chipBaris}>
         {daftarFilter.map((nama) => {
