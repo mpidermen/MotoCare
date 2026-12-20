@@ -34,7 +34,7 @@ export default function ProfilScreen() {
       catch (error) { Alert.alert('Gagal keluar', error instanceof Error ? error.message : 'Silakan coba lagi.'); setKeluarLoading(false); }
     } },
   ]);
-  return <ScrollView style={[styles.layar, { backgroundColor: colors.background }]} contentContainerStyle={[styles.konten, { paddingTop: insets.top + 20, paddingBottom: insets.bottom + 28 }]}>
+  return <ScrollView style={[styles.layar, { backgroundColor: colors.background }]} contentContainerStyle={[styles.konten, { paddingTop: 20, paddingBottom: insets.bottom + 28 }]}>
     <View style={styles.identitas}><View style={[styles.avatar, { backgroundColor: colors.accentSoft }]}><Ionicons name="person" size={34} color={colors.accent} /></View><Text style={[styles.nama, { color: colors.text }]}>{namaAwal || 'Pengendara'}</Text><Text style={[styles.email, { color: colors.textSecondary }]}>{user?.email ?? 'Email tidak tersedia'}</Text></View>
     <Text style={[styles.judul, { color: colors.text }]}>Informasi Akun</Text>
     <View style={[styles.kartu, { backgroundColor: colors.card, borderColor: colors.border }]}><Text style={[styles.label, { color: colors.textSecondary }]}>Nama pengguna</Text><TextInput value={nama} onChangeText={setNama} placeholder="Masukkan nama" placeholderTextColor={colors.textSecondary} style={[styles.input, { color: colors.text, backgroundColor: colors.mutedSurface, borderColor: colors.border }]} maxLength={60} /><Pressable style={[styles.tombol, menyimpan && styles.nonaktif]} onPress={simpanNama} disabled={menyimpan}>{menyimpan ? <ActivityIndicator color="#fff" /> : <Text style={styles.tombolTeks}>Simpan Perubahan</Text>}</Pressable></View>
