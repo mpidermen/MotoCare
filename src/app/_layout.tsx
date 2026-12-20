@@ -59,13 +59,8 @@ function RootNavigator() {
       ketukanDiprosesRef.current.add(identifier);
 
       if (tujuan) {
-        router.push({
-          pathname: '/pengingat',
-          params: {
-            pengingatId: String(tujuan.pengingatId),
-            motorId: tujuan.motorId,
-          },
-        });
+        // Ketukan push membuka kotak masuk; detail pesan dipilih dari daftar notifikasi.
+        router.push('/notifikasi');
       }
 
       // Hindari respons cold-start yang sama diproses lagi pada pembukaan berikutnya.
