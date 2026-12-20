@@ -1,66 +1,32 @@
-# Welcome to your Expo app 👋
+# MotoCare — Pengingat Servis Motor
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+MotoCare adalah aplikasi mobile untuk membantu pemilik motor mengelola data kendaraan, mencatat riwayat servis, memperbarui odometer, dan menerima pengingat servis berdasarkan kilometer maupun jadwal waktu.
 
-## Get started
+## Teknologi
+- Expo SDK 58, React Native, TypeScript, Expo Router
+- Supabase Auth, PostgreSQL, Row Level Security, Storage, Edge Functions
+- Expo Notifications dan Expo Push Service
 
-1. Install dependencies
+## Fitur
+- Autentikasi pengguna dan pengelolaan beberapa motor dalam satu akun.
+- Dashboard status servis dan kilometer kendaraan.
+- Tambah, ubah, dan hapus data motor.
+- Riwayat servis beserta dokumentasi foto.
+- Pengingat servis berdasarkan interval kilometer dan jadwal waktu berulang.
+- Push notification untuk pengingat servis.
+- Pusat notifikasi dalam aplikasi.
+- Profil dan pengaturan izin notifikasi.
 
-   ```bash
-   npm install
-   ```
+## Menjalankan aplikasi
+1. Install dependency: `npm install`
+2. Siapkan environment Supabase sesuai konfigurasi proyek lokal (`EXPO_PUBLIC_SUPABASE_URL` dan `EXPO_PUBLIC_SUPABASE_ANON_KEY`).
+3. Jalankan development client: `npx expo start --dev-client`
 
-2. Start the app
+## Database
+Jalankan migration SQL yang tersedia di `supabase/migrations` pada proyek Supabase yang sesuai. Tabel `notifikasi_pengguna` menggunakan RLS sehingga setiap pengguna hanya dapat membaca, memperbarui, dan menghapus notifikasinya sendiri. Penulisan notifikasi dilakukan Edge Functions menggunakan service role.
 
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
-
-
-## Dokumentasi foto servis (expo-image-picker)
-
-1. Jalankan `npx expo install expo-image-picker` agar versi paket sesuai Expo SDK 58.
-2. Jalankan SQL `supabase/migrations/20261207_dokumentasi_foto_servis.sql` di Supabase SQL Editor.
-3. Restart aplikasi dengan `npx expo start -c`.
-4. Saat menambah riwayat servis, pilih **Ambil Foto** atau **Pilih dari Galeri**. Foto disimpan di bucket private `foto-servis` dan path-nya ditautkan ke riwayat servis.
-
-Foto dibatasi 5 MB dan hanya dapat diakses oleh akun pemiliknya melalui signed URL.
+## Push notification
+- Pastikan EAS project ID dan kredensial FCM/APNs telah dikonfigurasi.
+- Edge Function `send-push` mengirim notifikasi ke perangkat aktif milik pengguna yang terautentikasi.
+- Edge Function `process-pengingat-waktu` memproses pengingat waktu melalui cron.
+- Push yang diterima server dicatat ke kotak masuk notifikasi pengguna.
