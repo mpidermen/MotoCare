@@ -42,8 +42,8 @@ export function LastServiceCard({ servis, kilometerSaatIni }: LastServiceCardPro
   return (
     <View style={[styles.card, { backgroundColor: colors.card }]}>
       <View style={styles.header}>
-        <View style={styles.ikon}>
-          <MaterialCommunityIcons name={cariIkon(servis.jenis)} size={22} color={MotoColors.accent} />
+        <View style={[styles.ikon, { backgroundColor: colors.accentSoft }]}>
+          <MaterialCommunityIcons name={cariIkon(servis.jenis)} size={22} color={colors.accent} />
         </View>
         <View style={styles.headerText}>
           <Text style={[styles.jenis, { color: colors.text }]}>{servis.jenis}</Text>
@@ -53,7 +53,7 @@ export function LastServiceCard({ servis, kilometerSaatIni }: LastServiceCardPro
 
       <View style={[styles.infoBaris, { backgroundColor: colors.mutedSurface }]} >
         <InfoItem label="Saat servis" nilai={`${formatKm(servis.kilometer)} km`} />
-        <View style={styles.pemisah} />
+        <View style={[styles.pemisah, { backgroundColor: colors.border }]} />
         <InfoItem label="Sejak servis" nilai={`${formatKm(jarak)} km`} />
       </View>
     </View>
