@@ -8,7 +8,7 @@ import { useAppTheme, type ThemeMode } from '@/context/theme-context';
 
 export default function PengaturanScreen() {
   const insets = useSafeAreaInsets();
-  const { mode, resolved, setMode } = useAppTheme();
+  const { mode, resolved, colors, setMode } = useAppTheme();
   const [izin, setIzin] = useState<StatusIzin>('belum');
   const [memuat, setMemuat] = useState(true);
   const [meminta, setMeminta] = useState(false);
