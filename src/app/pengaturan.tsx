@@ -4,9 +4,11 @@ import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, StyleSheet, T
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MotoColors } from '@/constants/motocare-theme';
 import { cekIzin, mintaIzin, type StatusIzin } from '@/services/notifikasi';
+import { useAppTheme, type ThemeMode } from '@/context/theme-context';
 
 export default function PengaturanScreen() {
   const insets = useSafeAreaInsets();
+  const { mode, resolved, setMode } = useAppTheme();
   const [izin, setIzin] = useState<StatusIzin>('belum');
   const [memuat, setMemuat] = useState(true);
   const [meminta, setMeminta] = useState(false);
@@ -21,7 +23,12 @@ export default function PengaturanScreen() {
   const label = izin === 'diizinkan' ? 'Diizinkan' : izin === 'ditolak' ? 'Ditolak' : izin === 'tidak-didukung' ? 'Tidak didukung' : 'Belum diizinkan';
   const warna = izin === 'diizinkan' ? '#15803D' : '#C2410C';
   return <ScrollView style={styles.layar} contentContainerStyle={[styles.konten, { paddingTop: insets.top + 20, paddingBottom: insets.bottom + 28 }]}>
-    <Text style={styles.pengantar}>Atur izin dan perilaku notifikasi MotoCare di perangkat ini.</Text>
+    <Text style={styles.pengantar}>Atur tampilan dan izin notifikasi MotoCare di perangkat ini.</Text>
+    <View style={styles.kartu}>
+      <View style={styles.baris}><View style={styles.ikon}><Ionicons name={resolved === 'dark' ? 'moon' : 'sunny'} size={22} color={MotoColors.accent} /></View><View style={{ flex: 1, gap: 4 }}><Text style={styles.judul}>Tampilan aplikasi</Text><Text style={styles.deskripsi}>Mode aktif: {resolved === 'dark' ? 'Gelap' : 'Terang'}</Text></View></View>
+      <View style={styles.pilihanTema}>{([{ value: 'system', label: 'Sistem', icon: 'phone-portrait-outline' }, { value: 'light', label: 'Terang', icon: 'sunny-outline' }, { value: 'dark', label: 'Gelap', icon: 'moon-outline' }] as const).map((item) => <Pressable key={item.value} accessibilityRole="button" accessibilityState={{ selected: mode === item.value }} onPress={() => void setMode(item.value as ThemeMode)} style={[styles.opsiTema, mode === item.value && styles.opsiTemaAktif]}><Ionicons name={item.icon} size={17} color={mode === item.value ? '#FFFFFF' : MotoColors.textSecondary}/><Text style={[styles.opsiTemaText, mode === item.value && styles.opsiTemaTextAktif]}>{item.label}</Text></Pressable>)}</View>
+      <Text style={styles.deskripsi}>Preferensi tema disimpan di perangkat dan digunakan kembali saat aplikasi dibuka.</Text>
+    </View>
     <View style={styles.kartu}><View style={styles.baris}><View style={styles.ikon}><Ionicons name="notifications" size={23} color={MotoColors.accent} /></View><View style={{ flex: 1, gap: 4 }}><Text style={styles.judul}>Notifikasi</Text><Text style={[styles.status, { color: warna }]}>{memuat ? 'Memeriksa...' : label}</Text></View>{memuat ? <ActivityIndicator /> : <Ionicons name={izin === 'diizinkan' ? 'checkmark-circle' : 'alert-circle'} size={22} color={warna} />}</View>
       <Text style={styles.deskripsi}>MotoCare memerlukan izin ini agar pengingat servis berdasarkan kilometer dan jadwal waktu dapat ditampilkan.</Text>
       <Pressable style={styles.tombol} onPress={aktifkan} disabled={meminta || izin === 'diizinkan'}>{meminta ? <ActivityIndicator color="#fff" /> : <Text style={styles.tombolTeks}>{izin === 'diizinkan' ? 'Notifikasi Sudah Aktif' : 'Minta Izin Notifikasi'}</Text>}</Pressable>
@@ -38,5 +45,6 @@ const styles = StyleSheet.create({
   deskripsi: { color: MotoColors.textSecondary, fontSize: 13, lineHeight: 20 }, tombol: { backgroundColor: MotoColors.accent, borderRadius: 12, padding: 13, minHeight: 46, alignItems: 'center', justifyContent: 'center' },
   tombolTeks: { color: '#fff', fontWeight: '700' }, tombolSekunder: { borderWidth: 1, borderColor: MotoColors.border, borderRadius: 12, padding: 13, alignItems: 'center' }, tombolSekunderTeks: { color: MotoColors.text, fontWeight: '700' },
   refresh: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, padding: 5 }, refreshTeks: { color: MotoColors.accent, fontSize: 13, fontWeight: '700' },
+  pilihanTema: { flexDirection: 'row', gap: 8 }, opsiTema: { flex: 1, minHeight: 44, borderRadius: 12, borderWidth: 1, borderColor: MotoColors.border, backgroundColor: MotoColors.background, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingHorizontal: 6 }, opsiTemaAktif: { backgroundColor: MotoColors.navy, borderColor: MotoColors.navy }, opsiTemaText: { fontSize: 12, fontWeight: '700', color: MotoColors.textSecondary }, opsiTemaTextAktif: { color: '#FFFFFF' },
   catatan: { flexDirection: 'row', gap: 9, alignItems: 'flex-start', padding: 14, backgroundColor: '#E8EEF8', borderRadius: 14 }, catatanTeks: { flex: 1, color: MotoColors.textSecondary, fontSize: 12, lineHeight: 18 },
 });
