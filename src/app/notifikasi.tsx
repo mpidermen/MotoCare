@@ -24,16 +24,8 @@ export default function NotifikasiScreen() {
     setMemuat(false); setRefreshing(false);
   }, [user?.id]);
   useEffect(() => { void muat(); }, [muat]);
-  const tandaiDibaca = async (item: NotifikasiRow) => {
-    if (!item.dibaca_pada) {
-      const waktu = new Date().toISOString();
-      const { error: galat } = await supabase.from('notifikasi_pengguna').update({ dibaca_pada: waktu }).eq('id', item.id).eq('user_id', user?.id);
-      if (galat) { Alert.alert('Gagal memperbarui', galat.message); return; }
-      setItems((lama) => lama.map((n) => n.id === item.id ? { ...n, dibaca_pada: waktu } : n));
-    }
-    const motorId = typeof item.data?.motorId === 'string' ? item.data.motorId : undefined;
-    const pengingatId = typeof item.data?.pengingatId === 'number' ? String(item.data.pengingatId) : undefined;
-    if (motorId || pengingatId) router.push({ pathname: '/pengingat', params: { ...(motorId ? { motorId } : {}), ...(pengingatId ? { pengingatId } : {}) } });
+  const bukaDetail = (item: NotifikasiRow) => {
+    router.push({ pathname: '/notifikasi/[id]', params: { id: String(item.id) } });
   };
   const tandaiSemua = async () => {
     const { error: galat } = await supabase.from('notifikasi_pengguna').update({ dibaca_pada: new Date().toISOString() }).eq('user_id', user?.id).is('dibaca_pada', null);
@@ -54,7 +46,7 @@ export default function NotifikasiScreen() {
     {memuat ? <View style={styles.tengah}><ActivityIndicator size="large" color={MotoColors.accent} /></View> : error ? <View style={styles.kosong}><Ionicons name="cloud-offline-outline" size={34} color={MotoColors.textSecondary} /><Text style={styles.kosongJudul}>Gagal memuat notifikasi</Text><Text style={styles.kosongIsi}>{error}</Text><Pressable onPress={() => muat()}><Text style={styles.link}>Coba lagi</Text></Pressable></View> :
       <ScrollView contentContainerStyle={[styles.daftar, { paddingBottom: insets.bottom + 24 }]} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => muat(true)} />}>
         {items.length === 0 ? <View style={styles.kosong}><Ionicons name="notifications-off-outline" size={42} color={MotoColors.textSecondary} /><Text style={styles.kosongJudul}>Belum ada notifikasi</Text><Text style={styles.kosongIsi}>Pemberitahuan pengingat servis akan muncul di sini.</Text></View> :
-          items.map((item) => <Pressable key={item.id} style={[styles.item, !item.dibaca_pada && styles.itemBaru]} onPress={() => tandaiDibaca(item)}><View style={styles.itemIkon}><Ionicons name="notifications" size={20} color={MotoColors.accent} /></View><View style={styles.itemIsi}><View style={styles.judulBaris}><Text style={styles.judulItem}>{item.judul}</Text>{!item.dibaca_pada && <View style={styles.dot} />}</View><Text style={styles.isiItem}>{item.isi}</Text><Text style={styles.tanggal}>{new Date(item.dibuat_pada).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}</Text></View><Ionicons name="chevron-forward" size={17} color={MotoColors.textSecondary} /></Pressable>)}
+          items.map((item) => <Pressable key={item.id} style={[styles.item, !item.dibaca_pada && styles.itemBaru]} onPress={() => bukaDetail(item)}><View style={styles.itemIkon}><Ionicons name="notifications" size={20} color={MotoColors.accent} /></View><View style={styles.itemIsi}><View style={styles.judulBaris}><Text style={styles.judulItem}>{item.judul}</Text>{!item.dibaca_pada && <View style={styles.dot} />}</View><Text style={styles.isiItem} numberOfLines={2}>{item.isi}</Text><Text style={styles.tanggal}>{new Date(item.dibuat_pada).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}</Text></View><Ionicons name="chevron-forward" size={17} color={MotoColors.textSecondary} /></Pressable>)}
       </ScrollView>}
   </View>;
 }
