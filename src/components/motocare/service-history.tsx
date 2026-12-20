@@ -28,14 +28,14 @@ export function ServiceHistory({ riwayat, onPilih }: ServiceHistoryProps) {
         return (
           <View key={item.id} style={styles.baris}>
             <View style={styles.kolomTimeline}>
-              <View style={styles.ikon}>
+              <View style={[styles.ikon, { backgroundColor: colors.accentSoft }]}>
                 <MaterialCommunityIcons
                   name={cariIkon(item.jenis)}
                   size={18}
                   color={MotoColors.accent}
                 />
               </View>
-              {!terakhir && <View style={styles.garis} />}
+              {!terakhir && <View style={[styles.garis, { backgroundColor: colors.border }]} />}
             </View>
 
             <Pressable
