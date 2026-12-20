@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { useAppTheme } from '@/context/theme-context';
 import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
 
 import { AuthLayout, formStyles as s } from '@/components/motocare/auth-layout';
@@ -8,6 +9,7 @@ import { masuk, validasiEmail, validasiPassword } from '@/services/auth-service'
 
 // Halaman /login. Kalau berhasil masuk, route guard di _layout.tsx otomatis mengarahkan ke dashboard.
 export default function LoginScreen() {
+  const { colors } = useAppTheme();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -35,7 +37,7 @@ export default function LoginScreen() {
 
   return (
     <AuthLayout judul="Masuk" subjudul="Masuk untuk melihat data motor Anda.">
-      <Text style={s.label}>Email</Text>
+      <Text style={[s.label, { color: colors.text }]}>Email</Text>
       <TextInput
         value={email}
         onChangeText={setEmail}
@@ -45,7 +47,7 @@ export default function LoginScreen() {
         autoCapitalize="none"
         autoCorrect={false}
         editable={!loading}
-        style={s.input}
+        style={[s.input, { color: colors.text, backgroundColor: colors.mutedSurface, borderColor: colors.border }]}
       />
 
       <Text style={s.label}>Kata sandi</Text>
@@ -80,8 +82,8 @@ export default function LoginScreen() {
       </Pressable>
 
       <Pressable onPress={() => router.replace('/register')} disabled={loading}>
-        <Text style={s.tautan}>
-          Belum punya akun? <Text style={s.tautanAksen}>Daftar</Text>
+        <Text style={[s.tautan, { color: colors.textSecondary }]}>
+          Belum punya akun? <Text style={[s.tautanAksen, { color: colors.accent }]}>Daftar</Text>
         </Text>
       </Pressable>
     </AuthLayout>
