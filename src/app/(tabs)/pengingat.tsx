@@ -454,6 +454,33 @@ export default function PengingatScreen() {
               </Text>
               <Ionicons name="chevron-down" size={18} color={colors.textSecondary} />
             </Pressable>
+            {pickerTerbuka === 'tanggal' && (
+              <View style={[styles.pickerArea, { backgroundColor: colors.mutedSurface, borderColor: colors.border }]}>
+                <DateTimePicker
+                  value={(() => {
+                    const [tahun, bulan, hari] = tanggal.split('-').map(Number);
+                    const [jamAngka, menitAngka] = jam.split(':').map(Number);
+                    return new Date(tahun, bulan - 1, hari, jamAngka, menitAngka);
+                  })()}
+                  mode="date"
+                  display={Platform.OS === 'ios' ? 'compact' : 'default'}
+                  presentation={Platform.OS === 'android' ? 'dialog' : undefined}
+                  locale="id_ID"
+                  is24Hour
+                  accentColor={colors.accent}
+                  onValueChange={(_event, nilaiBaru) => {
+                    setTanggal(tanggalLokal(nilaiBaru));
+                    if (Platform.OS === 'android') setPickerTerbuka(null);
+                  }}
+                  onDismiss={() => setPickerTerbuka(null)}
+                />
+                {Platform.OS === 'ios' && (
+                  <Pressable style={styles.pickerSelesai} onPress={() => setPickerTerbuka(null)}>
+                    <Text style={[styles.pickerSelesaiTeks, { color: colors.accent }]}>Selesai</Text>
+                  </Pressable>
+                )}
+              </View>
+            )}
             <Text style={[styles.label, { color: colors.text }]}>Jam pengingat</Text>
             <Pressable
               accessibilityRole="button"
@@ -463,35 +490,33 @@ export default function PengingatScreen() {
               <Text style={[styles.pickerTeks, { color: colors.text }]}>{jam} WIB</Text>
               <Ionicons name="chevron-down" size={18} color={colors.textSecondary} />
             </Pressable>
-            {pickerTerbuka !== null && (() => {
-              const [tahun, bulan, hari] = tanggal.split('-').map(Number);
-              const [jamAngka, menitAngka] = jam.split(':').map(Number);
-              const nilaiPicker = new Date(tahun, bulan - 1, hari, jamAngka, menitAngka);
-              return (
-                <View style={[styles.pickerArea, { backgroundColor: colors.mutedSurface, borderColor: colors.border }]}>
-                  <DateTimePicker
-                    value={nilaiPicker}
-                    mode={pickerTerbuka === 'tanggal' ? 'date' : 'time'}
-                    display={Platform.OS === 'ios' ? 'compact' : 'default'}
-                    presentation={Platform.OS === 'android' ? 'dialog' : undefined}
-                    locale="id_ID"
-                    is24Hour
-                    accentColor={colors.accent}
-                    onValueChange={(_event, nilaiBaru) => {
-                      if (pickerTerbuka === 'tanggal') setTanggal(tanggalLokal(nilaiBaru));
-                      else setJam(jamLokal(nilaiBaru));
-                      if (Platform.OS === 'android') setPickerTerbuka(null);
-                    }}
-                    onDismiss={() => setPickerTerbuka(null)}
-                  />
-                  {Platform.OS === 'ios' && (
-                    <Pressable style={styles.pickerSelesai} onPress={() => setPickerTerbuka(null)}>
-                      <Text style={[styles.pickerSelesaiTeks, { color: colors.accent }]}>Selesai</Text>
-                    </Pressable>
-                  )}
-                </View>
-              );
-            })()}
+            {pickerTerbuka === 'jam' && (
+              <View style={[styles.pickerArea, { backgroundColor: colors.mutedSurface, borderColor: colors.border }]}>
+                <DateTimePicker
+                  value={(() => {
+                    const [tahun, bulan, hari] = tanggal.split('-').map(Number);
+                    const [jamAngka, menitAngka] = jam.split(':').map(Number);
+                    return new Date(tahun, bulan - 1, hari, jamAngka, menitAngka);
+                  })()}
+                  mode="time"
+                  display={Platform.OS === 'ios' ? 'compact' : 'default'}
+                  presentation={Platform.OS === 'android' ? 'dialog' : undefined}
+                  locale="id_ID"
+                  is24Hour
+                  accentColor={colors.accent}
+                  onValueChange={(_event, nilaiBaru) => {
+                    setJam(jamLokal(nilaiBaru));
+                    if (Platform.OS === 'android') setPickerTerbuka(null);
+                  }}
+                  onDismiss={() => setPickerTerbuka(null)}
+                />
+                {Platform.OS === 'ios' && (
+                  <Pressable style={styles.pickerSelesai} onPress={() => setPickerTerbuka(null)}>
+                    <Text style={[styles.pickerSelesaiTeks, { color: colors.accent }]}>Selesai</Text>
+                  </Pressable>
+                )}
+              </View>
+            )}
             <Text style={[styles.label, { color: colors.text }]}>Ulangi setiap ... hari (opsional)</Text>
             <TextInput
               value={ulang}
