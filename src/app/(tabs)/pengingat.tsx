@@ -258,7 +258,7 @@ export default function PengingatScreen() {
 
   return (
     <View style={[styles.layar, { backgroundColor: colors.background }]}>
-      <ScrollView contentContainerStyle={[styles.konten, { paddingBottom: insets.bottom + 24 }]}>
+      <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={[styles.konten, { paddingBottom: insets.bottom + 24 }]}>
         {/* Status izin notifikasi */}
         {izinNotifikasi === 'diizinkan' && (
           <View style={[styles.kotak, { backgroundColor: StatusColors.aman.bg }]}>
