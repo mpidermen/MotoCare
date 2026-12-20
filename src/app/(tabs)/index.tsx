@@ -284,6 +284,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  quickHeader: { gap: 2 },
+  quickHint: { fontSize: 12, fontWeight: '500' },
+  quickGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  quickCard: { width: '48%', minHeight: 112, padding: 14, borderRadius: 16, borderWidth: 1, gap: 7, justifyContent: 'center' },
+  quickIcon: { width: 36, height: 36, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  quickTitle: { fontSize: 14, fontWeight: '800', color: MotoColors.text },
+  quickSub: { fontSize: 11, color: MotoColors.textSecondary },
   aksiBaris: {
     flexDirection: 'row',
     gap: 12,
