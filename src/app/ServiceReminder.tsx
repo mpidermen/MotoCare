@@ -1,4 +1,6 @@
 import { View, Text, StyleSheet } from "react-native";
+import { type MotoPalette } from '@/constants/motocare-theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 interface Reminder {
   id: number;
@@ -23,6 +25,7 @@ const reminders: Reminder[] = [
 ];
 
 export default function ServiceReminder() {
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={styles.container}>
       <Text style={styles.title}>
@@ -52,7 +55,7 @@ export default function ServiceReminder() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: MotoPalette) => StyleSheet.create({
   container: {
     padding: 20,
   },

@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { SheetModal } from '@/components/motocare/sheet-modal';
-import { MotoColors, StatusColors } from '@/constants/motocare-theme';
+import { useAppTheme } from '@/context/theme-context';
 import { formatKm } from '@/data/motocare';
+import { type MotoPalette } from '@/constants/motocare-theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 type UpdateKmModalProps = {
   visible: boolean;
@@ -13,6 +15,8 @@ type UpdateKmModalProps = {
 };
 
 export function UpdateKmModal({ visible, kilometerSaatIni, onClose, onSimpan }: UpdateKmModalProps) {
+  const { colors } = useAppTheme();
+  const styles = useThemedStyles(createStyles);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -65,7 +69,7 @@ export function UpdateKmModal({ visible, kilometerSaatIni, onClose, onSimpan }: 
         value={input}
         onChangeText={setInput}
         placeholder="Contoh: 12600"
-        placeholderTextColor={MotoColors.textSecondary}
+        placeholderTextColor={colors.placeholder}
         keyboardType="numeric"
         style={styles.input}
       />
@@ -79,7 +83,7 @@ export function UpdateKmModal({ visible, kilometerSaatIni, onClose, onSimpan }: 
         onPress={simpan}
         disabled={loading}>
         {loading ? (
-          <ActivityIndicator color={MotoColors.onNavy} />
+          <ActivityIndicator color={colors.onNavy} />
         ) : (
           <Text style={styles.tombolText}>Simpan Kilometer</Text>
         )}
@@ -88,40 +92,40 @@ export function UpdateKmModal({ visible, kilometerSaatIni, onClose, onSimpan }: 
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: MotoPalette) => StyleSheet.create({
   label: {
     fontSize: 14,
-    color: MotoColors.textSecondary,
+    color: c.textSecondary,
   },
   input: {
     borderWidth: 1,
-    borderColor: MotoColors.border,
-    backgroundColor: MotoColors.background,
+    borderColor: c.border,
+    backgroundColor: c.background,
     borderRadius: 14,
     paddingHorizontal: 16,
     paddingVertical: 14,
     fontSize: 18,
-    color: MotoColors.text,
+    color: c.text,
   },
   kotakError: {
-    backgroundColor: StatusColors.perlu.bg,
+    backgroundColor: c.status.perlu.bg,
     borderRadius: 14,
     padding: 14,
   },
   kotakErrorText: {
-    color: StatusColors.perlu.fg,
+    color: c.status.perlu.fg,
     fontSize: 14,
     fontWeight: '600',
     lineHeight: 20,
   },
   tombol: {
-    backgroundColor: MotoColors.accent,
+    backgroundColor: c.primary,
     borderRadius: 14,
     paddingVertical: 15,
     alignItems: 'center',
   },
   tombolText: {
-    color: MotoColors.onNavy,
+    color: c.onNavy,
     fontSize: 16,
     fontWeight: '700',
   },

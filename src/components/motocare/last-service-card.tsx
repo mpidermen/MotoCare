@@ -2,7 +2,6 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { useAppTheme } from '@/context/theme-context';
-import { CardShadow, MotoColors } from '@/constants/motocare-theme';
 import {
   cariIkon,
   formatKm,
@@ -10,6 +9,8 @@ import {
   hitungJarakSejakServis,
   type RiwayatServis,
 } from '@/data/motocare';
+import { cardShadow, type MotoPalette } from '@/constants/motocare-theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 type LastServiceCardProps = {
   servis: RiwayatServis | null;
@@ -18,6 +19,7 @@ type LastServiceCardProps = {
 
 // Satu kolom informasi kecil: label di atas, nilai di bawah
 function InfoItem({ label, nilai }: { label: string; nilai: string }) {
+  const styles = useThemedStyles(createStyles);
   const { colors } = useAppTheme();
   return (
     <View style={styles.infoItem}>
@@ -28,6 +30,7 @@ function InfoItem({ label, nilai }: { label: string; nilai: string }) {
 }
 
 export function LastServiceCard({ servis, kilometerSaatIni }: LastServiceCardProps) {
+  const styles = useThemedStyles(createStyles);
   const { colors } = useAppTheme();
   if (!servis) {
     return (
@@ -60,13 +63,15 @@ export function LastServiceCard({ servis, kilometerSaatIni }: LastServiceCardPro
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: MotoPalette) => StyleSheet.create({
   card: {
-    backgroundColor: MotoColors.card,
+    backgroundColor: c.card,
     borderRadius: 20,
     padding: 16,
     gap: 16,
-    ...CardShadow,
+    borderWidth: 1,
+    borderColor: c.border,
+    ...cardShadow(c),
   },
   header: {
     flexDirection: 'row',
@@ -77,7 +82,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 14,
-    backgroundColor: MotoColors.accentSoft,
+    backgroundColor: c.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -87,17 +92,17 @@ const styles = StyleSheet.create({
   jenis: {
     fontSize: 16,
     fontWeight: '700',
-    color: MotoColors.text,
+    color: c.text,
   },
   tanggal: {
     fontSize: 14,
-    color: MotoColors.textSecondary,
+    color: c.textSecondary,
     marginTop: 2,
   },
   infoBaris: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#EDF2FA',
+    backgroundColor: c.mutedSurface,
     borderRadius: 14,
     paddingVertical: 12,
   },
@@ -108,21 +113,21 @@ const styles = StyleSheet.create({
   },
   infoLabel: {
     fontSize: 13,
-    color: MotoColors.textSecondary,
+    color: c.textSecondary,
   },
   infoNilai: {
     fontSize: 18,
     fontWeight: '700',
-    color: MotoColors.text,
+    color: c.text,
   },
   pemisah: {
     width: 1,
     height: 32,
-    backgroundColor: MotoColors.border,
+    backgroundColor: c.border,
   },
   kosong: {
     fontSize: 14,
-    color: MotoColors.textSecondary,
+    color: c.textSecondary,
     textAlign: 'center',
   },
 });

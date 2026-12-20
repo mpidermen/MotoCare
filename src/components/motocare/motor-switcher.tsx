@@ -2,8 +2,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 
 import { useAppTheme } from '@/context/theme-context';
-import { MotoColors } from '@/constants/motocare-theme';
 import type { Motor } from '@/data/motocare';
+import { type MotoPalette } from '@/constants/motocare-theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 type MotorSwitcherProps = {
   daftarMotor: Motor[];
@@ -15,6 +16,7 @@ type MotorSwitcherProps = {
 // Baris pilihan motor di dashboard: satu akun boleh punya banyak motor.
 // Menekan satu motor menjadikannya motor aktif (kartu, pengingat, dan riwayat ikut berganti).
 export function MotorSwitcher({ daftarMotor, motorAktifId, onPilih, onTambah }: MotorSwitcherProps) {
+  const styles = useThemedStyles(createStyles);
   const { colors } = useAppTheme();
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.baris}>
@@ -30,14 +32,14 @@ export function MotorSwitcher({ daftarMotor, motorAktifId, onPilih, onTambah }: 
         );
       })}
       <Pressable onPress={onTambah} style={[styles.chip, styles.chipTambah, { backgroundColor: colors.accentSoft, borderColor: colors.accentSoft }]}>
-        <Ionicons name="add" size={16} color={MotoColors.accent} />
+        <Ionicons name="add" size={16} color={colors.accent} />
         <Text style={styles.chipTambahText}>Tambah Motor</Text>
       </Pressable>
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: MotoPalette) => StyleSheet.create({
   baris: {
     gap: 8,
     paddingVertical: 2,
@@ -49,29 +51,29 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 9,
     borderRadius: 999,
-    backgroundColor: MotoColors.card,
+    backgroundColor: c.card,
     borderWidth: 1,
-    borderColor: MotoColors.border,
+    borderColor: c.border,
   },
   chipAktif: {
-    backgroundColor: MotoColors.navy,
-    borderColor: MotoColors.navy,
+    backgroundColor: c.navy,
+    borderColor: c.navy,
   },
   chipText: {
     fontSize: 14,
     fontWeight: '600',
-    color: MotoColors.text,
+    color: c.text,
   },
   chipTextAktif: {
-    color: MotoColors.onNavy,
+    color: c.onNavy,
   },
   chipTambah: {
-    backgroundColor: MotoColors.accentSoft,
-    borderColor: MotoColors.accentSoft,
+    backgroundColor: c.accentSoft,
+    borderColor: c.accentSoft,
   },
   chipTambahText: {
     fontSize: 14,
     fontWeight: '700',
-    color: MotoColors.accent,
+    color: c.accent,
   },
 });

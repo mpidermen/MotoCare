@@ -2,8 +2,9 @@ import { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { useAppTheme } from '@/context/theme-context';
-import { MotoColors } from '@/constants/motocare-theme';
 import { useMerekMotor } from '@/hooks/use-merek-motor';
+import { type MotoPalette } from '@/constants/motocare-theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 type MerekPickerProps = {
   merekTerpilih: string; // isi kolom Merek saat ini, dipakai untuk menandai chip yang aktif
@@ -18,6 +19,7 @@ const BATAS_TAMPIL = 12;
 
 // Pemilih merek dari External API (NHTSA vPIC): ada loading, error + coba lagi, dan pencarian
 export function MerekPicker({ merekTerpilih, onPilih }: MerekPickerProps) {
+  const styles = useThemedStyles(createStyles);
   const { daftar, loading, error, cobaLagi } = useMerekMotor();
   const { colors } = useAppTheme();
   const [kata, setKata] = useState('');
@@ -122,11 +124,11 @@ export function MerekPicker({ merekTerpilih, onPilih }: MerekPickerProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: MotoPalette) => StyleSheet.create({
   kotak: {
-    backgroundColor: MotoColors.card,
+    backgroundColor: c.card,
     borderWidth: 1,
-    borderColor: MotoColors.border,
+    borderColor: c.border,
     borderRadius: 16,
     padding: 14,
     gap: 10,
@@ -134,7 +136,7 @@ const styles = StyleSheet.create({
   judul: {
     fontSize: 14,
     fontWeight: '700',
-    color: MotoColors.text,
+    color: c.text,
   },
   tengah: {
     flexDirection: 'row',
@@ -143,22 +145,22 @@ const styles = StyleSheet.create({
   },
   info: {
     fontSize: 13,
-    color: MotoColors.textSecondary,
+    color: c.textSecondary,
   },
   error: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#B91C1C',
+    color: c.danger,
   },
   input: {
     borderWidth: 1,
-    borderColor: MotoColors.border,
-    backgroundColor: MotoColors.background,
+    borderColor: c.border,
+    backgroundColor: c.background,
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 10,
     fontSize: 15,
-    color: MotoColors.text,
+    color: c.text,
   },
   chipBaris: {
     flexDirection: 'row',
@@ -169,31 +171,31 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 999,
-    backgroundColor: MotoColors.background,
+    backgroundColor: c.background,
     borderWidth: 1,
-    borderColor: MotoColors.border,
+    borderColor: c.border,
   },
   chipAktif: {
-    backgroundColor: MotoColors.accent,
-    borderColor: MotoColors.accent,
+    backgroundColor: c.primary,
+    borderColor: c.accent,
   },
   chipText: {
     fontSize: 13,
     fontWeight: '600',
-    color: MotoColors.text,
+    color: c.text,
   },
   chipTextAktif: {
-    color: MotoColors.onNavy,
+    color: c.onNavy,
   },
   tombolUlang: {
     alignSelf: 'flex-start',
-    backgroundColor: MotoColors.accentSoft,
+    backgroundColor: c.accentSoft,
     borderRadius: 12,
     paddingHorizontal: 16,
     paddingVertical: 10,
   },
   tombolUlangText: {
-    color: MotoColors.accent,
+    color: c.accent,
     fontSize: 14,
     fontWeight: '700',
   },
@@ -202,6 +204,6 @@ const styles = StyleSheet.create({
   },
   sumber: {
     fontSize: 11,
-    color: MotoColors.textSecondary,
+    color: c.textSecondary,
   },
 });

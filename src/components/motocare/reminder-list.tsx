@@ -3,8 +3,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useAppTheme } from '@/context/theme-context';
 import { StatusChip } from '@/components/motocare/status-chip';
-import { CardShadow, MotoColors, StatusColors } from '@/constants/motocare-theme';
 import { formatKm, type Pengingat } from '@/data/motocare';
+import { cardShadow, StatusColors, type MotoPalette } from '@/constants/motocare-theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 type ReminderListProps = {
   pengingat: Pengingat[];
@@ -21,6 +22,7 @@ function teksSisa(p: Pengingat): string {
 }
 
 export function ReminderList({ pengingat, onPilih }: ReminderListProps) {
+  const styles = useThemedStyles(createStyles);
   const { colors } = useAppTheme();
   return (
     <View style={styles.daftar}>
@@ -65,16 +67,18 @@ export function ReminderList({ pengingat, onPilih }: ReminderListProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: MotoPalette) => StyleSheet.create({
   daftar: {
     gap: 12,
   },
   card: {
-    backgroundColor: MotoColors.card,
+    backgroundColor: c.card,
     borderRadius: 20,
     padding: 16,
     gap: 12,
-    ...CardShadow,
+    borderWidth: 1,
+    borderColor: c.border,
+    ...cardShadow(c),
   },
   ditekan: {
     opacity: 0.85,
@@ -97,24 +101,24 @@ const styles = StyleSheet.create({
   jenis: {
     fontSize: 16,
     fontWeight: '700',
-    color: MotoColors.text,
+    color: c.text,
   },
   terakhir: {
     fontSize: 14,
     fontWeight: '600',
-    color: MotoColors.text,
+    color: c.text,
     marginTop: 2,
   },
   detail: {
     fontSize: 14,
-    color: MotoColors.textSecondary,
+    color: c.textSecondary,
     marginTop: 2,
     lineHeight: 20,
   },
   barLatar: {
     height: 8,
     borderRadius: 4,
-    backgroundColor: MotoColors.border,
+    backgroundColor: c.border,
     overflow: 'hidden',
   },
   barIsi: {

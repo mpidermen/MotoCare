@@ -17,7 +17,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MotorSwitcher } from '@/components/motocare/motor-switcher';
 import { SheetModal } from '@/components/motocare/sheet-modal';
-import { CardShadow, MotoColors, StatusColors } from '@/constants/motocare-theme';
 import { useMotoCare } from '@/context/motocare-context';
 import {
   cariIkon,
@@ -30,6 +29,8 @@ import {
 } from '@/data/motocare';
 import { useAppTheme } from '@/context/theme-context';
 import { gabungTanggalJam, jamLokal, tanggalLokal } from '@/lib/jadwal';
+import { cardShadow, StatusColors, type MotoPalette } from '@/constants/motocare-theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 /*
 =========================================
@@ -55,6 +56,7 @@ function teksJadwal(p: JadwalPengingat): string {
 }
 
 export default function PengingatScreen() {
+  const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
   const { colors } = useAppTheme();
   const { motorId, pengingatId } = useLocalSearchParams<{
@@ -261,14 +263,14 @@ export default function PengingatScreen() {
       <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={[styles.konten, { paddingBottom: insets.bottom + 24 }]}>
         {/* Status izin notifikasi */}
         {izinNotifikasi === 'diizinkan' && (
-          <View style={[styles.kotak, { backgroundColor: StatusColors.aman.bg }]}>
-            <Ionicons name="notifications" size={20} color={StatusColors.aman.fg} />
-            <Text style={[styles.kotakText, { color: StatusColors.aman.fg }]}>Notifikasi aktif</Text>
+          <View style={[styles.kotak, { backgroundColor: colors.status.aman.bg }]}>
+            <Ionicons name="notifications" size={20} color={colors.status.aman.fg} />
+            <Text style={[styles.kotakText, { color: colors.status.aman.fg }]}>Notifikasi aktif</Text>
           </View>
         )}
         {izinNotifikasi === 'belum' && (
-          <View style={[styles.kotak, styles.kotakKolom, { backgroundColor: MotoColors.accentSoft }]}>
-            <Text style={[styles.kotakText, { color: MotoColors.navy }]}>
+          <View style={[styles.kotak, styles.kotakKolom, { backgroundColor: colors.accentSoft }]}>
+            <Text style={[styles.kotakText, { color: colors.navy }]}>
               Izinkan notifikasi supaya pengingat bisa muncul di HP Anda.
             </Text>
             <Pressable style={styles.tombolKecil} onPress={mintaIzin}>
@@ -277,8 +279,8 @@ export default function PengingatScreen() {
           </View>
         )}
         {izinNotifikasi === 'ditolak' && (
-          <View style={[styles.kotak, styles.kotakKolom, { backgroundColor: StatusColors.perlu.bg }]}>
-            <Text style={[styles.kotakText, { color: StatusColors.perlu.fg }]}>
+          <View style={[styles.kotak, styles.kotakKolom, { backgroundColor: colors.status.perlu.bg }]}>
+            <Text style={[styles.kotakText, { color: colors.status.perlu.fg }]}>
               Notifikasi diblokir, jadi pengingat tidak akan berbunyi. Aktifkan lewat Pengaturan.
             </Text>
             <Pressable style={styles.tombolKecil} onPress={() => Linking.openSettings()}>
@@ -287,15 +289,15 @@ export default function PengingatScreen() {
           </View>
         )}
         {izinNotifikasi === 'tidak-didukung' && (
-          <View style={[styles.kotak, { backgroundColor: StatusColors.belum.bg }]}>
-            <Text style={[styles.kotakText, { color: StatusColors.belum.fg }]}>
+          <View style={[styles.kotak, { backgroundColor: colors.status.belum.bg }]}>
+            <Text style={[styles.kotakText, { color: colors.status.belum.fg }]}>
               Notifikasi tidak didukung di web. Pengaturan tetap tersimpan; jalankan di HP agar berbunyi.
             </Text>
           </View>
         )}
         {errorPengingat !== null && (
-          <View style={[styles.kotak, { backgroundColor: StatusColors.perlu.bg }]}>
-            <Text style={[styles.kotakText, { color: StatusColors.perlu.fg }]}>{errorPengingat}</Text>
+          <View style={[styles.kotak, { backgroundColor: colors.status.perlu.bg }]}>
+            <Text style={[styles.kotakText, { color: colors.status.perlu.fg }]}>{errorPengingat}</Text>
           </View>
         )}
 
@@ -309,7 +311,7 @@ export default function PengingatScreen() {
         <View style={styles.judulBaris}>
           <Text style={[styles.judulSeksi, { color: colors.text }]}>Pengingat {motor.nama}</Text>
           <Pressable onPress={bukaFormBaru} hitSlop={8} style={styles.tombolTambah}>
-            <Ionicons name="add" size={18} color={MotoColors.onNavy} />
+            <Ionicons name="add" size={18} color={colors.onNavy} />
             <Text style={styles.tombolTambahText}>Tambah</Text>
           </Pressable>
         </View>
@@ -342,12 +344,12 @@ export default function PengingatScreen() {
                   </Text>
                 </View>
                 {sibukId === p.id ? (
-                  <ActivityIndicator color={MotoColors.accent} />
+                  <ActivityIndicator color={colors.accent} />
                 ) : (
                   <Switch
                     value={p.aktif}
                     onValueChange={(v) => gantiAktif(p, v)}
-                    trackColor={{ true: MotoColors.accent }}
+                    trackColor={{ true: colors.accent }}
                   />
                 )}
               </View>
@@ -369,10 +371,10 @@ export default function PengingatScreen() {
                   <Text style={styles.aksiText}>Ubah</Text>
                 </Pressable>
                 <Pressable
-                  style={[styles.aksi, { backgroundColor: konfirmasiHapusId === p.id ? StatusColors.perlu.bar : colors.mutedSurface, borderColor: konfirmasiHapusId === p.id ? StatusColors.perlu.bar : colors.border }]}
+                  style={[styles.aksi, { backgroundColor: konfirmasiHapusId === p.id ? colors.status.perlu.bar : colors.mutedSurface, borderColor: konfirmasiHapusId === p.id ? colors.status.perlu.bar : colors.border }]}
                   onPress={() => hapus(p)}
                   disabled={sibukId !== null}>
-                  <Text style={[styles.aksiText, konfirmasiHapusId === p.id && { color: MotoColors.onNavy }]}>
+                  <Text style={[styles.aksiText, konfirmasiHapusId === p.id && { color: colors.onNavy }]}>
                     {konfirmasiHapusId === p.id ? 'Tekan lagi untuk hapus' : 'Hapus'}
                   </Text>
                 </Pressable>
@@ -442,7 +444,7 @@ export default function PengingatScreen() {
               value={jam}
               onChangeText={setJam}
               placeholder="09:00"
-              placeholderTextColor={MotoColors.textSecondary}
+              placeholderTextColor={colors.textSecondary}
               keyboardType="numbers-and-punctuation"
               autoCorrect={false}
               style={styles.input}
@@ -452,7 +454,7 @@ export default function PengingatScreen() {
               value={ulang}
               onChangeText={setUlang}
               placeholder="Contoh: 30, kosongkan untuk sekali saja"
-              placeholderTextColor={MotoColors.textSecondary}
+              placeholderTextColor={colors.textSecondary}
               keyboardType="numeric"
               style={styles.input}
             />
@@ -465,14 +467,14 @@ export default function PengingatScreen() {
         )}
 
         {pesanError !== '' && (
-          <View style={[styles.kotak, { backgroundColor: StatusColors.perlu.bg }]}>
-            <Text style={[styles.kotakText, { color: StatusColors.perlu.fg }]}>{pesanError}</Text>
+          <View style={[styles.kotak, { backgroundColor: colors.status.perlu.bg }]}>
+            <Text style={[styles.kotakText, { color: colors.status.perlu.fg }]}>{pesanError}</Text>
           </View>
         )}
 
         <Pressable style={[styles.tombol, loading && { opacity: 0.6 }]} onPress={simpan} disabled={loading}>
           {loading ? (
-            <ActivityIndicator color={MotoColors.onNavy} />
+            <ActivityIndicator color={colors.onNavy} />
           ) : (
             <Text style={styles.tombolText}>{editId === null ? 'Simpan Pengingat' : 'Simpan Perubahan'}</Text>
           )}
@@ -483,87 +485,87 @@ export default function PengingatScreen() {
 }
 
 // 1.3 STYLES
-const styles = StyleSheet.create({
-  layar: { flex: 1, backgroundColor: MotoColors.background },
+const createStyles = (c: MotoPalette) => StyleSheet.create({
+  layar: { flex: 1, backgroundColor: c.background },
   tengah: { alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 },
   konten: { padding: 20, gap: 14 },
   kotak: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 14, padding: 14 },
   kotakKolom: { flexDirection: 'column', alignItems: 'flex-start' },
   kotakText: { flex: 0, fontSize: 14, fontWeight: '600', lineHeight: 20 },
   judulBaris: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  judulSeksi: { fontSize: 18, fontWeight: '700', color: MotoColors.text },
+  judulSeksi: { fontSize: 18, fontWeight: '700', color: c.text },
   tombolTambah: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: MotoColors.accent,
+    backgroundColor: c.primary,
     borderRadius: 999,
     paddingHorizontal: 14,
     paddingVertical: 8,
   },
-  tombolTambahText: { color: MotoColors.onNavy, fontSize: 14, fontWeight: '700' },
+  tombolTambahText: { color: c.onNavy, fontSize: 14, fontWeight: '700' },
   cardDisorot: {
-    borderColor: MotoColors.accent,
+    borderColor: c.accent,
     borderWidth: 2,
   },
   card: {
-    backgroundColor: MotoColors.card,
+    backgroundColor: c.card,
     borderRadius: 18,
     padding: 16,
     gap: 10,
     borderWidth: 1,
-    borderColor: MotoColors.border,
-    ...CardShadow,
+    borderColor: c.border,
+    ...cardShadow(c),
   },
   baris: { flexDirection: 'row', gap: 12, alignItems: 'center' },
   ikon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   teks: { flex: 1, gap: 2 },
-  jenis: { fontSize: 16, fontWeight: '700', color: MotoColors.text },
-  tipe: { fontSize: 13, color: MotoColors.textSecondary },
-  info: { fontSize: 13, color: MotoColors.textSecondary, lineHeight: 18 },
-  catatan: { fontSize: 12, color: MotoColors.textSecondary, lineHeight: 17 },
+  jenis: { fontSize: 16, fontWeight: '700', color: c.text },
+  tipe: { fontSize: 13, color: c.textSecondary },
+  info: { fontSize: 13, color: c.textSecondary, lineHeight: 18 },
+  catatan: { fontSize: 12, color: c.textSecondary, lineHeight: 17 },
   aksiBaris: { flexDirection: 'row', gap: 10 },
   aksi: {
     flex: 1,
     alignItems: 'center',
     paddingVertical: 10,
     borderRadius: 12,
-    backgroundColor: MotoColors.background,
+    backgroundColor: c.background,
     borderWidth: 1,
-    borderColor: MotoColors.border,
+    borderColor: c.border,
   },
-  aksiBahaya: { backgroundColor: StatusColors.perlu.bar, borderColor: StatusColors.perlu.bar },
-  aksiText: { fontSize: 14, fontWeight: '700', color: MotoColors.accent },
-  label: { fontSize: 14, fontWeight: '600', color: MotoColors.text },
+  aksiBahaya: { backgroundColor: c.status.perlu.bar, borderColor: c.status.perlu.bar },
+  aksiText: { fontSize: 14, fontWeight: '700', color: c.accent },
+  label: { fontSize: 14, fontWeight: '600', color: c.text },
   chipBaris: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
     paddingHorizontal: 14,
     paddingVertical: 9,
     borderRadius: 999,
-    backgroundColor: MotoColors.card,
+    backgroundColor: c.card,
     borderWidth: 1,
-    borderColor: MotoColors.border,
+    borderColor: c.border,
   },
-  chipAktif: { backgroundColor: MotoColors.accent, borderColor: MotoColors.accent },
-  chipText: { fontSize: 14, fontWeight: '600', color: MotoColors.text },
-  chipTextAktif: { color: MotoColors.onNavy },
+  chipAktif: { backgroundColor: c.primary, borderColor: c.accent },
+  chipText: { fontSize: 14, fontWeight: '600', color: c.text },
+  chipTextAktif: { color: c.onNavy },
   input: {
     borderWidth: 1,
-    borderColor: MotoColors.border,
-    backgroundColor: MotoColors.card,
+    borderColor: c.border,
+    backgroundColor: c.card,
     borderRadius: 14,
     paddingHorizontal: 16,
     paddingVertical: 14,
     fontSize: 16,
-    color: MotoColors.text,
+    color: c.text,
   },
-  tombol: { backgroundColor: MotoColors.accent, borderRadius: 14, paddingVertical: 15, alignItems: 'center' },
-  tombolText: { color: MotoColors.onNavy, fontSize: 16, fontWeight: '700' },
+  tombol: { backgroundColor: c.primary, borderRadius: 14, paddingVertical: 15, alignItems: 'center' },
+  tombolText: { color: c.onNavy, fontSize: 16, fontWeight: '700' },
   tombolKecil: {
-    backgroundColor: MotoColors.accent,
+    backgroundColor: c.primary,
     borderRadius: 10,
     paddingHorizontal: 14,
     paddingVertical: 8,
   },
-  tombolKecilText: { color: MotoColors.onNavy, fontWeight: '700' },
+  tombolKecilText: { color: c.onNavy, fontWeight: '700' },
 });

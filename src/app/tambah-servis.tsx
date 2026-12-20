@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
-import { useEffect, useRef, useState } from 'react';
+import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Keyboard,
@@ -18,15 +18,17 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAppTheme } from '@/context/theme-context';
-import { MotoColors, StatusColors } from '@/constants/motocare-theme';
 import { useMotoCare } from '@/context/motocare-context';
 import { formatKm, tanggalHariIni } from '@/data/motocare';
 import { hapusFotoServis, unggahFotoServis } from '@/services/motocare-db';
+import { type MotoPalette } from '@/constants/motocare-theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 // Halaman /tambah-servis (tampil sebagai modal). Bisa dibuka dengan /tambah-servis?jenis=...
 export default function TambahServisScreen() {
+  const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
   useEffect(() => {
     const subscription = Keyboard.addListener('keyboardDidShow', () => {
@@ -229,7 +231,7 @@ export default function TambahServisScreen() {
         onPress={simpan}
         disabled={loading}>
         {loading ? (
-          <ActivityIndicator color={MotoColors.onNavy} />
+          <ActivityIndicator color={colors.onNavy} />
         ) : (
           <Text style={styles.tombolText}>Simpan Servis</Text>
         )}
@@ -242,10 +244,10 @@ export default function TambahServisScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: MotoPalette) => StyleSheet.create({
   layar: {
     flex: 1,
-    backgroundColor: MotoColors.background,
+    backgroundColor: c.background,
   },
   konten: {
     padding: 20,
@@ -254,7 +256,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: '600',
-    color: MotoColors.text,
+    color: c.text,
     marginBottom: -8,
   },
   chipBaris: {
@@ -266,31 +268,31 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 9,
     borderRadius: 999,
-    backgroundColor: MotoColors.card,
+    backgroundColor: c.card,
     borderWidth: 1,
-    borderColor: MotoColors.border,
+    borderColor: c.border,
   },
   chipAktif: {
-    backgroundColor: MotoColors.accent,
-    borderColor: MotoColors.accent,
+    backgroundColor: c.primary,
+    borderColor: c.accent,
   },
   chipText: {
     fontSize: 14,
     fontWeight: '600',
-    color: MotoColors.text,
+    color: c.text,
   },
   chipTextAktif: {
-    color: MotoColors.onNavy,
+    color: c.onNavy,
   },
   input: {
     borderWidth: 1,
-    borderColor: MotoColors.border,
-    backgroundColor: MotoColors.card,
+    borderColor: c.border,
+    backgroundColor: c.card,
     borderRadius: 14,
     paddingHorizontal: 16,
     paddingVertical: 14,
     fontSize: 16,
-    color: MotoColors.text,
+    color: c.text,
   },
   fotoAksi: {
     flexDirection: 'row',
@@ -299,14 +301,14 @@ const styles = StyleSheet.create({
   tombolFoto: {
     flex: 1,
     borderWidth: 1,
-    borderColor: MotoColors.accent,
+    borderColor: c.accent,
     borderRadius: 12,
     paddingVertical: 13,
     alignItems: 'center',
-    backgroundColor: MotoColors.accentSoft,
+    backgroundColor: c.accentSoft,
   },
   tombolFotoText: {
-    color: MotoColors.accent,
+    color: c.accent,
     fontWeight: '700',
     fontSize: 13,
   },
@@ -318,54 +320,54 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 210,
     borderRadius: 14,
-    backgroundColor: MotoColors.border,
+    backgroundColor: c.border,
   },
   hapusFoto: {
     paddingVertical: 8,
     paddingHorizontal: 12,
     borderRadius: 10,
-    backgroundColor: StatusColors.perlu.bg,
+    backgroundColor: c.status.perlu.bg,
   },
   hapusFotoText: {
-    color: StatusColors.perlu.fg,
+    color: c.status.perlu.fg,
     fontWeight: '700',
   },
   kotakError: {
-    backgroundColor: StatusColors.perlu.bg,
+    backgroundColor: c.status.perlu.bg,
     borderRadius: 14,
     padding: 14,
   },
   kotakErrorText: {
-    color: StatusColors.perlu.fg,
+    color: c.status.perlu.fg,
     fontSize: 14,
     fontWeight: '600',
     lineHeight: 20,
   },
   info: {
     fontSize: 13,
-    color: MotoColors.textSecondary,
+    color: c.textSecondary,
   },
   tombol: {
-    backgroundColor: MotoColors.accent,
+    backgroundColor: c.primary,
     borderRadius: 14,
     paddingVertical: 15,
     alignItems: 'center',
   },
   tombolText: {
-    color: MotoColors.onNavy,
+    color: c.onNavy,
     fontSize: 16,
     fontWeight: '700',
   },
   tombolSekunder: {
-    backgroundColor: MotoColors.card,
+    backgroundColor: c.card,
     borderWidth: 1,
-    borderColor: MotoColors.border,
+    borderColor: c.border,
     borderRadius: 14,
     paddingVertical: 15,
     alignItems: 'center',
   },
   tombolSekunderText: {
-    color: MotoColors.accent,
+    color: c.accent,
     fontSize: 16,
     fontWeight: '700',
   },

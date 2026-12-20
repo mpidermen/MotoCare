@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Keyboard,
@@ -16,14 +16,16 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { MotoColors, StatusColors } from '@/constants/motocare-theme';
 import { useMotoCare } from '@/context/motocare-context';
 import { useAppTheme } from '@/context/theme-context';
 import { formatKm } from '@/data/motocare';
+import { type MotoPalette } from '@/constants/motocare-theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 export default function JenisServisScreen() {
+  const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
   useEffect(() => {
     const subscription = Keyboard.addListener('keyboardDidShow', () => {
@@ -159,7 +161,7 @@ export default function JenisServisScreen() {
                 style={[styles.ikonAksi, { backgroundColor: colors.mutedSurface }]}
                 onPress={() => item.id !== undefined && konfirmasiHapus(item.id, item.jenis)}
                 accessibilityLabel={`Hapus ${item.jenis}`}>
-                <Ionicons name="trash-outline" size={19} color={StatusColors.perlu.fg} />
+                <Ionicons name="trash-outline" size={19} color={colors.status.perlu.fg} />
               </Pressable>
             </View>
             {editId === item.id && (
@@ -194,7 +196,7 @@ export default function JenisServisScreen() {
         </Text>
         {error !== '' && <Text style={styles.error}>{error}</Text>}
         <Pressable style={[styles.tombol, loading && styles.nonaktif]} onPress={simpan} disabled={loading}>
-          {loading ? <ActivityIndicator color={MotoColors.onNavy} /> : <Text style={styles.tombolText}>{editId === null ? 'Tambah Jenis Servis' : 'Simpan Perubahan'}</Text>}
+          {loading ? <ActivityIndicator color={colors.onNavy} /> : <Text style={styles.tombolText}>{editId === null ? 'Tambah Jenis Servis' : 'Simpan Perubahan'}</Text>}
         </Pressable>
         {editId !== null && (
           <Pressable style={[styles.tombolSekunder, { borderColor: colors.border }]} onPress={resetForm} disabled={loading}>
@@ -207,30 +209,30 @@ export default function JenisServisScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  layar: { flex: 1, backgroundColor: MotoColors.background },
+const createStyles = (c: MotoPalette) => StyleSheet.create({
+  layar: { flex: 1, backgroundColor: c.background },
   konten: { padding: 20, gap: 14 },
   intro: { gap: 6 },
-  judul: { fontSize: 21, fontWeight: '800', color: MotoColors.text },
-  info: { fontSize: 13, lineHeight: 19, color: MotoColors.textSecondary },
-  infoKecil: { fontSize: 12, lineHeight: 18, color: MotoColors.textSecondary },
-  kartu: { backgroundColor: MotoColors.card, borderWidth: 1, borderColor: MotoColors.border, borderRadius: 16, padding: 14, gap: 8 },
+  judul: { fontSize: 21, fontWeight: '800', color: c.text },
+  info: { fontSize: 13, lineHeight: 19, color: c.textSecondary },
+  infoKecil: { fontSize: 12, lineHeight: 18, color: c.textSecondary },
+  kartu: { backgroundColor: c.card, borderWidth: 1, borderColor: c.border, borderRadius: 16, padding: 14, gap: 8 },
   baris: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   teks: { flex: 1, gap: 3 },
-  nama: { fontSize: 15, fontWeight: '700', color: MotoColors.text },
-  interval: { fontSize: 13, color: MotoColors.textSecondary },
-  ikonAksi: { width: 38, height: 38, borderRadius: 12, backgroundColor: MotoColors.background, alignItems: 'center', justifyContent: 'center' },
-  catatanEdit: { fontSize: 12, color: MotoColors.accent, fontWeight: '600' },
-  form: { marginTop: 4, padding: 16, borderRadius: 18, borderWidth: 1, borderColor: MotoColors.border, backgroundColor: MotoColors.card, gap: 12 },
-  formJudul: { fontSize: 17, fontWeight: '800', color: MotoColors.text },
-  label: { fontSize: 13, fontWeight: '700', color: MotoColors.text },
-  input: { borderWidth: 1, borderColor: MotoColors.border, backgroundColor: MotoColors.background, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: MotoColors.text },
-  error: { color: StatusColors.perlu.fg, fontSize: 13, fontWeight: '600' },
-  tombol: { backgroundColor: MotoColors.accent, borderRadius: 13, paddingVertical: 14, alignItems: 'center' },
-  tombolText: { color: MotoColors.onNavy, fontSize: 14, fontWeight: '800' },
-  tombolSekunder: { borderWidth: 1, borderColor: MotoColors.border, borderRadius: 13, paddingVertical: 13, alignItems: 'center' },
-  tombolSekunderText: { color: MotoColors.accent, fontWeight: '700' },
+  nama: { fontSize: 15, fontWeight: '700', color: c.text },
+  interval: { fontSize: 13, color: c.textSecondary },
+  ikonAksi: { width: 38, height: 38, borderRadius: 12, backgroundColor: c.background, alignItems: 'center', justifyContent: 'center' },
+  catatanEdit: { fontSize: 12, color: c.accent, fontWeight: '600' },
+  form: { marginTop: 4, padding: 16, borderRadius: 18, borderWidth: 1, borderColor: c.border, backgroundColor: c.card, gap: 12 },
+  formJudul: { fontSize: 17, fontWeight: '800', color: c.text },
+  label: { fontSize: 13, fontWeight: '700', color: c.text },
+  input: { borderWidth: 1, borderColor: c.border, backgroundColor: c.background, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: c.text },
+  error: { color: c.status.perlu.fg, fontSize: 13, fontWeight: '600' },
+  tombol: { backgroundColor: c.primary, borderRadius: 13, paddingVertical: 14, alignItems: 'center' },
+  tombolText: { color: c.onNavy, fontSize: 14, fontWeight: '800' },
+  tombolSekunder: { borderWidth: 1, borderColor: c.border, borderRadius: 13, paddingVertical: 13, alignItems: 'center' },
+  tombolSekunderText: { color: c.accent, fontWeight: '700' },
   nonaktif: { opacity: 0.6 },
-  tengah: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 14, backgroundColor: MotoColors.background },
-  kosong: { borderWidth: 1, borderColor: MotoColors.border, backgroundColor: MotoColors.card, borderRadius: 14, padding: 16 },
+  tengah: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 14, backgroundColor: c.background },
+  kosong: { borderWidth: 1, borderColor: c.border, backgroundColor: c.card, borderRadius: 14, padding: 16 },
 });

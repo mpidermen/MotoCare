@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Keyboard,
@@ -16,14 +16,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MerekPicker } from '@/components/motocare/merek-picker';
 import { useAppTheme } from '@/context/theme-context';
-import { MotoColors, StatusColors } from '@/constants/motocare-theme';
 import { useMotoCare } from '@/context/motocare-context';
+import { type MotoPalette } from '@/constants/motocare-theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 // Halaman /tambah-motor (modal): menambah motor baru ke akun yang sedang login.
 // Satu akun boleh punya banyak motor.
 export default function TambahMotorScreen() {
+  const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
   useEffect(() => {
     const subscription = Keyboard.addListener('keyboardDidShow', () => {
@@ -130,7 +132,7 @@ export default function TambahMotorScreen() {
         onPress={simpan}
         disabled={loading}>
         {loading ? (
-          <ActivityIndicator color={MotoColors.onNavy} />
+          <ActivityIndicator color={colors.onNavy} />
         ) : (
           <Text style={styles.tombolText}>Simpan Motor</Text>
         )}
@@ -143,10 +145,10 @@ export default function TambahMotorScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: MotoPalette) => StyleSheet.create({
   layar: {
     flex: 1,
-    backgroundColor: MotoColors.background,
+    backgroundColor: c.background,
   },
   konten: {
     padding: 20,
@@ -155,51 +157,51 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: '600',
-    color: MotoColors.text,
+    color: c.text,
     marginBottom: -8,
   },
   input: {
     borderWidth: 1,
-    borderColor: MotoColors.border,
-    backgroundColor: MotoColors.card,
+    borderColor: c.border,
+    backgroundColor: c.card,
     borderRadius: 14,
     paddingHorizontal: 16,
     paddingVertical: 14,
     fontSize: 16,
-    color: MotoColors.text,
+    color: c.text,
   },
   kotakError: {
-    backgroundColor: StatusColors.perlu.bg,
+    backgroundColor: c.status.perlu.bg,
     borderRadius: 14,
     padding: 14,
   },
   kotakErrorText: {
-    color: StatusColors.perlu.fg,
+    color: c.status.perlu.fg,
     fontSize: 14,
     fontWeight: '600',
     lineHeight: 20,
   },
   tombol: {
-    backgroundColor: MotoColors.accent,
+    backgroundColor: c.primary,
     borderRadius: 14,
     paddingVertical: 15,
     alignItems: 'center',
   },
   tombolText: {
-    color: MotoColors.onNavy,
+    color: c.onNavy,
     fontSize: 16,
     fontWeight: '700',
   },
   tombolSekunder: {
-    backgroundColor: MotoColors.card,
+    backgroundColor: c.card,
     borderWidth: 1,
-    borderColor: MotoColors.border,
+    borderColor: c.border,
     borderRadius: 14,
     paddingVertical: 15,
     alignItems: 'center',
   },
   tombolSekunderText: {
-    color: MotoColors.accent,
+    color: c.accent,
     fontSize: 16,
     fontWeight: '700',
   },

@@ -2,8 +2,9 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useAppTheme } from '@/context/theme-context';
-import { CardShadow, MotoColors } from '@/constants/motocare-theme';
 import { cariIkon, formatKm, formatTanggal, type RiwayatServis } from '@/data/motocare';
+import { cardShadow, type MotoPalette } from '@/constants/motocare-theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 type ServiceHistoryProps = {
   riwayat: RiwayatServis[]; // sudah diurutkan dari yang terbaru
@@ -12,6 +13,7 @@ type ServiceHistoryProps = {
 
 // Riwayat servis dalam bentuk timeline: ikon + garis penghubung + kartu isi
 export function ServiceHistory({ riwayat, onPilih }: ServiceHistoryProps) {
+  const styles = useThemedStyles(createStyles);
   const { colors } = useAppTheme();
   if (riwayat.length === 0) {
     return (
@@ -32,7 +34,7 @@ export function ServiceHistory({ riwayat, onPilih }: ServiceHistoryProps) {
                 <MaterialCommunityIcons
                   name={cariIkon(item.jenis)}
                   size={18}
-                  color={MotoColors.accent}
+                  color={colors.accent}
                 />
               </View>
               {!terakhir && <View style={[styles.garis, { backgroundColor: colors.border }]} />}
@@ -59,7 +61,7 @@ export function ServiceHistory({ riwayat, onPilih }: ServiceHistoryProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: MotoPalette) => StyleSheet.create({
   baris: {
     flexDirection: 'row',
     gap: 12,
@@ -72,23 +74,25 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: MotoColors.accentSoft,
+    backgroundColor: c.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
   garis: {
     flex: 1,
     width: 2,
-    backgroundColor: MotoColors.border,
+    backgroundColor: c.border,
     marginVertical: 4,
   },
   card: {
     flex: 1,
-    backgroundColor: MotoColors.card,
+    backgroundColor: c.card,
     borderRadius: 16,
     padding: 14,
     gap: 4,
-    ...CardShadow,
+    borderWidth: 1,
+    borderColor: c.border,
+    ...cardShadow(c),
   },
   ditekan: {
     opacity: 0.85,
@@ -99,26 +103,26 @@ const styles = StyleSheet.create({
   jenis: {
     fontSize: 16,
     fontWeight: '700',
-    color: MotoColors.text,
+    color: c.text,
   },
   meta: {
     fontSize: 14,
-    color: MotoColors.textSecondary,
+    color: c.textSecondary,
   },
   catatan: {
     fontSize: 14,
-    color: MotoColors.text,
+    color: c.text,
     lineHeight: 20,
     marginTop: 4,
   },
   kosongBox: {
-    backgroundColor: MotoColors.card,
+    backgroundColor: c.card,
     borderRadius: 16,
     padding: 20,
     alignItems: 'center',
   },
   kosong: {
     fontSize: 14,
-    color: MotoColors.textSecondary,
+    color: c.textSecondary,
   },
 });

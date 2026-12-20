@@ -8,19 +8,18 @@ import {
   useSegments,
 } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   StyleSheet,
   StatusBar,
-  useColorScheme,
   View,
 } from 'react-native';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import { MotoColors } from '@/constants/motocare-theme';
 import { AuthProvider, useAuth } from '@/context/auth-context';
 import { MotoCareProvider } from '@/context/motocare-context';
+import { OnboardingProvider, useOnboarding } from '@/context/onboarding-context';
 import { AppThemeProvider, useAppTheme } from '@/context/theme-context';
 import {
   aturPenangananNotifikasi,
@@ -39,9 +38,10 @@ aturPenangananNotifikasi();
 
 function RootNavigator() {
   const { session, isLoading } = useAuth();
+  const { selesai: onboardingSelesai, isLoading: onboardingMemuat, tandaiSelesai } = useOnboarding();
+  const { colors } = useAppTheme();
   const segments = useSegments();
   const router = useRouter();
-  const darkMode = useColorScheme() === 'dark';
 
   // Simpan sesi terbaru agar listener notifikasi yang dipasang sekali tetap akurat.
   const sessionRef = useRef(session);
@@ -74,18 +74,39 @@ function RootNavigator() {
     [router],
   );
 
-  const diGrupAuth = (segments as string[])[0] === '(auth)';
+  const grupAktif = (segments as string[])[0];
+  const diGrupAuth = grupAktif === '(auth)';
+  const diOnboarding = grupAktif === 'onboarding';
+  const statusMemuat = isLoading || onboardingMemuat;
 
-  // Route Guard.
+  // Pengguna yang sudah punya sesi tidak boleh melihat onboarding, termasuk setelah logout nanti.
+  // Ini juga menangani pengguna lama (login sebelum fitur onboarding ada).
   useEffect(() => {
-    if (isLoading) return;
+    if (statusMemuat || !session || onboardingSelesai) return;
+    void tandaiSelesai();
+  }, [statusMemuat, session, onboardingSelesai, tandaiSelesai]);
 
-    if (!session && !diGrupAuth) {
-      router.replace('/login');
-    } else if (session && diGrupAuth) {
-      router.replace('/(tabs)');
-    }
-  }, [session, isLoading, diGrupAuth, router]);
+  // Route Guard: tujuan dihitung satu kali dari dua status (sesi + onboarding) supaya tidak saling bertabrakan.
+  //  - sudah login                     -> Beranda
+  //  - belum login, belum onboarding   -> Onboarding
+  //  - belum login, sudah onboarding   -> Login (juga setelah logout)
+  const tujuan: '/(tabs)' | '/onboarding' | '/login' | null = statusMemuat
+    ? null
+    : session
+      ? diGrupAuth || diOnboarding
+        ? '/(tabs)'
+        : null
+      : !onboardingSelesai
+        ? diOnboarding
+          ? null
+          : '/onboarding'
+        : diGrupAuth
+          ? null
+          : '/login';
+
+  useEffect(() => {
+    if (tujuan) router.replace(tujuan);
+  }, [tujuan, router]);
 
   // Modul 6: daftarkan token dan pantau perubahan token selama sesi login.
   useEffect(() => {
@@ -142,20 +163,19 @@ function RootNavigator() {
     prosesKetukanNotifikasi(pending.data, pending.identifier);
   }, [session?.user.id, prosesKetukanNotifikasi]);
 
-  const sedangMengalihkan =
-    isLoading ||
-    (!session && !diGrupAuth) ||
-    (!!session && diGrupAuth);
+  const sedangMengalihkan = statusMemuat || tujuan !== null;
 
   return (
     <>
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: darkMode ? '#111E33' : MotoColors.navy },
-          headerTintColor: MotoColors.onNavy,
-          headerTitleStyle: { fontWeight: '700' },
-          contentStyle: { backgroundColor: darkMode ? '#0B1424' : MotoColors.background },
+          headerStyle: { backgroundColor: colors.header },
+          headerShadowVisible: false,
+          headerTintColor: colors.accent,
+          headerTitleStyle: { fontWeight: '700', color: colors.text },
+          contentStyle: { backgroundColor: colors.background },
         }}>
+        <Stack.Screen name="onboarding" options={{ headerShown: false, animation: 'fade' }} />
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
@@ -185,8 +205,8 @@ function RootNavigator() {
       </Stack>
 
       {sedangMengalihkan && (
-        <View style={styles.pemuatan}>
-          <ActivityIndicator size="large" color={MotoColors.accent} />
+        <View style={[styles.pemuatan, { backgroundColor: colors.background }]}>
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
       )}
     </>
@@ -194,19 +214,42 @@ function RootNavigator() {
 }
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
-
   return (
     <AppThemeProvider>
-      <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+      <NavigationTheme>
         <GlobalStatusBar />
         <AnimatedSplashOverlay />
-        <AuthProvider>
-          <AuthedApp />
-        </AuthProvider>
-      </ThemeProvider>
+        <OnboardingProvider>
+          <AuthProvider>
+            <AuthedApp />
+          </AuthProvider>
+        </OnboardingProvider>
+      </NavigationTheme>
     </AppThemeProvider>
   );
+}
+
+// Tema React Navigation (transisi layar, latar kartu, header bawaan) disetel dari palet MotoCare
+// supaya tidak ada kilatan warna putih/hitam saat berpindah halaman.
+function NavigationTheme({ children }: { children: ReactNode }) {
+  const { resolved, colors } = useAppTheme();
+  const tema = useMemo(() => {
+    const dasar = resolved === 'dark' ? DarkTheme : DefaultTheme;
+    return {
+      ...dasar,
+      colors: {
+        ...dasar.colors,
+        primary: colors.accent,
+        background: colors.background,
+        card: colors.header,
+        text: colors.text,
+        border: colors.border,
+        notification: colors.danger,
+      },
+    };
+  }, [resolved, colors]);
+
+  return <ThemeProvider value={tema}>{children}</ThemeProvider>;
 }
 
 function GlobalStatusBar() {
@@ -236,7 +279,6 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: MotoColors.background,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -2,21 +2,11 @@ import * as SecureStore from 'expo-secure-store';
 import { Appearance, useColorScheme } from 'react-native';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
+import { DARK_PALETTE, LIGHT_PALETTE, type MotoPalette } from '@/constants/motocare-theme';
+
 export type ThemeMode = 'system' | 'light' | 'dark';
-export type MotoPalette = {
-  background: string; card: string; text: string; textSecondary: string; border: string;
-  accent: string; accentSoft: string; navy: string; onNavy: string; mutedSurface: string;
-};
-const LIGHT: MotoPalette = {
-  background: '#F3F6FC', card: '#FFFFFF', text: '#13213A', textSecondary: '#71809A',
-  border: '#E2E9F4', accent: '#2563EB', accentSoft: '#E7F0FF', navy: '#10213D',
-  onNavy: '#FFFFFF', mutedSurface: '#EDF2FA',
-};
-const DARK: MotoPalette = {
-  background: '#0B1424', card: '#142238', text: '#F1F5FC', textSecondary: '#A8B6CC',
-  border: '#293B55', accent: '#75A7FF', accentSoft: '#203A60', navy: '#0E1C31',
-  onNavy: '#FFFFFF', mutedSurface: '#1A2B43',
-};
+export type { MotoPalette };
+
 type ThemeContextValue = {
   mode: ThemeMode; resolved: 'light' | 'dark'; colors: MotoPalette;
   setMode: (mode: ThemeMode) => Promise<void>;
@@ -51,7 +41,7 @@ export function AppThemeProvider({ children }: { children: ReactNode }) {
     Appearance.setColorScheme(next === 'system' ? 'unspecified' : next);
   }, []);
 
-  const colors = resolved === 'dark' ? DARK : LIGHT;
+  const colors = resolved === 'dark' ? DARK_PALETTE : LIGHT_PALETTE;
   const value = useMemo(() => ({ mode, resolved, colors, setMode }), [mode, resolved, colors, setMode]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

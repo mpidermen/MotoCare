@@ -13,13 +13,13 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { EmptyState } from '@/components/motocare/empty-state';
 import { LastServiceCard } from '@/components/motocare/last-service-card';
 import { MotorCard } from '@/components/motocare/motor-card';
 import { MotorSwitcher } from '@/components/motocare/motor-switcher';
 import { ReminderList } from '@/components/motocare/reminder-list';
 import { ServiceHistory } from '@/components/motocare/service-history';
 import { UpdateKmModal } from '@/components/motocare/update-km-modal';
-import { MotoColors, StatusColors } from '@/constants/motocare-theme';
 import { useAppTheme } from '@/context/theme-context';
 import { useAuth } from '@/context/auth-context';
 import { useMotoCare } from '@/context/motocare-context';
@@ -30,6 +30,8 @@ import {
   urutkanPengingat,
   urutkanRiwayat,
 } from '@/data/motocare';
+import { cardShadow, type MotoPalette } from '@/constants/motocare-theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 // Dashboard hanya menampilkan beberapa riwayat terbaru; sisanya ada di halaman /riwayat
 const JUMLAH_RIWAYAT_RINGKAS = 3;
@@ -43,6 +45,7 @@ function buatSapaan(jam: number): string {
 }
 
 export default function Index() {
+  const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
   const { colors } = useAppTheme();
   const {
@@ -110,7 +113,7 @@ export default function Index() {
             </View>
             <View style={styles.headerKanan}>
               <Pressable onPress={() => router.push('/notifikasi')} hitSlop={8} style={styles.tombolKeluar} accessibilityLabel="Pusat notifikasi">
-                <Ionicons name="notifications-outline" size={22} color={colors.textSecondary} />
+                <Ionicons name="notifications-outline" size={22} color={colors.text} />
               </Pressable>
               <View style={styles.logo}>
                 <MaterialCommunityIcons name="motorbike" size={24} color={colors.accent} />
@@ -131,17 +134,13 @@ export default function Index() {
               </Pressable>
             </View>
           ) : !adaMotor ? (
-            <View style={styles.tengah}>
-              <MaterialCommunityIcons name="motorbike" size={48} color={colors.accent} />
-              <Text style={[styles.judulSeksi, { color: colors.text }]} >Belum ada motor</Text>
-              <Text style={[styles.infoKosong, { color: colors.textSecondary }]}>Tambahkan motor pertama Anda untuk mulai mencatat servis.</Text>
-              <Pressable
-                style={[styles.aksi, styles.aksiUtama, styles.aksiLebar]}
-                onPress={() => router.push('/tambah-motor')}>
-                <Ionicons name="add-circle" size={20} color={MotoColors.onNavy} />
-                <Text style={styles.aksiTextUtama}>Tambah Motor</Text>
-              </Pressable>
-            </View>
+            <EmptyState
+              icon="motorbike"
+              title="Belum ada motor"
+              description="Tambahkan motor pertama Anda untuk mulai mencatat servis dan menerima pengingat."
+              actionLabel="Tambah Motor"
+              onAction={() => router.push('/tambah-motor')}
+            />
           ) : (
             <>
           {/* Gagal memuat ulang saat data lama masih ada */}
@@ -173,20 +172,20 @@ export default function Index() {
             <Text style={[styles.quickHint, { color: colors.textSecondary }]}>Kelola perawatan motor Anda</Text>
           </View>
           <View style={styles.quickGrid}>
-            <Pressable style={({ pressed }) => [styles.quickCard, { backgroundColor: colors.card, borderColor: colors.border }, pressed && styles.ditekan]} onPress={() => bukaTambahServis()}>
-              <View style={[styles.quickIcon, { backgroundColor: colors.accentSoft }]}><Ionicons name="add-circle" size={22} color={colors.accent} /></View>
+            <Pressable style={({ pressed }) => [styles.quickCard, pressed && styles.ditekan]} onPress={() => bukaTambahServis()}>
+              <View style={styles.quickIcon}><Ionicons name="add-circle" size={22} color={colors.accent} /></View>
               <Text style={[styles.quickTitle, { color: colors.text }]}>Catat Servis</Text><Text style={[styles.quickSub, { color: colors.textSecondary }]}>Tambah riwayat</Text>
             </Pressable>
-            <Pressable style={({ pressed }) => [styles.quickCard, { backgroundColor: colors.card, borderColor: colors.border }, pressed && styles.ditekan]} onPress={() => setModalKm(true)}>
-              <View style={[styles.quickIcon, { backgroundColor: colors.accentSoft }]}><Ionicons name="speedometer" size={22} color={colors.accent} /></View>
+            <Pressable style={({ pressed }) => [styles.quickCard, pressed && styles.ditekan]} onPress={() => setModalKm(true)}>
+              <View style={styles.quickIcon}><Ionicons name="speedometer" size={22} color={colors.accent} /></View>
               <Text style={[styles.quickTitle, { color: colors.text }]}>Update KM</Text><Text style={[styles.quickSub, { color: colors.textSecondary }]}>Perbarui odometer</Text>
             </Pressable>
             <Pressable style={({ pressed }) => [styles.quickCard, pressed && styles.ditekan]} onPress={() => router.push('/statistik')}>
-              <View style={[styles.quickIcon, { backgroundColor: colors.accentSoft }]}><Ionicons name="stats-chart" size={22} color={colors.accent} /></View>
+              <View style={styles.quickIcon}><Ionicons name="stats-chart" size={22} color={colors.accent} /></View>
               <Text style={[styles.quickTitle, { color: colors.text }]}>Statistik</Text><Text style={[styles.quickSub, { color: colors.textSecondary }]}>Lihat performa servis</Text>
             </Pressable>
             <Pressable style={({ pressed }) => [styles.quickCard, pressed && styles.ditekan]} onPress={() => router.push('/jenis-servis')}>
-              <View style={[styles.quickIcon, { backgroundColor: colors.accentSoft }]}><Ionicons name="construct-outline" size={22} color={colors.accent} /></View>
+              <View style={styles.quickIcon}><Ionicons name="construct-outline" size={22} color={colors.accent} /></View>
               <Text style={[styles.quickTitle, { color: colors.text }]}>Jenis Servis</Text><Text style={[styles.quickSub, { color: colors.textSecondary }]}>Atur interval motor</Text>
             </Pressable>
           </View>
@@ -228,10 +227,10 @@ export default function Index() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: MotoPalette) => StyleSheet.create({
   layar: {
     flex: 1,
-    backgroundColor: MotoColors.background,
+    backgroundColor: c.background,
   },
   konten: {
     paddingHorizontal: 20,
@@ -250,13 +249,13 @@ const styles = StyleSheet.create({
   },
   sapaan: {
     fontSize: 14,
-    color: MotoColors.textSecondary,
+    color: c.textSecondary,
     fontWeight: '500',
   },
   brand: {
     fontSize: 26,
     fontWeight: '800',
-    color: MotoColors.navy,
+    color: c.navy,
   },
   headerKanan: {
     flexDirection: 'row',
@@ -267,9 +266,9 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 14,
-    backgroundColor: MotoColors.card,
+    backgroundColor: c.card,
     borderWidth: 1,
-    borderColor: MotoColors.border,
+    borderColor: c.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -277,17 +276,17 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 14,
-    backgroundColor: MotoColors.accentSoft,
+    backgroundColor: c.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
   quickHeader: { gap: 2 },
   quickHint: { fontSize: 12, fontWeight: '500' },
   quickGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  quickCard: { width: '48%', minHeight: 112, padding: 14, borderRadius: 16, borderWidth: 1, gap: 7, justifyContent: 'center' },
-  quickIcon: { width: 36, height: 36, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  quickTitle: { fontSize: 14, fontWeight: '800', color: MotoColors.text },
-  quickSub: { fontSize: 11, color: MotoColors.textSecondary },
+  quickCard: { width: '48.5%', minHeight: 112, padding: 14, borderRadius: 18, borderWidth: 1, gap: 7, justifyContent: 'center', backgroundColor: c.card, borderColor: c.border, ...cardShadow(c) },
+  quickIcon: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: c.accentSoft },
+  quickTitle: { fontSize: 14, fontWeight: '800', color: c.text },
+  quickSub: { fontSize: 11, color: c.textSecondary },
   aksiBaris: {
     flexDirection: 'row',
     gap: 12,
@@ -302,20 +301,20 @@ const styles = StyleSheet.create({
     borderRadius: 16,
   },
   aksiUtama: {
-    backgroundColor: MotoColors.accent,
+    backgroundColor: c.primary,
   },
   aksiSekunder: {
-    backgroundColor: MotoColors.card,
+    backgroundColor: c.card,
     borderWidth: 1,
-    borderColor: MotoColors.border,
+    borderColor: c.border,
   },
   aksiTextUtama: {
-    color: MotoColors.onNavy,
+    color: c.onNavy,
     fontSize: 15,
     fontWeight: '700',
   },
   aksiTextSekunder: {
-    color: MotoColors.accent,
+    color: c.accent,
     fontSize: 15,
     fontWeight: '700',
   },
@@ -325,7 +324,7 @@ const styles = StyleSheet.create({
   judulSeksi: {
     fontSize: 18,
     fontWeight: '700',
-    color: MotoColors.text,
+    color: c.text,
     marginTop: 8,
   },
   judulBaris: {
@@ -340,7 +339,7 @@ const styles = StyleSheet.create({
   link: {
     fontSize: 14,
     fontWeight: '600',
-    color: MotoColors.accent,
+    color: c.accent,
   },
   tengah: {
     alignItems: 'center',
@@ -349,7 +348,7 @@ const styles = StyleSheet.create({
   },
   infoKosong: {
     fontSize: 14,
-    color: MotoColors.textSecondary,
+    color: c.textSecondary,
     textAlign: 'center',
   },
   aksiLebar: {
@@ -357,26 +356,26 @@ const styles = StyleSheet.create({
     flex: 0,
   },
   kotakError: {
-    backgroundColor: StatusColors.perlu.bg,
+    backgroundColor: c.status.perlu.bg,
     borderRadius: 14,
     padding: 14,
     gap: 10,
   },
   kotakErrorText: {
-    color: StatusColors.perlu.fg,
+    color: c.status.perlu.fg,
     fontSize: 14,
     fontWeight: '600',
     lineHeight: 20,
   },
   tombolUlang: {
     alignSelf: 'flex-start',
-    backgroundColor: MotoColors.card,
+    backgroundColor: c.card,
     borderRadius: 10,
     paddingHorizontal: 14,
     paddingVertical: 8,
   },
   tombolUlangText: {
-    color: StatusColors.perlu.fg,
+    color: c.status.perlu.fg,
     fontWeight: '700',
   },
 });

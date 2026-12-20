@@ -1,7 +1,8 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { StatusColors } from '@/constants/motocare-theme';
 import { LABEL_STATUS, type StatusServis } from '@/data/motocare';
+import { StatusColors, type MotoPalette } from '@/constants/motocare-theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 type StatusChipProps = {
   status: StatusServis;
@@ -9,6 +10,7 @@ type StatusChipProps = {
 
 // Label kecil berwarna untuk menampilkan status servis
 export function StatusChip({ status }: StatusChipProps) {
+  const styles = useThemedStyles(createStyles);
   const warna = StatusColors[status];
 
   return (
@@ -19,7 +21,7 @@ export function StatusChip({ status }: StatusChipProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: MotoPalette) => StyleSheet.create({
   chip: {
     flexDirection: 'row',
     alignItems: 'center',

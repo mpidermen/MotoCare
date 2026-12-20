@@ -1,4 +1,6 @@
 import { View, Text, StyleSheet } from "react-native";
+import { type MotoPalette } from '@/constants/motocare-theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 interface Service {
   id: number;
@@ -33,6 +35,7 @@ const serviceHistory: Service[] = [
 ];
 
 export default function ServiceHistory() {
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={styles.container}>
       <Text style={styles.title}>
@@ -62,7 +65,7 @@ export default function ServiceHistory() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: MotoPalette) => StyleSheet.create({
   container: {
     padding: 20,
   },

@@ -2,8 +2,10 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { StatusChip } from '@/components/motocare/status-chip';
-import { MotoColors } from '@/constants/motocare-theme';
+import { useAppTheme } from '@/context/theme-context';
 import { formatKm, type Motor, type Pengingat, type StatusServis } from '@/data/motocare';
+import { type MotoPalette } from '@/constants/motocare-theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 type MotorCardProps = {
   motor: Motor;
@@ -28,6 +30,8 @@ function buatRingkasan(pengingat: Pengingat[]): string {
 
 // Kartu utama dashboard: nama motor, kilometer besar, dan status perawatan
 export function MotorCard({ motor, pengingat, statusKeseluruhan, onEdit }: MotorCardProps) {
+  const styles = useThemedStyles(createStyles);
+  const { colors } = useAppTheme();
   return (
     <View style={styles.card}>
       {/* Lingkaran dekorasi di latar kartu */}
@@ -46,14 +50,14 @@ export function MotorCard({ motor, pengingat, statusKeseluruhan, onEdit }: Motor
               hitSlop={10}
               style={styles.tombolEdit}
               accessibilityLabel="Ubah data motor">
-              <MaterialCommunityIcons name="pencil" size={14} color={MotoColors.onNavy} />
+              <MaterialCommunityIcons name="pencil" size={14} color={colors.onNavy} />
             </Pressable>
           </View>
           <Text style={styles.nama}>{motor.nama}</Text>
           <StatusChip status={statusKeseluruhan} />
         </View>
         <View style={styles.ikonWrapper}>
-          <MaterialCommunityIcons name="scooter" size={64} color={MotoColors.onNavy} />
+          <MaterialCommunityIcons name="scooter" size={64} color={colors.onNavy} />
         </View>
       </View>
 
@@ -64,20 +68,20 @@ export function MotorCard({ motor, pengingat, statusKeseluruhan, onEdit }: Motor
       </View>
 
       <View style={styles.ringkasanBox}>
-        <MaterialCommunityIcons name="wrench-outline" size={18} color={MotoColors.onNavyMuted} />
+        <MaterialCommunityIcons name="wrench-outline" size={18} color={colors.onNavyMuted} />
         <Text style={styles.ringkasanText}>{buatRingkasan(pengingat)}</Text>
       </View>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: MotoPalette) => StyleSheet.create({
   card: {
-    backgroundColor: MotoColors.navy,
+    backgroundColor: c.navy,
     borderRadius: 24,
     padding: 20,
     overflow: 'hidden',
-    shadowColor: MotoColors.navy,
+    shadowColor: c.navy,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.25,
     shadowRadius: 16,
@@ -90,7 +94,7 @@ const styles = StyleSheet.create({
     width: 200,
     height: 200,
     borderRadius: 100,
-    backgroundColor: MotoColors.navyLight,
+    backgroundColor: c.navyLight,
     opacity: 0.8,
   },
   glowKecil: {
@@ -100,7 +104,7 @@ const styles = StyleSheet.create({
     width: 130,
     height: 130,
     borderRadius: 65,
-    backgroundColor: MotoColors.accent,
+    backgroundColor: c.primary,
     opacity: 0.18,
   },
   baris: {
@@ -127,13 +131,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   merek: {
-    color: MotoColors.onNavyMuted,
+    color: c.onNavyMuted,
     fontSize: 12,
     fontWeight: '700',
     letterSpacing: 1.5,
   },
   nama: {
-    color: MotoColors.onNavy,
+    color: c.onNavy,
     fontSize: 22,
     fontWeight: '700',
     marginBottom: 4,
@@ -147,7 +151,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   kmLabel: {
-    color: MotoColors.onNavyMuted,
+    color: c.onNavyMuted,
     fontSize: 14,
     fontWeight: '500',
     marginTop: 20,
@@ -158,13 +162,13 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   kmAngka: {
-    color: MotoColors.onNavy,
+    color: c.onNavy,
     fontSize: 44,
     fontWeight: '800',
     lineHeight: 52,
   },
   kmSatuan: {
-    color: MotoColors.onNavyMuted,
+    color: c.onNavyMuted,
     fontSize: 18,
     fontWeight: '600',
     marginBottom: 8,
@@ -180,7 +184,7 @@ const styles = StyleSheet.create({
   },
   ringkasanText: {
     flex: 1,
-    color: MotoColors.onNavyMuted,
+    color: c.onNavyMuted,
     fontSize: 14,
     lineHeight: 20,
   },

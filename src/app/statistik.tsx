@@ -5,16 +5,18 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MotorSwitcher } from '@/components/motocare/motor-switcher';
-import { CardShadow, MotoColors } from '@/constants/motocare-theme';
 import { useMotoCare } from '@/context/motocare-context';
 import { formatKm, formatTanggal, urutkanRiwayat } from '@/data/motocare';
 import { useAppTheme } from '@/context/theme-context';
 import { eksporLaporanServisPdf } from '@/services/laporan-pdf';
+import { cardShadow, type MotoPalette } from '@/constants/motocare-theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const kunciBulan = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 
 export default function StatistikScreen() {
+  const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
   const { colors } = useAppTheme();
   const { motor, adaMotor, daftarMotor, pilihMotor, riwayat, isLoading } = useMotoCare();
@@ -54,8 +56,8 @@ export default function StatistikScreen() {
     } finally { setMengekspor(false); }
   };
 
-  if (isLoading) return <View style={styles.tengah}><ActivityIndicator size="large" color={MotoColors.accent}/><Text style={[styles.muted, { color: colors.textSecondary }]}>Memuat statistik...</Text></View>;
-  if (!adaMotor) return <View style={styles.tengah}><MaterialCommunityIcons name="motorbike" size={44} color={MotoColors.textSecondary}/><Text style={[styles.judul, { color: colors.text }]}>Belum ada kendaraan</Text><Text style={[styles.muted, { color: colors.textSecondary }]}>Tambahkan motor terlebih dahulu.</Text><Pressable style={styles.tombol} onPress={() => router.push('/tambah-motor')}><Text style={styles.tombolText}>Tambah Motor</Text></Pressable></View>;
+  if (isLoading) return <View style={styles.tengah}><ActivityIndicator size="large" color={colors.accent}/><Text style={[styles.muted, { color: colors.textSecondary }]}>Memuat statistik...</Text></View>;
+  if (!adaMotor) return <View style={styles.tengah}><MaterialCommunityIcons name="motorbike" size={44} color={colors.textSecondary}/><Text style={[styles.judul, { color: colors.text }]}>Belum ada kendaraan</Text><Text style={[styles.muted, { color: colors.textSecondary }]}>Tambahkan motor terlebih dahulu.</Text><Pressable style={styles.tombol} onPress={() => router.push('/tambah-motor')}><Text style={styles.tombolText}>Tambah Motor</Text></Pressable></View>;
 
   const maksimum = Math.max(1, ...statistik.bulan.map((b) => b.jumlah));
   return (
@@ -72,11 +74,11 @@ export default function StatistikScreen() {
         onTambah={() => router.push('/tambah-motor')}
       />
       <View style={[styles.motorCard, { backgroundColor: colors.card }]}>
-        <View style={styles.ikonMotor}><MaterialCommunityIcons name="motorbike" size={25} color={MotoColors.accent}/></View>
+        <View style={styles.ikonMotor}><MaterialCommunityIcons name="motorbike" size={25} color={colors.accent}/></View>
         <View style={styles.flex}><Text style={[styles.label, { color: colors.textSecondary }]}>KENDARAAN AKTIF</Text><Text style={[styles.namaMotor, { color: colors.text }]}>{motor.nama}</Text><Text style={[styles.muted, { color: colors.textSecondary }]}>{motor.merek}{motor.model ? ` • ${motor.model}` : ''}</Text></View>
       </View>
       <View style={[styles.kartuUtama, { backgroundColor: colors.navy }]}>
-        <Ionicons name="clipboard-outline" size={23} color="#FFFFFF"/>
+        <Ionicons name="clipboard-outline" size={23} color={colors.onPrimary}/>
         <Text style={styles.labelPutih}>TOTAL RIWAYAT SERVIS</Text><Text style={styles.angkaBesar}>{statistik.total}</Text>
         <Text style={styles.mutedPutih}>Catatan servis untuk kendaraan ini</Text>
       </View>
@@ -108,7 +110,7 @@ export default function StatistikScreen() {
         {statistik.bulanPuncak && statistik.bulanPuncak.jumlah > 0 && <Text style={[styles.puncak, { color: colors.accent }]}>Bulan paling aktif: {statistik.bulanPuncak.nama} {statistik.bulanPuncak.tahun} ({statistik.bulanPuncak.jumlah} servis)</Text>}
       </View>
       <Pressable style={[styles.tombol, mengekspor && styles.nonaktif]} onPress={eksporPdf} disabled={mengekspor}>
-        {mengekspor ? <ActivityIndicator color="#FFFFFF"/> : <Ionicons name="document-text-outline" size={20} color="#FFFFFF"/>}
+        {mengekspor ? <ActivityIndicator color={colors.onPrimary}/> : <Ionicons name="document-text-outline" size={20} color={colors.onPrimary}/>}
         <Text style={styles.tombolText}>{mengekspor ? 'Menyiapkan PDF...' : 'Ekspor Laporan PDF'}</Text>
       </Pressable>
       {pesan !== '' && <Text style={styles.pesan}>{pesan}</Text>}
@@ -117,32 +119,32 @@ export default function StatistikScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  layar:{flex:1,backgroundColor:MotoColors.background}, konten:{padding:20,gap:16},
-  tengah:{flex:1,alignItems:'center',justifyContent:'center',gap:12,padding:24,backgroundColor:MotoColors.background},
-  motorCard:{flexDirection:'row',alignItems:'center',gap:12,backgroundColor:MotoColors.card,borderRadius:18,padding:16,...CardShadow},
-  ikonMotor:{width:48,height:48,borderRadius:15,backgroundColor:MotoColors.accentSoft,alignItems:'center',justifyContent:'center'},
-  flex:{flex:1},label:{color:MotoColors.textSecondary,fontSize:10,fontWeight:'800',letterSpacing:0.6},
-  namaMotor:{color:MotoColors.text,fontSize:18,fontWeight:'800',marginTop:3},judul:{color:MotoColors.text,fontSize:17,fontWeight:'800'},
-  muted:{color:MotoColors.textSecondary,fontSize:12,marginTop:3,lineHeight:18},
-  kartuUtama:{backgroundColor:MotoColors.navy,borderRadius:20,padding:20,gap:5},
-  labelPutih:{color:'#CBD5E1',fontSize:10,fontWeight:'800',marginTop:4},angkaBesar:{color:'#FFFFFF',fontSize:38,fontWeight:'900'},
-  mutedPutih:{color:'#CBD5E1',fontSize:12},ringkasan:{flexDirection:'row',gap:12},
-  kartuKecil:{flex:1,backgroundColor:MotoColors.card,borderRadius:16,padding:16,gap:4,...CardShadow},
-  angka:{color:MotoColors.text,fontSize:27,fontWeight:'900'},kartu:{backgroundColor:MotoColors.card,borderRadius:18,padding:18,gap:12,...CardShadow},
+const createStyles = (c: MotoPalette) => StyleSheet.create({
+  layar:{flex:1,backgroundColor:c.background}, konten:{padding:20,gap:16},
+  tengah:{flex:1,alignItems:'center',justifyContent:'center',gap:12,padding:24,backgroundColor:c.background},
+  motorCard:{flexDirection:'row',alignItems:'center',gap:12,backgroundColor:c.card,borderRadius:18,padding:16,...cardShadow(c)},
+  ikonMotor:{width:48,height:48,borderRadius:15,backgroundColor:c.accentSoft,alignItems:'center',justifyContent:'center'},
+  flex:{flex:1},label:{color:c.textSecondary,fontSize:10,fontWeight:'800',letterSpacing:0.6},
+  namaMotor:{color:c.text,fontSize:18,fontWeight:'800',marginTop:3},judul:{color:c.text,fontSize:17,fontWeight:'800'},
+  muted:{color:c.textSecondary,fontSize:12,marginTop:3,lineHeight:18},
+  kartuUtama:{backgroundColor:c.navy,borderRadius:20,padding:20,gap:5},
+  labelPutih:{color:c.onNavyMuted,fontSize:10,fontWeight:'800',marginTop:4},angkaBesar:{color:c.onPrimary,fontSize:38,fontWeight:'900'},
+  mutedPutih:{color:c.onNavyMuted,fontSize:12},ringkasan:{flexDirection:'row',gap:12},
+  kartuKecil:{flex:1,backgroundColor:c.card,borderRadius:16,padding:16,gap:4,...cardShadow(c)},
+  angka:{color:c.text,fontSize:27,fontWeight:'900'},kartu:{backgroundColor:c.card,borderRadius:18,padding:18,gap:12,...cardShadow(c)},
   grafik:{flexDirection:'row',alignItems:'flex-end',justifyContent:'space-between',height:145,paddingTop:10},
-  kolom:{flex:1,alignItems:'center',height:'100%',gap:4},nilai:{height:14,color:MotoColors.text,fontSize:11,fontWeight:'700'},
+  kolom:{flex:1,alignItems:'center',height:'100%',gap:4},nilai:{height:14,color:c.text,fontSize:11,fontWeight:'700'},
   areaBatang:{flex:1,width:'100%',alignItems:'center',justifyContent:'flex-end'},
-  batang:{width:'58%',minHeight:3,borderRadius:7,backgroundColor:MotoColors.accent},
-  namaBulan:{color:MotoColors.textSecondary,fontSize:10,fontWeight:'700'},tahun:{color:MotoColors.textSecondary,fontSize:8},
-  kosong:{color:MotoColors.textSecondary,fontSize:13,textAlign:'center',paddingVertical:10},
-  barisJenis:{flexDirection:'row',alignItems:'center',gap:12},namaJenis:{color:MotoColors.text,fontSize:14,fontWeight:'700'},
-  track:{height:7,borderRadius:8,backgroundColor:MotoColors.background,overflow:'hidden',marginTop:7},
-  isiTrack:{height:'100%',borderRadius:8,backgroundColor:MotoColors.accent},
-  jumlah:{minWidth:30,textAlign:'right',color:MotoColors.accent,fontSize:13,fontWeight:'800'},
-  puncak:{color:MotoColors.accent,fontSize:12,fontWeight:'700'},
-  tombol:{backgroundColor:MotoColors.accent,borderRadius:15,paddingVertical:15,paddingHorizontal:18,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:10},
-  tombolText:{color:'#FFFFFF',fontSize:15,fontWeight:'800'},nonaktif:{opacity:0.65},
-  pesan:{color:MotoColors.textSecondary,textAlign:'center',fontSize:12},
-  catatan:{color:MotoColors.textSecondary,fontSize:11,lineHeight:17,textAlign:'center'},
+  batang:{width:'58%',minHeight:3,borderRadius:7,backgroundColor:c.primary},
+  namaBulan:{color:c.textSecondary,fontSize:10,fontWeight:'700'},tahun:{color:c.textSecondary,fontSize:8},
+  kosong:{color:c.textSecondary,fontSize:13,textAlign:'center',paddingVertical:10},
+  barisJenis:{flexDirection:'row',alignItems:'center',gap:12},namaJenis:{color:c.text,fontSize:14,fontWeight:'700'},
+  track:{height:7,borderRadius:8,backgroundColor:c.background,overflow:'hidden',marginTop:7},
+  isiTrack:{height:'100%',borderRadius:8,backgroundColor:c.primary},
+  jumlah:{minWidth:30,textAlign:'right',color:c.accent,fontSize:13,fontWeight:'800'},
+  puncak:{color:c.accent,fontSize:12,fontWeight:'700'},
+  tombol:{backgroundColor:c.primary,borderRadius:15,paddingVertical:15,paddingHorizontal:18,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:10},
+  tombolText:{color:c.onPrimary,fontSize:15,fontWeight:'800'},nonaktif:{opacity:0.65},
+  pesan:{color:c.textSecondary,textAlign:'center',fontSize:12},
+  catatan:{color:c.textSecondary,fontSize:11,lineHeight:17,textAlign:'center'},
 });

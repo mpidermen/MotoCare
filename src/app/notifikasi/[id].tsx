@@ -4,9 +4,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppTheme } from '@/context/theme-context';
-import { MotoColors } from '@/constants/motocare-theme';
 import { useAuth } from '@/context/auth-context';
 import { supabase } from '@/lib/supabase';
+import { type MotoPalette } from '@/constants/motocare-theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 type NotifikasiRow = {
   id: number;
@@ -18,6 +19,7 @@ type NotifikasiRow = {
 };
 
 export default function DetailNotifikasiScreen() {
+  const styles = useThemedStyles(createStyles);
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuth();
   const insets = useSafeAreaInsets();
@@ -89,7 +91,7 @@ export default function DetailNotifikasiScreen() {
 
       {memuat ? (
         <View style={styles.tengah}>
-          <ActivityIndicator size="large" color={MotoColors.accent} />
+          <ActivityIndicator size="large" color={colors.accent} />
           <Text style={[styles.bantuan, { color: colors.textSecondary }]}>Memuat detail notifikasi...</Text>
         </View>
       ) : error ? (
@@ -103,7 +105,7 @@ export default function DetailNotifikasiScreen() {
       ) : item ? (
         <View style={[styles.kartu, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <View style={styles.ikon}>
-            <Ionicons name="notifications" size={27} color={MotoColors.accent} />
+            <Ionicons name="notifications" size={27} color={colors.accent} />
           </View>
           <View style={styles.status}>
             <View style={styles.statusDot} />
@@ -115,7 +117,7 @@ export default function DetailNotifikasiScreen() {
           <Text style={[styles.label, { color: colors.textSecondary }]}>Isi pesan</Text>
           <Text style={[styles.isi, { color: colors.text }]}>{item.isi}</Text>
           <View style={[styles.catatan, { backgroundColor: colors.mutedSurface }]}>
-            <Ionicons name="information-circle-outline" size={18} color={MotoColors.textSecondary} />
+            <Ionicons name="information-circle-outline" size={18} color={colors.textSecondary} />
             <Text style={[styles.bantuan, { color: colors.textSecondary }]}>
               Ini adalah detail pemberitahuan MotoCare. Untuk melihat daftar pengingat servis, buka menu Pengingat Servis secara terpisah.
             </Text>
@@ -126,22 +128,22 @@ export default function DetailNotifikasiScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  layar: { flex: 1, backgroundColor: MotoColors.background },
+const createStyles = (c: MotoPalette) => StyleSheet.create({
+  layar: { flex: 1, backgroundColor: c.background },
   konten: { flexGrow: 1, paddingHorizontal: 18, gap: 16 },
   kembali: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8 },
-  teksKembali: { color: MotoColors.accent, fontWeight: '700', fontSize: 13 },
-  kartu: { backgroundColor: MotoColors.card, borderRadius: 18, borderWidth: 1, borderColor: MotoColors.border, padding: 20, gap: 12 },
-  ikon: { width: 54, height: 54, borderRadius: 17, backgroundColor: MotoColors.accentSoft, alignItems: 'center', justifyContent: 'center' },
-  status: { flexDirection: 'row', alignItems: 'center', gap: 7, alignSelf: 'flex-start', backgroundColor: '#ECFDF5', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 20 },
-  statusDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#16A34A' },
-  statusTeks: { color: '#15803D', fontSize: 11, fontWeight: '700' },
-  judul: { color: MotoColors.text, fontSize: 21, fontWeight: '800', lineHeight: 28 },
-  tanggal: { color: MotoColors.textSecondary, fontSize: 12 },
-  pemisah: { height: 1, backgroundColor: MotoColors.border, marginVertical: 5 },
-  label: { color: MotoColors.textSecondary, fontSize: 12, fontWeight: '700' },
-  isi: { color: MotoColors.text, fontSize: 15, lineHeight: 24 },
-  catatan: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, backgroundColor: MotoColors.background, padding: 12, borderRadius: 12, marginTop: 8 },
-  bantuan: { color: MotoColors.textSecondary, fontSize: 12, lineHeight: 18, flex: 1 },
+  teksKembali: { color: c.accent, fontWeight: '700', fontSize: 13 },
+  kartu: { backgroundColor: c.card, borderRadius: 18, borderWidth: 1, borderColor: c.border, padding: 20, gap: 12 },
+  ikon: { width: 54, height: 54, borderRadius: 17, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' },
+  status: { flexDirection: 'row', alignItems: 'center', gap: 7, alignSelf: 'flex-start', backgroundColor: c.status.aman.bg, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 20 },
+  statusDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: c.status.aman.bar },
+  statusTeks: { color: c.status.aman.fg, fontSize: 11, fontWeight: '700' },
+  judul: { color: c.text, fontSize: 21, fontWeight: '800', lineHeight: 28 },
+  tanggal: { color: c.textSecondary, fontSize: 12 },
+  pemisah: { height: 1, backgroundColor: c.border, marginVertical: 5 },
+  label: { color: c.textSecondary, fontSize: 12, fontWeight: '700' },
+  isi: { color: c.text, fontSize: 15, lineHeight: 24 },
+  catatan: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, backgroundColor: c.background, padding: 12, borderRadius: 12, marginTop: 8 },
+  bantuan: { color: c.textSecondary, fontSize: 12, lineHeight: 18, flex: 1 },
   tengah: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24 },
 });

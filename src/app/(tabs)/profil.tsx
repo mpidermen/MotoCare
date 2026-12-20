@@ -4,12 +4,14 @@ import { useState } from 'react';
 import { useAppTheme } from '@/context/theme-context';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { MotoColors } from '@/constants/motocare-theme';
 import { useAuth } from '@/context/auth-context';
 import { supabase } from '@/lib/supabase';
 import { keluar } from '@/services/auth-service';
+import { type MotoPalette } from '@/constants/motocare-theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 export default function ProfilScreen() {
+  const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const { colors } = useAppTheme();
@@ -37,29 +39,30 @@ export default function ProfilScreen() {
   return <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" style={[styles.layar, { backgroundColor: colors.background }]} contentContainerStyle={[styles.konten, { paddingTop: 20, paddingBottom: insets.bottom + 28 }]}>
     <View style={styles.identitas}><View style={[styles.avatar, { backgroundColor: colors.accentSoft }]}><Ionicons name="person" size={34} color={colors.accent} /></View><Text style={[styles.nama, { color: colors.text }]}>{namaAwal || 'Pengendara'}</Text><Text style={[styles.email, { color: colors.textSecondary }]}>{user?.email ?? 'Email tidak tersedia'}</Text></View>
     <Text style={[styles.judul, { color: colors.text }]}>Informasi Akun</Text>
-    <View style={[styles.kartu, { backgroundColor: colors.card, borderColor: colors.border }]}><Text style={[styles.label, { color: colors.textSecondary }]}>Nama pengguna</Text><TextInput value={nama} onChangeText={setNama} placeholder="Masukkan nama" placeholderTextColor={colors.textSecondary} style={[styles.input, { color: colors.text, backgroundColor: colors.mutedSurface, borderColor: colors.border }]} maxLength={60} /><Pressable style={[styles.tombol, menyimpan && styles.nonaktif]} onPress={simpanNama} disabled={menyimpan}>{menyimpan ? <ActivityIndicator color="#fff" /> : <Text style={styles.tombolTeks}>Simpan Perubahan</Text>}</Pressable></View>
+    <View style={[styles.kartu, { backgroundColor: colors.card, borderColor: colors.border }]}><Text style={[styles.label, { color: colors.textSecondary }]}>Nama pengguna</Text><TextInput value={nama} onChangeText={setNama} placeholder="Masukkan nama" placeholderTextColor={colors.placeholder} style={[styles.input, { color: colors.text, backgroundColor: colors.mutedSurface, borderColor: colors.border }]} maxLength={60} /><Pressable style={[styles.tombol, menyimpan && styles.nonaktif]} onPress={simpanNama} disabled={menyimpan}>{menyimpan ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.tombolTeks}>Simpan Perubahan</Text>}</Pressable></View>
     <Text style={[styles.judul, { color: colors.text }]}>Menu Akun</Text>
     <Menu icon="notifications-outline" title="Pusat Notifikasi" subtitle="Lihat semua pemberitahuan MotoCare" onPress={() => router.push('/notifikasi')} />
     <Menu icon="settings-outline" title="Pengaturan" subtitle="Izin notifikasi dan preferensi aplikasi" onPress={() => router.push('/pengaturan')} />
     <Menu icon="shield-checkmark-outline" title="Keamanan Akun" subtitle="Akun dikelola melalui autentikasi Supabase" onPress={() => Alert.alert('Keamanan Akun', 'Gunakan email dan kata sandi akun MotoCare. Jangan bagikan kata sandi kepada siapa pun.')} />
-    <Pressable style={[styles.keluar, { backgroundColor: colors.mutedSurface, borderColor: colors.border }]} onPress={logout} disabled={keluarLoading}>{keluarLoading ? <ActivityIndicator color="#B91C1C" /> : <><Ionicons name="log-out-outline" size={20} color="#B91C1C" /><Text style={styles.keluarTeks}>Keluar dari Akun</Text></>}</Pressable>
+    <Pressable style={styles.keluar} onPress={logout} disabled={keluarLoading}>{keluarLoading ? <ActivityIndicator color={colors.danger} /> : <><Ionicons name="log-out-outline" size={20} color={colors.danger} /><Text style={styles.keluarTeks}>Keluar dari Akun</Text></>}</Pressable>
     <Text style={[styles.versi, { color: colors.textSecondary }]}>MotoCare • Pengingat Servis Motor</Text>
   </ScrollView>;
 }
 function Menu({ icon, title, subtitle, onPress }: { icon: keyof typeof Ionicons.glyphMap; title: string; subtitle: string; onPress: () => void }) {
+  const styles = useThemedStyles(createStyles);
   const { colors } = useAppTheme();
   return <Pressable style={[styles.menu, { backgroundColor: colors.card, borderColor: colors.border }]} onPress={onPress}><View style={[styles.menuIkon, { backgroundColor: colors.accentSoft }]}><Ionicons name={icon} size={21} color={colors.accent} /></View><View style={styles.menuIsi}><Text style={[styles.menuJudul, { color: colors.text }]}>{title}</Text><Text style={[styles.menuSub, { color: colors.textSecondary }]}>{subtitle}</Text></View><Ionicons name="chevron-forward" size={18} color={colors.textSecondary} /></Pressable>;
 }
-const styles = StyleSheet.create({
-  layar: { flex: 1, backgroundColor: MotoColors.background }, konten: { paddingHorizontal: 20, gap: 14 },
-  identitas: { alignItems: 'center', paddingVertical: 18, gap: 6 }, avatar: { width: 82, height: 82, borderRadius: 41, backgroundColor: MotoColors.accentSoft, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
-  nama: { color: MotoColors.text, fontSize: 22, fontWeight: '800' }, email: { color: MotoColors.textSecondary, fontSize: 14 }, judul: { color: MotoColors.text, fontSize: 16, fontWeight: '800', marginTop: 8 },
-  kartu: { backgroundColor: MotoColors.card, borderRadius: 18, borderWidth: 1, borderColor: MotoColors.border, padding: 16, gap: 10 }, label: { color: MotoColors.textSecondary, fontSize: 13, fontWeight: '600' },
-  input: { borderWidth: 1, borderColor: MotoColors.border, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, color: MotoColors.text, backgroundColor: '#fff' },
-  tombol: { backgroundColor: MotoColors.accent, borderRadius: 12, alignItems: 'center', justifyContent: 'center', padding: 13, minHeight: 46 }, tombolTeks: { color: '#fff', fontWeight: '700' }, nonaktif: { opacity: 0.6 },
-  menu: { backgroundColor: MotoColors.card, borderRadius: 16, borderWidth: 1, borderColor: MotoColors.border, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  menuIkon: { width: 42, height: 42, borderRadius: 13, backgroundColor: MotoColors.accentSoft, alignItems: 'center', justifyContent: 'center' }, menuIsi: { flex: 1, gap: 3 },
-  menuJudul: { color: MotoColors.text, fontWeight: '700', fontSize: 14 }, menuSub: { color: MotoColors.textSecondary, fontSize: 12 },
-  keluar: { marginTop: 14, padding: 15, borderRadius: 14, borderWidth: 1, borderColor: '#FECACA', backgroundColor: '#FEF2F2', flexDirection: 'row', gap: 9, justifyContent: 'center', alignItems: 'center' },
-  keluarTeks: { color: '#B91C1C', fontWeight: '800' }, versi: { textAlign: 'center', color: MotoColors.textSecondary, fontSize: 12, marginTop: 6 },
+const createStyles = (c: MotoPalette) => StyleSheet.create({
+  layar: { flex: 1, backgroundColor: c.background }, konten: { paddingHorizontal: 20, gap: 14 },
+  identitas: { alignItems: 'center', paddingVertical: 18, gap: 6 }, avatar: { width: 82, height: 82, borderRadius: 41, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
+  nama: { color: c.text, fontSize: 22, fontWeight: '800' }, email: { color: c.textSecondary, fontSize: 14 }, judul: { color: c.text, fontSize: 16, fontWeight: '800', marginTop: 8 },
+  kartu: { backgroundColor: c.card, borderRadius: 18, borderWidth: 1, borderColor: c.border, padding: 16, gap: 10 }, label: { color: c.textSecondary, fontSize: 13, fontWeight: '600' },
+  input: { borderWidth: 1, borderColor: c.border, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, color: c.text, backgroundColor: c.inputBackground },
+  tombol: { backgroundColor: c.primary, borderRadius: 12, alignItems: 'center', justifyContent: 'center', padding: 13, minHeight: 46 }, tombolTeks: { color: c.onPrimary, fontWeight: '700' }, nonaktif: { opacity: 0.6 },
+  menu: { backgroundColor: c.card, borderRadius: 16, borderWidth: 1, borderColor: c.border, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  menuIkon: { width: 42, height: 42, borderRadius: 13, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }, menuIsi: { flex: 1, gap: 3 },
+  menuJudul: { color: c.text, fontWeight: '700', fontSize: 14 }, menuSub: { color: c.textSecondary, fontSize: 12 },
+  keluar: { marginTop: 14, padding: 15, borderRadius: 14, borderWidth: 1, borderColor: c.dangerBorder, backgroundColor: c.dangerSoft, flexDirection: 'row', gap: 9, justifyContent: 'center', alignItems: 'center' },
+  keluarTeks: { color: c.danger, fontWeight: '800' }, versi: { textAlign: 'center', color: c.textSecondary, fontSize: 12, marginTop: 6 },
 });
