@@ -17,7 +17,8 @@ type LastServiceCardProps = {
 };
 
 // Satu kolom informasi kecil: label di atas, nilai di bawah
-function InfoItem({ label, nilai }: { label: string; nilai: string }) {\n  const { colors } = useAppTheme();
+function InfoItem({ label, nilai }: { label: string; nilai: string }) {
+  const { colors } = useAppTheme();
   return (
     <View style={styles.infoItem}>
       <Text style={[styles.infoLabel, { color: colors.textSecondary }]}>{label}</Text>
@@ -27,9 +28,10 @@ function InfoItem({ label, nilai }: { label: string; nilai: string }) {\n  const
 }
 
 export function LastServiceCard({ servis, kilometerSaatIni }: LastServiceCardProps) {
+  const { colors } = useAppTheme();
   if (!servis) {
     return (
-      <View style={styles.card}>
+      <View style={[styles.card, { backgroundColor: colors.card }]}>
         <Text style={styles.kosong}>Belum ada servis yang tercatat.</Text>
       </View>
     );
