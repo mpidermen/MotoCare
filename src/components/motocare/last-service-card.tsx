@@ -1,6 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { useAppTheme } from '@/context/theme-context';
 import { CardShadow, MotoColors } from '@/constants/motocare-theme';
 import {
   cariIkon,
@@ -16,11 +17,11 @@ type LastServiceCardProps = {
 };
 
 // Satu kolom informasi kecil: label di atas, nilai di bawah
-function InfoItem({ label, nilai }: { label: string; nilai: string }) {
+function InfoItem({ label, nilai }: { label: string; nilai: string }) {\n  const { colors } = useAppTheme();
   return (
     <View style={styles.infoItem}>
-      <Text style={styles.infoLabel}>{label}</Text>
-      <Text style={styles.infoNilai}>{nilai}</Text>
+      <Text style={[styles.infoLabel, { color: colors.textSecondary }]}>{label}</Text>
+      <Text style={[styles.infoNilai, { color: colors.text }]}>{nilai}</Text>
     </View>
   );
 }
@@ -43,8 +44,8 @@ export function LastServiceCard({ servis, kilometerSaatIni }: LastServiceCardPro
           <MaterialCommunityIcons name={cariIkon(servis.jenis)} size={22} color={MotoColors.accent} />
         </View>
         <View style={styles.headerText}>
-          <Text style={styles.jenis}>{servis.jenis}</Text>
-          <Text style={styles.tanggal}>{formatTanggal(servis.tanggal)}</Text>
+          <Text style={[styles.jenis, { color: colors.text }]}>{servis.jenis}</Text>
+          <Text style={[styles.tanggal, { color: colors.textSecondary }]}>{formatTanggal(servis.tanggal)}</Text>
         </View>
       </View>
 
@@ -94,7 +95,7 @@ const styles = StyleSheet.create({
   infoBaris: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: MotoColors.background,
+    backgroundColor: '#EDF2FA',
     borderRadius: 14,
     paddingVertical: 12,
   },
