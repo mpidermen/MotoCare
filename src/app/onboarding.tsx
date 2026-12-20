@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
+import { router } from 'expo-router';
 import {
   Animated,
   BackHandler,
@@ -97,7 +98,8 @@ export default function OnboardingScreen() {
   const selesai = useCallback(async () => {
     if (menyelesaikan) return; // cegah ketukan ganda
     setMenyelesaikan(true);
-    await tandaiSelesai(); // guard di _layout.tsx mengarahkan ke /login setelah status tersimpan
+    await tandaiSelesai();
+    router.replace('/login'); // setelah selesai, kembali ke halaman Login
   }, [menyelesaikan, tandaiSelesai]);
 
   const lanjut = () => {
