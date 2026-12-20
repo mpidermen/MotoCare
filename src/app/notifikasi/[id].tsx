@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useLocalSearchParams, router } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -84,11 +84,6 @@ export default function DetailNotifikasiScreen() {
         styles.konten,
         { paddingTop: 20, paddingBottom: insets.bottom + 28 },
       ]}>
-      <Pressable style={[styles.kembali, { backgroundColor: colors.background }]} onPress={() => router.back()}>
-        <Ionicons name="arrow-back" size={19} color={colors.accent} />
-        <Text style={styles.teksKembali}>Kembali ke Pusat Notifikasi</Text>
-      </Pressable>
-
       {memuat ? (
         <View style={styles.tengah}>
           <ActivityIndicator size="large" color={colors.accent} />
@@ -131,7 +126,6 @@ export default function DetailNotifikasiScreen() {
 const createStyles = (c: MotoPalette) => StyleSheet.create({
   layar: { flex: 1, backgroundColor: c.background },
   konten: { flexGrow: 1, paddingHorizontal: 18, gap: 16 },
-  kembali: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8 },
   teksKembali: { color: c.accent, fontWeight: '700', fontSize: 13 },
   kartu: { backgroundColor: c.card, borderRadius: 18, borderWidth: 1, borderColor: c.border, padding: 20, gap: 12 },
   ikon: { width: 54, height: 54, borderRadius: 17, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' },
