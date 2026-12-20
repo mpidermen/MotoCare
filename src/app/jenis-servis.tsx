@@ -119,13 +119,13 @@ export default function JenisServisScreen() {
       keyboardShouldPersistTaps="handled">
       <View style={styles.intro}>
         <Text style={[styles.judul, { color: colors.text }]}>Aturan Servis {motor.nama}</Text>
-        <Text style={styles.info}>
+        <Text style={[styles.info, { color: colors.textSecondary }]}>
           Atur nama servis dan interval kilometer untuk motor ini. Pengaturan motor lain tidak berubah.
         </Text>
       </View>
 
       {aturan.length === 0 ? (
-        <View style={[styles.kosong, { backgroundColor: colors.card, borderColor: colors.border }]}
+        <View style={[styles.kosong, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <Text style={[styles.info, { color: colors.textSecondary }]}>Belum ada jenis servis. Tambahkan jenis servis pertama.</Text>
         </View>
       ) : (
@@ -143,7 +143,7 @@ export default function JenisServisScreen() {
                 <Ionicons name="pencil" size={19} color={colors.accent} />
               </Pressable>
               <Pressable
-                style={styles.ikonAksi}
+                style={[styles.ikonAksi, { backgroundColor: colors.mutedSurface }]}
                 onPress={() => item.id !== undefined && konfirmasiHapus(item.id, item.jenis)}
                 accessibilityLabel={`Hapus ${item.jenis}`}>
                 <Ionicons name="trash-outline" size={19} color={StatusColors.perlu.fg} />
@@ -167,12 +167,12 @@ export default function JenisServisScreen() {
           style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
           maxLength={80}
         />
-        <Text style={styles.label}>Interval servis (kilometer)</Text>
+        <Text style={[styles.label, { color: colors.text }]}>Interval servis (kilometer)</Text>
         <TextInput
           value={interval}
           onChangeText={setInterval}
           placeholder="Contoh: 6000"
-          placeholderTextColor={MotoColors.textSecondary}
+          placeholderTextColor={colors.textSecondary}
           keyboardType="numeric"
           style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
         />
