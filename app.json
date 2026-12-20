@@ -37,6 +37,7 @@
       [
         "expo-notifications",
         {
+          "icon": "./assets/branding/motocare-app-icon.png",
           "color": "#2563EB",
           "defaultChannel": "servis",
           "enableRemoteNotifications": true
@@ -66,7 +67,7 @@
         }
       },
       "eas": {
-        "projectId": "80795b91-bf6f-4233-8835-d6a84c8a20b8"
+        "projectId": "80795b91-bf6f-4236-8835-d6a84c8a20b8"
       }
     },
     "owner": "mpidermen"
