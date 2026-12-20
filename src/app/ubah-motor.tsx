@@ -13,6 +13,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MerekPicker } from '@/components/motocare/merek-picker';
+import { useAppTheme } from '@/context/theme-context';
 import { MotoColors, StatusColors } from '@/constants/motocare-theme';
 import { useMotoCare } from '@/context/motocare-context';
 import { formatKm } from '@/data/motocare';
@@ -20,6 +21,7 @@ import { formatKm } from '@/data/motocare';
 // Halaman /ubah-motor (tampil sebagai modal): mengubah nama, merek, dan kilometer motor
 export default function UbahMotorScreen() {
   const insets = useSafeAreaInsets();
+  const { colors } = useAppTheme();
   const { motor, riwayat, ubahMotor, hapusMotor } = useMotoCare();
   const [loading, setLoading] = useState(false);
   const [konfirmasiHapus, setKonfirmasiHapus] = useState(false);
@@ -92,16 +94,16 @@ export default function UbahMotorScreen() {
 
   return (
     <ScrollView
-      style={styles.layar}
+      style={[styles.layar, { backgroundColor: colors.background }]}
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={[styles.konten, { paddingBottom: insets.bottom + 24 }]}>
-      <Text style={styles.label}>Nama motor</Text>
+      <Text style={[styles.label, { color: colors.text }]}>Nama motor</Text>
       <TextInput
         value={nama}
         onChangeText={setNama}
         placeholder="Contoh: Honda Vario 150"
         placeholderTextColor={MotoColors.textSecondary}
-        style={styles.input}
+        style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
       />
 
       <Text style={styles.label}>Merek</Text>
