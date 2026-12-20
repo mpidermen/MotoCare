@@ -11,8 +11,7 @@ export default function TabLayout() {
         tabBarActiveTintColor: MotoColors.accent,
         tabBarInactiveTintColor: MotoColors.textSecondary,
         tabBarStyle: {
-          position: 'absolute',
-          height: 72,
+            height: 72,
           paddingTop: 9,
           paddingBottom: 10,
           paddingHorizontal: 8,
