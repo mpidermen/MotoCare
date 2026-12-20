@@ -1,7 +1,7 @@
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MotorSwitcher } from '@/components/motocare/motor-switcher';
@@ -25,7 +25,7 @@ export default function StatistikScreen() {
   const [pesan, setPesan] = useState('');
   const [tahunAktif, setTahunAktif] = useState(new Date().getFullYear());
   const [bulanAktif, setBulanAktif] = useState<number | null>(null);
-  const [semuaPeriode, setSemuaPeriode] = useState(true);
+  const [semuaPeriode, setSemuaPeriode] = useState(true);\n  const [filterTerbuka, setFilterTerbuka] = useState(false);
 
   const tahunTersedia = useMemo(() => {
     const tahunData = riwayat.map((item) => Number(item.tanggal.slice(0, 4))).filter(Number.isFinite);
@@ -96,28 +96,52 @@ export default function StatistikScreen() {
         <View style={styles.flex}><Text style={[styles.label, { color: colors.textSecondary }]}>KENDARAAN AKTIF</Text><Text style={[styles.namaMotor, { color: colors.text }]}>{motor.nama}</Text><Text style={[styles.muted, { color: colors.textSecondary }]}>{motor.merek}{motor.model ? ` • ${motor.model}` : ''}</Text></View>
       </View>
 
-      <View style={[styles.kartu, { backgroundColor: colors.card }]}>
-        <View style={styles.headerPeriode}>
-          <View style={styles.flex}><Text style={[styles.judul, { color: colors.text }]}>Filter Periode</Text><Text style={[styles.muted, { color: colors.textSecondary }]}>Pilih tahun dan bulan yang ingin dianalisis.</Text></View>
-          <Pressable onPress={() => { setSemuaPeriode(true); setBulanAktif(null); }} style={[styles.reset, { backgroundColor: semuaPeriode ? colors.accentSoft : colors.mutedSurface }]}>
-            <Text style={[styles.resetText, { color: semuaPeriode ? colors.accent : colors.textSecondary }]}>Semua</Text>
-          </Pressable>
+      <Pressable onPress={() => setFilterTerbuka(true)} style={[styles.filterRingkas, { backgroundColor: colors.card, borderColor: colors.border }]}>
+        <View style={[styles.filterIkon, { backgroundColor: colors.accentSoft }]}><Ionicons name="calendar-outline" size={19} color={colors.accent}/></View>
+        <View style={styles.flex}>
+          <Text style={[styles.label, { color: colors.textSecondary }]}>PERIODE STATISTIK</Text>
+          <Text style={[styles.filterNilai, { color: colors.text }]}>{labelPeriode}</Text>
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.daftarTahun}>
-          {tahunTersedia.map((tahun) => <Pressable key={tahun} onPress={() => { setTahunAktif(tahun); setBulanAktif(null); setSemuaPeriode(false); }} style={[styles.chipTahun, { backgroundColor: tahunAktif === tahun ? colors.primary : colors.mutedSurface }]}>
-            <Text style={{ color: tahunAktif === tahun ? colors.onPrimary : colors.textSecondary, fontWeight: '800', fontSize: 12 }}>{tahun}</Text>
-          </Pressable>)}
-        </ScrollView>
-        <View style={styles.gridBulan}>
-          {NAMA_BULAN.map((nama, index) => {
-            const aktif = bulanAktif === index;
-            return <Pressable key={nama} onPress={() => { setSemuaPeriode(false); setBulanAktif(aktif ? null : index); }} style={[styles.chipBulan, { backgroundColor: aktif ? colors.primary : colors.mutedSurface, borderColor: aktif ? colors.primary : colors.border }]}>
-              <Text style={{ color: aktif ? colors.onPrimary : colors.textSecondary, fontSize: 11, fontWeight: '700' }}>{nama.slice(0, 3)}</Text>
-            </Pressable>;
-          })}
+        <Ionicons name="chevron-down" size={19} color={colors.textSecondary}/>
+      </Pressable>
+      <Modal visible={filterTerbuka} transparent animationType="slide" onRequestClose={() => setFilterTerbuka(false)}>
+        <View style={styles.modalLatar}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setFilterTerbuka(false)}/>
+          <View style={[styles.modalKartu, { backgroundColor: colors.card, paddingBottom: insets.bottom + 20 }]}>
+            <View style={styles.modalHandle}/>
+            <View style={styles.modalHeader}>
+              <View style={styles.flex}>
+                <Text style={[styles.judul, { color: colors.text }]}>Pilih Periode</Text>
+                <Text style={[styles.muted, { color: colors.textSecondary }]}>Atur bulan dan tahun statistik.</Text>
+              </View>
+              <Pressable onPress={() => setFilterTerbuka(false)} hitSlop={10}><Ionicons name="close-circle" size={26} color={colors.textSecondary}/></Pressable>
+            </View>
+            <Text style={[styles.label, { color: colors.textSecondary }]}>TAHUN</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.daftarTahun}>
+              {tahunTersedia.map((tahun) => <Pressable key={tahun} onPress={() => { setTahunAktif(tahun); setBulanAktif(null); setSemuaPeriode(false); }} style={[styles.chipTahun, { backgroundColor: !semuaPeriode && tahunAktif === tahun ? colors.primary : colors.mutedSurface }]}>
+                <Text style={{ color: !semuaPeriode && tahunAktif === tahun ? colors.onPrimary : colors.textSecondary, fontWeight: '800', fontSize: 12 }}>{tahun}</Text>
+              </Pressable>)}
+            </ScrollView>
+            <Text style={[styles.label, { color: colors.textSecondary }]}>BULAN</Text>
+            <View style={styles.gridBulan}>
+              {NAMA_BULAN.map((nama, index) => {
+                const aktif = !semuaPeriode && bulanAktif === index;
+                return <Pressable key={nama} onPress={() => { setSemuaPeriode(false); setBulanAktif(index); setFilterTerbuka(false); }} style={[styles.chipBulan, { backgroundColor: aktif ? colors.primary : colors.mutedSurface, borderColor: aktif ? colors.primary : colors.border }]}>
+                  <Text style={{ color: aktif ? colors.onPrimary : colors.textSecondary, fontSize: 11, fontWeight: '700' }}>{nama.slice(0, 3)}</Text>
+                </Pressable>;
+              })}
+            </View>
+            <View style={styles.aksiFilter}>
+              <Pressable onPress={() => { setSemuaPeriode(false); setBulanAktif(null); setFilterTerbuka(false); }} style={[styles.tombolSekunder, { backgroundColor: colors.mutedSurface }]}>
+                <Text style={[styles.resetText, { color: colors.text }]}>Semua Bulan {tahunAktif}</Text>
+              </Pressable>
+              <Pressable onPress={() => { setSemuaPeriode(true); setBulanAktif(null); setFilterTerbuka(false); }} style={[styles.tombolSekunder, { backgroundColor: colors.accentSoft }]}>
+                <Text style={[styles.resetText, { color: colors.accent }]}>Semua Periode</Text>
+              </Pressable>
+            </View>
+          </View>
         </View>
-        <Text style={[styles.periodeTerpilih, { color: colors.accent }]}>{labelPeriode}</Text>
-      </View>
+      </Modal>
 
       <View style={[styles.kartuUtama, { backgroundColor: colors.navy }]}>
         <Ionicons name="clipboard-outline" size={23} color={colors.onPrimary}/>
@@ -173,7 +197,7 @@ const createStyles = (c: MotoPalette) => StyleSheet.create({
   flex:{flex:1},label:{color:c.textSecondary,fontSize:10,fontWeight:'800',letterSpacing:0.6},
   namaMotor:{color:c.text,fontSize:18,fontWeight:'800',marginTop:3},judul:{color:c.text,fontSize:17,fontWeight:'800'},
   muted:{color:c.textSecondary,fontSize:12,marginTop:3,lineHeight:18},
-  headerPeriode:{flexDirection:'row',alignItems:'center',gap:10},
+  filterRingkas:{flexDirection:'row',alignItems:'center',gap:12,borderWidth:1,borderRadius:15,padding:13},\n  filterIkon:{width:38,height:38,borderRadius:12,alignItems:'center',justifyContent:'center'},\n  filterNilai:{fontSize:14,fontWeight:'800',marginTop:3},\n  modalLatar:{flex:1,justifyContent:'flex-end',backgroundColor:'rgba(0,0,0,0.45)'},\n  modalKartu:{borderTopLeftRadius:24,borderTopRightRadius:24,padding:20,gap:14},\n  modalHandle:{width:38,height:4,borderRadius:4,backgroundColor:'#94A3B8',alignSelf:'center',marginBottom:2},\n  modalHeader:{flexDirection:'row',alignItems:'center',gap:12},\n  aksiFilter:{flexDirection:'row',gap:10,marginTop:4},\n  tombolSekunder:{flex:1,alignItems:'center',justifyContent:'center',paddingVertical:13,paddingHorizontal:8,borderRadius:12},
   daftarTahun:{gap:8,paddingVertical:4},
   chipTahun:{paddingHorizontal:14,paddingVertical:9,borderRadius:11},
   reset:{paddingHorizontal:12,paddingVertical:8,borderRadius:10},
