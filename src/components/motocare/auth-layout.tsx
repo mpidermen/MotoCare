@@ -12,7 +12,7 @@ type AuthLayoutProps = {
   children: ReactNode;
 };
 
-// Kerangka yang dipakai halaman login dan register: logo MotoCare di atas, form di dalam kartu putih
+// Kerangka yang dipakai halaman login dan register: logo MotoCare di atas, form di dalam kartu.
 export function AuthLayout({ judul, subjudul, children }: AuthLayoutProps) {
   const insets = useSafeAreaInsets();
   const { colors, resolved } = useAppTheme();
@@ -20,21 +20,23 @@ export function AuthLayout({ judul, subjudul, children }: AuthLayoutProps) {
   return (
     <KeyboardAvoidingView
       style={[styles.layar, { backgroundColor: resolved === 'dark' ? '#070F1C' : MotoColors.navy }]}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={0}>
       <ScrollView
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
         contentContainerStyle={[
           styles.konten,
           { paddingTop: insets.top + 32, paddingBottom: insets.bottom + 24 },
         ]}>
         <View style={styles.kolom}>
-          <View style={[styles.logo, { backgroundColor: colors.accentSoft }]} >
+          <View style={[styles.logo, { backgroundColor: colors.accentSoft }]}>
             <MaterialCommunityIcons name="motorbike" size={32} color={MotoColors.accent} />
           </View>
           <Text style={styles.brand}>MotoCare</Text>
           <Text style={styles.tagline}>Pengingat servis motor</Text>
 
-          <View style={[styles.kartu, { backgroundColor: colors.card }]} >
+          <View style={[styles.kartu, { backgroundColor: colors.card }]}>
             <Text style={[styles.judul, { color: colors.text }]}>{judul}</Text>
             <Text style={[styles.subjudul, { color: colors.textSecondary }]}>{subjudul}</Text>
             {children}
@@ -45,7 +47,7 @@ export function AuthLayout({ judul, subjudul, children }: AuthLayoutProps) {
   );
 }
 
-// Gaya form yang dipakai bersama oleh login dan register (supaya tidak ditulis dua kali)
+// Gaya form yang dipakai bersama oleh login dan register (supaya tidak ditulis dua kali).
 export const formStyles = StyleSheet.create({
   label: {
     fontSize: 14,
