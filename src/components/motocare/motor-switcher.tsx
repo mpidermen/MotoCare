@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 
+import { useAppTheme } from '@/context/theme-context';
 import { MotoColors } from '@/constants/motocare-theme';
 import type { Motor } from '@/data/motocare';
 
@@ -13,7 +14,7 @@ type MotorSwitcherProps = {
 
 // Baris pilihan motor di dashboard: satu akun boleh punya banyak motor.
 // Menekan satu motor menjadikannya motor aktif (kartu, pengingat, dan riwayat ikut berganti).
-export function MotorSwitcher({ daftarMotor, motorAktifId, onPilih, onTambah }: MotorSwitcherProps) {
+export function MotorSwitcher({ daftarMotor, motorAktifId, onPilih, onTambah }: MotorSwitcherProps) {\n  const { colors } = useAppTheme();
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.baris}>
       {daftarMotor.map((m) => {
@@ -22,12 +23,12 @@ export function MotorSwitcher({ daftarMotor, motorAktifId, onPilih, onTambah }: 
           <Pressable
             key={m.id}
             onPress={() => onPilih(m.id)}
-            style={[styles.chip, aktif && styles.chipAktif]}>
-            <Text style={[styles.chipText, aktif && styles.chipTextAktif]}>{m.nama}</Text>
+            style={[styles.chip, { backgroundColor: colors.card, borderColor: colors.border }, aktif && styles.chipAktif]}>
+            <Text style={[styles.chipText, { color: colors.text }, aktif && styles.chipTextAktif]}>{m.nama}</Text>
           </Pressable>
         );
       })}
-      <Pressable onPress={onTambah} style={[styles.chip, styles.chipTambah]}>
+      <Pressable onPress={onTambah} style={[styles.chip, styles.chipTambah, { backgroundColor: colors.accentSoft, borderColor: colors.accentSoft }]}>
         <Ionicons name="add" size={16} color={MotoColors.accent} />
         <Text style={styles.chipTambahText}>Tambah Motor</Text>
       </Pressable>
