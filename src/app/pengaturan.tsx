@@ -22,10 +22,10 @@ export default function PengaturanScreen() {
   };
   const label = izin === 'diizinkan' ? 'Diizinkan' : izin === 'ditolak' ? 'Ditolak' : izin === 'tidak-didukung' ? 'Tidak didukung' : 'Belum diizinkan';
   const warna = izin === 'diizinkan' ? '#15803D' : '#C2410C';
-  return <ScrollView style={styles.layar} contentContainerStyle={[styles.konten, { paddingTop: insets.top + 20, paddingBottom: insets.bottom + 28 }]}>
-    <Text style={styles.pengantar}>Atur tampilan dan izin notifikasi MotoCare di perangkat ini.</Text>
-    <View style={styles.kartu}>
-      <View style={styles.baris}><View style={styles.ikon}><Ionicons name={resolved === 'dark' ? 'moon' : 'sunny'} size={22} color={MotoColors.accent} /></View><View style={{ flex: 1, gap: 4 }}><Text style={styles.judul}>Tampilan aplikasi</Text><Text style={styles.deskripsi}>Mode aktif: {resolved === 'dark' ? 'Gelap' : 'Terang'}</Text></View></View>
+  return <ScrollView style={[styles.layar, { backgroundColor: colors.background }]} contentContainerStyle={[styles.konten, { paddingTop: insets.top + 20, paddingBottom: insets.bottom + 28 }]}>
+    <Text style={[styles.pengantar, { color: colors.textSecondary }]}>Atur tampilan dan izin notifikasi MotoCare di perangkat ini.</Text>
+    <View style={[styles.kartu, { backgroundColor: colors.card, borderColor: colors.border }]}>
+      <View style={styles.baris}><View style={styles.ikon}><Ionicons name={resolved === 'dark' ? 'moon' : 'sunny'} size={22} color={MotoColors.accent} /></View><View style={{ flex: 1, gap: 4 }}><Text style={[styles.judul, { color: colors.text }]}>Tampilan aplikasi</Text><Text style={[styles.deskripsi, { color: colors.textSecondary }]}>Mode aktif: {resolved === 'dark' ? 'Gelap' : 'Terang'}</Text></View></View>
       <View style={styles.pilihanTema}>{([{ value: 'system', label: 'Sistem', icon: 'phone-portrait-outline' }, { value: 'light', label: 'Terang', icon: 'sunny-outline' }, { value: 'dark', label: 'Gelap', icon: 'moon-outline' }] as const).map((item) => <Pressable key={item.value} accessibilityRole="button" accessibilityState={{ selected: mode === item.value }} onPress={() => void setMode(item.value as ThemeMode)} style={[styles.opsiTema, mode === item.value && styles.opsiTemaAktif]}><Ionicons name={item.icon} size={17} color={mode === item.value ? '#FFFFFF' : MotoColors.textSecondary}/><Text style={[styles.opsiTemaText, mode === item.value && styles.opsiTemaTextAktif]}>{item.label}</Text></Pressable>)}</View>
       <Text style={styles.deskripsi}>Preferensi tema disimpan di perangkat dan digunakan kembali saat aplikasi dibuka.</Text>
     </View>
@@ -35,7 +35,7 @@ export default function PengaturanScreen() {
       <Pressable style={styles.tombolSekunder} onPress={() => Linking.openSettings()}><Text style={styles.tombolSekunderTeks}>Buka Pengaturan Perangkat</Text></Pressable>
       <Pressable style={styles.refresh} onPress={muatIzin}><Ionicons name="refresh" size={16} color={MotoColors.accent} /><Text style={styles.refreshTeks}>Periksa ulang status izin</Text></Pressable>
     </View>
-    <View style={styles.catatan}><Ionicons name="information-circle-outline" size={19} color={MotoColors.textSecondary} /><Text style={styles.catatanTeks}>Pengaturan suara, banner, dan tampilan notifikasi juga dapat diubah dari pengaturan Android atau iOS.</Text></View>
+    <View style={[styles.catatan, { backgroundColor: colors.mutedSurface }]}><Ionicons name="information-circle-outline" size={19} color={MotoColors.textSecondary} /><Text style={[styles.catatanTeks, { color: colors.textSecondary }]}>Pengaturan suara, banner, dan tampilan notifikasi juga dapat diubah dari pengaturan Android atau iOS.</Text></View>
   </ScrollView>;
 }
 const styles = StyleSheet.create({
