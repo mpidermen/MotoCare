@@ -82,8 +82,8 @@ export default function DetailNotifikasiScreen() {
         styles.konten,
         { paddingTop: 20, paddingBottom: insets.bottom + 28 },
       ]}>
-      <Pressable style={styles.kembali} onPress={() => router.back()}>
-        <Ionicons name="arrow-back" size={19} color={MotoColors.accent} />
+      <Pressable style={[styles.kembali, { backgroundColor: colors.background }]} onPress={() => router.back()}>
+        <Ionicons name="arrow-back" size={19} color={colors.accent} />
         <Text style={styles.teksKembali}>Kembali ke Pusat Notifikasi</Text>
       </Pressable>
 
@@ -94,7 +94,7 @@ export default function DetailNotifikasiScreen() {
         </View>
       ) : error ? (
         <View style={styles.tengah}>
-          <Ionicons name="alert-circle-outline" size={42} color={MotoColors.textSecondary} />
+          <Ionicons name="alert-circle-outline" size={42} color={colors.textSecondary} />
           <Text style={[styles.judul, { color: colors.text }]}>{error}</Text>
           <Pressable onPress={() => void muatDetail()}>
             <Text style={styles.teksKembali}>Coba lagi</Text>
@@ -111,7 +111,7 @@ export default function DetailNotifikasiScreen() {
           </View>
           <Text style={[styles.judul, { color: colors.text }]}>{item.judul}</Text>
           <Text style={[styles.tanggal, { color: colors.textSecondary }]}>{tanggal}</Text>
-          <View style={styles.pemisah} />
+          <View style={[styles.pemisah, { backgroundColor: colors.border }]} />
           <Text style={[styles.label, { color: colors.textSecondary }]}>Isi pesan</Text>
           <Text style={[styles.isi, { color: colors.text }]}>{item.isi}</Text>
           <View style={[styles.catatan, { backgroundColor: colors.mutedSurface }]}>
@@ -127,18 +127,18 @@ export default function DetailNotifikasiScreen() {
 }
 
 const styles = StyleSheet.create({
-  layar: { flex: 1, backgroundColor: MotoColors.background },
+  layar: { flex: 1, backgroundColor: colors.mutedSurface },
   konten: { flexGrow: 1, paddingHorizontal: 18, gap: 16 },
   kembali: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8 },
-  teksKembali: { color: MotoColors.accent, fontWeight: '700', fontSize: 13 },
-  kartu: { backgroundColor: MotoColors.card, borderRadius: 18, borderWidth: 1, borderColor: MotoColors.border, padding: 20, gap: 12 },
-  ikon: { width: 54, height: 54, borderRadius: 17, backgroundColor: MotoColors.accentSoft, alignItems: 'center', justifyContent: 'center' },
+  teksKembali: { color: colors.accent, fontWeight: '700', fontSize: 13 },
+  kartu: { backgroundColor: colors.card, borderRadius: 18, borderWidth: 1, borderColor: colors.border, padding: 20, gap: 12 },
+  ikon: { width: 54, height: 54, borderRadius: 17, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
   status: { flexDirection: 'row', alignItems: 'center', gap: 7, alignSelf: 'flex-start', backgroundColor: '#ECFDF5', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 20 },
   statusDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#16A34A' },
   statusTeks: { color: '#15803D', fontSize: 11, fontWeight: '700' },
-  judul: { color: MotoColors.text, fontSize: 21, fontWeight: '800', lineHeight: 28 },
-  tanggal: { color: MotoColors.textSecondary, fontSize: 12 },
-  pemisah: { height: 1, backgroundColor: MotoColors.border, marginVertical: 5 },
+  judul: { color: colors.text, fontSize: 21, fontWeight: '800', lineHeight: 28 },
+  tanggal: { color: colors.textSecondary, fontSize: 12 },
+  pemisah: { height: 1, backgroundColor: colors.border, marginVertical: 5 },
   label: { color: MotoColors.textSecondary, fontSize: 12, fontWeight: '700' },
   isi: { color: MotoColors.text, fontSize: 15, lineHeight: 24 },
   catatan: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, backgroundColor: MotoColors.background, padding: 12, borderRadius: 12, marginTop: 8 },
