@@ -69,7 +69,7 @@ export default function TambahMotorScreen() {
         value={nama}
         onChangeText={setNama}
         placeholder="Contoh: Honda Vario 150"
-        placeholderTextColor={MotoColors.textSecondary}
+        placeholderTextColor={colors.textSecondary}
         editable={!loading}
         style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
       />
@@ -79,7 +79,7 @@ export default function TambahMotorScreen() {
         value={merek}
         onChangeText={setMerek}
         placeholder="Contoh: Honda"
-        placeholderTextColor={MotoColors.textSecondary}
+        placeholderTextColor={colors.textSecondary}
         editable={!loading}
         style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
       />
@@ -90,7 +90,7 @@ export default function TambahMotorScreen() {
         value={model}
         onChangeText={setModel}
         placeholder="Contoh: Vario 150"
-        placeholderTextColor={MotoColors.textSecondary}
+        placeholderTextColor={colors.textSecondary}
         editable={!loading}
         style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
       />
@@ -100,14 +100,14 @@ export default function TambahMotorScreen() {
         value={kilometer}
         onChangeText={setKilometer}
         placeholder="Contoh: 12450"
-        placeholderTextColor={MotoColors.textSecondary}
+        placeholderTextColor={colors.textSecondary}
         keyboardType="numeric"
         editable={!loading}
         style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
       />
 
       {pesanError !== '' && (
-        <View style={styles.kotakError}>
+        <View style={[styles.kotakError, { borderColor: colors.border }]}>
           <Text style={styles.kotakErrorText}>{pesanError}</Text>
         </View>
       )}
@@ -122,8 +122,8 @@ export default function TambahMotorScreen() {
           <Text style={styles.tombolText}>Simpan Motor</Text>
         )}
       </Pressable>
-      <Pressable style={styles.tombolSekunder} onPress={() => router.back()} disabled={loading}>
-        <Text style={styles.tombolSekunderText}>Batal</Text>
+      <Pressable style={[styles.tombolSekunder, { backgroundColor: colors.card, borderColor: colors.border }]} onPress={() => router.back()} disabled={loading}>
+        <Text style={[styles.tombolSekunderText, { color: colors.accent }]}>Batal</Text>
       </Pressable>
     </ScrollView>
   );
