@@ -105,8 +105,8 @@ export default function Index() {
           {/* Header */}
           <View style={styles.header}>
             <View>
-              <Text style={styles.sapaan}>{sapaan}, {namaPemilik}!</Text>
-              <Text style={styles.brand}>MotoCare</Text>
+              <Text style={[styles.sapaan, { color: colors.textSecondary }]}>{sapaan}, {namaPemilik}!</Text>
+              <Text style={[styles.brand, { color: colors.text }]}>MotoCare</Text>
             </View>
             <View style={styles.headerKanan}>
               <Pressable onPress={() => router.push('/notifikasi')} hitSlop={8} style={styles.tombolKeluar} accessibilityLabel="Pusat notifikasi">
@@ -136,7 +136,7 @@ export default function Index() {
           ) : !adaMotor ? (
             <View style={styles.tengah}>
               <MaterialCommunityIcons name="motorbike" size={48} color={MotoColors.accent} />
-              <Text style={styles.judulSeksi}>Belum ada motor</Text>
+              <Text style={[styles.judulSeksi, { color: colors.text }]} >Belum ada motor</Text>
               <Text style={styles.infoKosong}>Tambahkan motor pertama Anda untuk mulai mencatat servis.</Text>
               <Pressable
                 style={[styles.aksi, styles.aksiUtama, styles.aksiLebar]}
@@ -176,7 +176,7 @@ export default function Index() {
             <Text style={[styles.quickHint, { color: colors.textSecondary }]}>Kelola perawatan motor Anda</Text>
           </View>
           <View style={styles.quickGrid}>
-            <Pressable style={({ pressed }) => [styles.quickCard, pressed && styles.ditekan]} onPress={() => bukaTambahServis()}>
+            <Pressable style={({ pressed }) => [styles.quickCard, { backgroundColor: colors.card, borderColor: colors.border }, pressed && styles.ditekan]} onPress={() => bukaTambahServis()}>
               <View style={[styles.quickIcon, { backgroundColor: '#E7F0FF' }]}><Ionicons name="add-circle" size={22} color={MotoColors.accent} /></View>
               <Text style={[styles.quickTitle, { color: colors.text }]}>Catat Servis</Text><Text style={[styles.quickSub, { color: colors.textSecondary }]}>Tambah riwayat</Text>
             </Pressable>
