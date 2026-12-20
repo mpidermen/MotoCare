@@ -15,10 +15,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MotoColors, StatusColors } from '@/constants/motocare-theme';
 import { useMotoCare } from '@/context/motocare-context';
+import { useAppTheme } from '@/context/theme-context';
 import { formatKm } from '@/data/motocare';
 
 export default function JenisServisScreen() {
   const insets = useSafeAreaInsets();
+  const { colors } = useAppTheme();
   const { motor, adaMotor, aturan, tambahAturan, ubahAturan, hapusAturan } = useMotoCare();
   const [nama, setNama] = useState('');
   const [interval, setInterval] = useState('');
@@ -102,7 +104,7 @@ export default function JenisServisScreen() {
   if (!adaMotor) {
     return (
       <View style={styles.tengah}>
-        <Text style={styles.info}>Tambahkan motor terlebih dahulu untuk mengatur jenis servis.</Text>
+        <Text style={[styles.info, { color: colors.textSecondary }]}>Tambahkan motor terlebih dahulu untuk mengatur jenis servis.</Text>
         <Pressable style={styles.tombol} onPress={() => router.push('/tambah-motor')}>
           <Text style={styles.tombolText}>Tambah Motor</Text>
         </Pressable>
@@ -112,11 +114,11 @@ export default function JenisServisScreen() {
 
   return (
     <ScrollView
-      style={styles.layar}
+      style={[styles.layar, { backgroundColor: colors.background }]}
       contentContainerStyle={[styles.konten, { paddingBottom: insets.bottom + 28 }]}
       keyboardShouldPersistTaps="handled">
       <View style={styles.intro}>
-        <Text style={styles.judul}>Aturan Servis {motor.nama}</Text>
+        <Text style={[styles.judul, { color: colors.text }]}>Aturan Servis {motor.nama}</Text>
         <Text style={styles.info}>
           Atur nama servis dan interval kilometer untuk motor ini. Pengaturan motor lain tidak berubah.
         </Text>
@@ -128,10 +130,10 @@ export default function JenisServisScreen() {
         </View>
       ) : (
         aturan.map((item) => (
-          <View key={item.id ?? item.jenis} style={styles.kartu}>
+          <View key={item.id ?? item.jenis} style={[styles.kartu, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <View style={styles.baris}>
               <View style={styles.teks}>
-                <Text style={styles.nama}>{item.jenis}</Text>
+                <Text style={[styles.nama, { color: colors.text }]}>{item.jenis}</Text>
                 <Text style={styles.interval}>Setiap {formatKm(item.intervalKm)} km</Text>
               </View>
               <Pressable
@@ -154,7 +156,7 @@ export default function JenisServisScreen() {
         ))
       )}
 
-      <View style={styles.form}>
+      <View style={[styles.form, { backgroundColor: colors.card, borderColor: colors.border }]}>
         <Text style={styles.formJudul}>{editId === null ? 'Tambah Jenis Servis' : 'Ubah Jenis Servis'}</Text>
         <Text style={styles.label}>Nama jenis servis</Text>
         <TextInput
@@ -162,7 +164,7 @@ export default function JenisServisScreen() {
           onChangeText={setNama}
           placeholder="Contoh: Ganti Filter Udara"
           placeholderTextColor={MotoColors.textSecondary}
-          style={styles.input}
+          style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
           maxLength={80}
         />
         <Text style={styles.label}>Interval servis (kilometer)</Text>
