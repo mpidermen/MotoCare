@@ -25,7 +25,8 @@ export default function StatistikScreen() {
   const [pesan, setPesan] = useState('');
   const [tahunAktif, setTahunAktif] = useState(new Date().getFullYear());
   const [bulanAktif, setBulanAktif] = useState<number | null>(null);
-  const [semuaPeriode, setSemuaPeriode] = useState(true);\n  const [filterTerbuka, setFilterTerbuka] = useState(false);
+  const [semuaPeriode, setSemuaPeriode] = useState(true);
+  const [filterTerbuka, setFilterTerbuka] = useState(false);
 
   const tahunTersedia = useMemo(() => {
     const tahunData = riwayat.map((item) => Number(item.tanggal.slice(0, 4))).filter(Number.isFinite);
@@ -44,9 +45,11 @@ export default function StatistikScreen() {
         jumlah: riwayat.filter((item) => item.tanggal.slice(0, 7) === key).length,
       };
     });
-    const riwayatTerfilter = bulanAktif === null
+    const riwayatTerfilter = semuaPeriode
       ? riwayat
-      : riwayat.filter((item) => item.tanggal.slice(0, 7) === kunciBulan(tahunAktif, bulanAktif));
+      : riwayat.filter((item) => bulanAktif === null
+        ? item.tanggal.startsWith(String(tahunAktif))
+        : item.tanggal.slice(0, 7) === kunciBulan(tahunAktif, bulanAktif));
     const hitungJenis = new Map<string, number>();
     riwayatTerfilter.forEach((item) => hitungJenis.set(item.jenis, (hitungJenis.get(item.jenis) ?? 0) + 1));
     const jenis = [...hitungJenis.entries()]
@@ -197,7 +200,15 @@ const createStyles = (c: MotoPalette) => StyleSheet.create({
   flex:{flex:1},label:{color:c.textSecondary,fontSize:10,fontWeight:'800',letterSpacing:0.6},
   namaMotor:{color:c.text,fontSize:18,fontWeight:'800',marginTop:3},judul:{color:c.text,fontSize:17,fontWeight:'800'},
   muted:{color:c.textSecondary,fontSize:12,marginTop:3,lineHeight:18},
-  filterRingkas:{flexDirection:'row',alignItems:'center',gap:12,borderWidth:1,borderRadius:15,padding:13},\n  filterIkon:{width:38,height:38,borderRadius:12,alignItems:'center',justifyContent:'center'},\n  filterNilai:{fontSize:14,fontWeight:'800',marginTop:3},\n  modalLatar:{flex:1,justifyContent:'flex-end',backgroundColor:'rgba(0,0,0,0.45)'},\n  modalKartu:{borderTopLeftRadius:24,borderTopRightRadius:24,padding:20,gap:14},\n  modalHandle:{width:38,height:4,borderRadius:4,backgroundColor:'#94A3B8',alignSelf:'center',marginBottom:2},\n  modalHeader:{flexDirection:'row',alignItems:'center',gap:12},\n  aksiFilter:{flexDirection:'row',gap:10,marginTop:4},\n  tombolSekunder:{flex:1,alignItems:'center',justifyContent:'center',paddingVertical:13,paddingHorizontal:8,borderRadius:12},
+  filterRingkas:{flexDirection:'row',alignItems:'center',gap:12,borderWidth:1,borderRadius:15,padding:13},
+  filterIkon:{width:38,height:38,borderRadius:12,alignItems:'center',justifyContent:'center'},
+  filterNilai:{fontSize:14,fontWeight:'800',marginTop:3},
+  modalLatar:{flex:1,justifyContent:'flex-end',backgroundColor:'rgba(0,0,0,0.45)'},
+  modalKartu:{borderTopLeftRadius:24,borderTopRightRadius:24,padding:20,gap:14},
+  modalHandle:{width:38,height:4,borderRadius:4,backgroundColor:'#94A3B8',alignSelf:'center',marginBottom:2},
+  modalHeader:{flexDirection:'row',alignItems:'center',gap:12},
+  aksiFilter:{flexDirection:'row',gap:10,marginTop:4},
+  tombolSekunder:{flex:1,alignItems:'center',justifyContent:'center',paddingVertical:13,paddingHorizontal:8,borderRadius:12},
   daftarTahun:{gap:8,paddingVertical:4},
   chipTahun:{paddingHorizontal:14,paddingVertical:9,borderRadius:11},
   reset:{paddingHorizontal:12,paddingVertical:8,borderRadius:10},
