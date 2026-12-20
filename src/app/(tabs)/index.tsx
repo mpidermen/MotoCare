@@ -172,15 +172,15 @@ export default function Index() {
 
           {/* Aksi cepat: empat tindakan yang paling sering digunakan */}
           <View style={styles.quickHeader}>
-            <Text style={styles.judulSeksi}>Akses Cepat</Text>
+            <Text style={[styles.judulSeksi, { color: colors.text }]}>Akses Cepat</Text>
             <Text style={[styles.quickHint, { color: colors.textSecondary }]}>Kelola perawatan motor Anda</Text>
           </View>
           <View style={styles.quickGrid}>
             <Pressable style={({ pressed }) => [styles.quickCard, { backgroundColor: colors.card, borderColor: colors.border }, pressed && styles.ditekan]} onPress={() => bukaTambahServis()}>
-              <View style={[styles.quickIcon, { backgroundColor: '#E7F0FF' }]}><Ionicons name="add-circle" size={22} color={colors.accent} /></View>
+              <View style={[styles.quickIcon, { backgroundColor: colors.accentSoft }]}><Ionicons name="add-circle" size={22} color={colors.accent} /></View>
               <Text style={[styles.quickTitle, { color: colors.text }]}>Catat Servis</Text><Text style={[styles.quickSub, { color: colors.textSecondary }]}>Tambah riwayat</Text>
             </Pressable>
-            <Pressable style={({ pressed }) => [styles.quickCard, pressed && styles.ditekan]} onPress={() => setModalKm(true)}>
+            <Pressable style={({ pressed }) => [styles.quickCard, { backgroundColor: colors.card, borderColor: colors.border }, pressed && styles.ditekan]} onPress={() => setModalKm(true)}>
               <View style={[styles.quickIcon, { backgroundColor: colors.accentSoft }]}><Ionicons name="speedometer" size={22} color={colors.accent} /></View>
               <Text style={[styles.quickTitle, { color: colors.text }]}>Update KM</Text><Text style={[styles.quickSub, { color: colors.textSecondary }]}>Perbarui odometer</Text>
             </Pressable>
