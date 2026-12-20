@@ -14,7 +14,7 @@ export default function MotorScreen() {
   const { daftarMotor, motor, pilihMotor, isLoading } = useMotoCare();
 
   return (
-    <ScrollView style={[styles.layar, { backgroundColor: colors.background }]} contentContainerStyle={[styles.konten, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 100 }]}>
+    <ScrollView style={[styles.layar, { backgroundColor: colors.background }]} contentContainerStyle={[styles.konten, { paddingTop: 16, paddingBottom: insets.bottom + 100 }]}>
       <View style={styles.header}>
         <View><Text style={[styles.eyebrow, { color: colors.accent }]}>GARASI SAYA</Text><Text style={[styles.judul, { color: colors.text }]} >Kendaraan</Text><Text style={[styles.subjudul, { color: colors.textSecondary }]}>Kelola semua motor dalam satu tempat.</Text></View>
         <Pressable accessibilityRole="button" accessibilityLabel="Tambah motor" onPress={() => router.push('/tambah-motor')} style={styles.tambah}><Ionicons name="add" size={23} color="#FFFFFF" /></Pressable>
