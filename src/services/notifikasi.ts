@@ -269,7 +269,7 @@ export async function kirimSekarang(
 
   await Notifications.scheduleNotificationAsync({
     content: { title: judul, body: isi, data },
-    trigger: ANDROID_EXPO_GO ? {} : { channelId: CHANNEL_ID },
+    trigger: ANDROID_EXPO_GO ? null : { channelId: CHANNEL_ID },
   });
 }
 
