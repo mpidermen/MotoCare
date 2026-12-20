@@ -142,7 +142,7 @@ export default function TambahServisScreen() {
   };
 
   return (
-    <ScrollView
+    <ScrollView keyboardDismissMode="on-drag"
       style={[styles.layar, { backgroundColor: colors.background }]}
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={[styles.konten, { paddingBottom: insets.bottom + 24 }]}>
