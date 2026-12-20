@@ -28,6 +28,7 @@ import {
   type JadwalPengingat,
   type TipePengingat,
 } from '@/data/motocare';
+import { useAppTheme } from '@/context/theme-context';
 import { gabungTanggalJam, jamLokal, tanggalLokal } from '@/lib/jadwal';
 
 /*
@@ -55,6 +56,7 @@ function teksJadwal(p: JadwalPengingat): string {
 
 export default function PengingatScreen() {
   const insets = useSafeAreaInsets();
+  const { colors } = useAppTheme();
   const { motorId, pengingatId } = useLocalSearchParams<{
     motorId?: string;
     pengingatId?: string;
@@ -255,7 +257,7 @@ export default function PengingatScreen() {
   }
 
   return (
-    <View style={styles.layar}>
+    <View style={[styles.layar, { backgroundColor: colors.background }]}>
       <ScrollView contentContainerStyle={[styles.konten, { paddingBottom: insets.bottom + 24 }]}>
         {/* Status izin notifikasi */}
         {izinNotifikasi === 'diizinkan' && (
