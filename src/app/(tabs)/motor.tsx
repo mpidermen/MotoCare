@@ -16,24 +16,24 @@ export default function MotorScreen() {
   return (
     <ScrollView style={[styles.layar, { backgroundColor: colors.background }]} contentContainerStyle={[styles.konten, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 100 }]}>
       <View style={styles.header}>
-        <View><Text style={styles.eyebrow}>GARASI SAYA</Text><Text style={[styles.judul, { color: colors.text }]} >Kendaraan</Text><Text style={[styles.subjudul, { color: colors.textSecondary }]}>Kelola semua motor dalam satu tempat.</Text></View>
+        <View><Text style={[styles.eyebrow, { color: colors.accent }]}>GARASI SAYA</Text><Text style={[styles.judul, { color: colors.text }]} >Kendaraan</Text><Text style={[styles.subjudul, { color: colors.textSecondary }]}>Kelola semua motor dalam satu tempat.</Text></View>
         <Pressable accessibilityRole="button" accessibilityLabel="Tambah motor" onPress={() => router.push('/tambah-motor')} style={styles.tambah}><Ionicons name="add" size={23} color="#FFFFFF" /></Pressable>
       </View>
-      <View style={styles.ringkasan}><MaterialCommunityIcons name="motorbike" size={22} color={MotoColors.accent}/><Text style={[styles.ringkasanText, { color: colors.text }]}>{daftarMotor.length} motor terdaftar</Text></View>
-      {isLoading ? <Text style={styles.kosong}>Memuat garasi...</Text> : daftarMotor.length === 0 ? (
-        <View style={[styles.empty, { backgroundColor: colors.card }]}><MaterialCommunityIcons name="motorbike" size={46} color={MotoColors.accent}/><Text style={styles.emptyTitle}>Garasi masih kosong</Text><Text style={styles.subjudul}>Tambahkan motor untuk mulai mengelola perawatan.</Text><Pressable onPress={() => router.push('/tambah-motor')} style={styles.primary}><Text style={styles.primaryText}>Tambah Motor</Text></Pressable></View>
+      <View style={[styles.ringkasan, { backgroundColor: colors.accentSoft }]}><MaterialCommunityIcons name="motorbike" size={22} color={MotoColors.accent}/><Text style={[styles.ringkasanText, { color: colors.text }]}>{daftarMotor.length} motor terdaftar</Text></View>
+      {isLoading ? <Text style={[styles.kosong, { color: colors.textSecondary }]}>Memuat garasi...</Text> : daftarMotor.length === 0 ? (
+        <View style={[styles.empty, { backgroundColor: colors.card, borderColor: colors.border }]}><MaterialCommunityIcons name="motorbike" size={46} color={MotoColors.accent}/><Text style={[styles.emptyTitle, { color: colors.text }]}>Garasi masih kosong</Text><Text style={[styles.subjudul, { color: colors.textSecondary }]}>Tambahkan motor untuk mulai mengelola perawatan.</Text><Pressable onPress={() => router.push('/tambah-motor')} style={styles.primary}><Text style={styles.primaryText}>Tambah Motor</Text></Pressable></View>
       ) : daftarMotor.map((item) => {
         const active = item.id === motor.id;
-        return <Pressable key={item.id} onPress={() => pilihMotor(item.id)} style={[styles.card, active && styles.cardActive]}>
-          <View style={[styles.motorIcon, active && styles.motorIconActive]}><MaterialCommunityIcons name="motorbike" size={30} color={active ? '#FFFFFF' : MotoColors.accent}/></View>
+        return <Pressable key={item.id} onPress={() => pilihMotor(item.id)} style={[styles.card, { backgroundColor: colors.card, borderColor: active ? colors.accent : colors.border }, active && styles.cardActive]}>
+          <View style={[styles.motorIcon, { backgroundColor: active ? colors.accent : colors.accentSoft }]}><MaterialCommunityIcons name="motorbike" size={30} color={active ? '#FFFFFF' : MotoColors.accent}/></View>
           <View style={styles.info}><View style={styles.titleRow}><Text style={[styles.nama, { color: colors.text }]}>{item.nama}</Text>{active && <View style={styles.badge}><Text style={styles.badgeText}>AKTIF</Text></View>}</View>
             <Text style={[styles.meta, { color: colors.textSecondary }]}>{[item.merek, item.model].filter(Boolean).join(' • ') || 'Motor pribadi'}</Text>
-            <Text style={[styles.km, { color: colors.text }]}>{formatKm(item.kilometerSaatIni)} <Text style={styles.kmUnit}>km</Text></Text>
+            <Text style={[styles.km, { color: colors.text }]}>{formatKm(item.kilometerSaatIni)} <Text style={[styles.kmUnit, { color: colors.textSecondary }]}>km</Text></Text>
           </View>
-          <Pressable hitSlop={10} onPress={(event) => { event.stopPropagation(); if (active) router.push('/ubah-motor'); else { pilihMotor(item.id); router.push('/ubah-motor'); } }} style={styles.edit}><Ionicons name="create-outline" size={20} color={active ? '#FFFFFF' : MotoColors.accent}/></Pressable>
+          <Pressable hitSlop={10} onPress={(event) => { event.stopPropagation(); if (active) router.push('/ubah-motor'); else { pilihMotor(item.id); router.push('/ubah-motor'); } }} style={[styles.edit, { backgroundColor: active ? colors.navy : colors.mutedSurface }]}><Ionicons name="create-outline" size={20} color={active ? '#FFFFFF' : MotoColors.accent}/></Pressable>
         </Pressable>;
       })}
-      <Pressable onPress={() => router.push('/tambah-motor')} style={[styles.addCard, { backgroundColor: colors.card, borderColor: colors.border }]}><Ionicons name="add-circle-outline" size={22} color={MotoColors.accent}/><Text style={styles.addText}>Tambahkan motor lain</Text><Ionicons name="chevron-forward" size={18} color={MotoColors.textSecondary}/></Pressable>
+      <Pressable onPress={() => router.push('/tambah-motor')} style={[styles.addCard, { backgroundColor: colors.card, borderColor: colors.border }]}><Ionicons name="add-circle-outline" size={22} color={MotoColors.accent}/><Text style={[styles.addText, { color: colors.accent }]}>Tambahkan motor lain</Text><Ionicons name="chevron-forward" size={18} color={MotoColors.textSecondary}/></Pressable>
     </ScrollView>
   );
 }
