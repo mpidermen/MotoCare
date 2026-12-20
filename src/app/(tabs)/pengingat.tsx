@@ -1,6 +1,8 @@
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
+import { Platform } from 'react-native';
+import DateTimePicker from '@expo/ui/community/datetime-picker';
 import {
   ActivityIndicator,
   Alert,
@@ -90,6 +92,7 @@ export default function PengingatScreen() {
   const [jenis, setJenis] = useState(aturan[0]?.jenis ?? '');
   const [tanggal, setTanggal] = useState('');
   const [jam, setJam] = useState('09:00');
+  const [pickerTerbuka, setPickerTerbuka] = useState<'tanggal' | 'jam' | null>(null);
   const [ulang, setUlang] = useState('');
   const [loading, setLoading] = useState(false);
   const [pesanError, setPesanError] = useState('');
@@ -120,6 +123,7 @@ export default function PengingatScreen() {
     const besok30 = new Date();
     besok30.setDate(besok30.getDate() + 30);
     setEditId(null);
+    setPickerTerbuka(null);
     setTipe('waktu');
     setJenis(aturan[0]?.jenis ?? '');
     setTanggal(tanggalLokal(besok30));
@@ -131,6 +135,7 @@ export default function PengingatScreen() {
 
   const bukaFormUbah = (p: JadwalPengingat) => {
     setEditId(p.id);
+    setPickerTerbuka(null);
     setTipe(p.tipe);
     setJenis(p.jenis);
     if (p.waktuPengingat) {
@@ -397,7 +402,12 @@ export default function PengingatScreen() {
       <SheetModal
         visible={formTerbuka}
         judul={editId === null ? 'Tambah Pengingat' : 'Ubah Pengingat'}
-        onClose={() => !loading && setFormTerbuka(false)}>
+        onClose={() => {
+          if (!loading) {
+            setPickerTerbuka(null);
+            setFormTerbuka(false);
+          }
+        }}>
         <Text style={[styles.label, { color: colors.text }]}>Jenis pengingat</Text>
         <View style={styles.chipBaris}>
           {(['waktu', 'km'] as TipePengingat[]).map((t) => {
@@ -433,26 +443,55 @@ export default function PengingatScreen() {
 
         {tipe === 'waktu' ? (
           <>
-            <Text style={[styles.label, { color: colors.text }]}>Tanggal (TTTT-BB-HH)</Text>
-            <TextInput
-              value={tanggal}
-              onChangeText={setTanggal}
-              placeholder="2026-12-31"
-              placeholderTextColor={colors.textSecondary}
-              keyboardType="numbers-and-punctuation"
-              autoCorrect={false}
-              style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
-            />
-            <Text style={[styles.label, { color: colors.text }]}>Jam (JJ:MM)</Text>
-            <TextInput
-              value={jam}
-              onChangeText={setJam}
-              placeholder="09:00"
-              placeholderTextColor={colors.textSecondary}
-              keyboardType="numbers-and-punctuation"
-              autoCorrect={false}
-              style={styles.input}
-            />
+            <Text style={[styles.label, { color: colors.text }]}>Tanggal pengingat</Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setPickerTerbuka('tanggal')}
+              style={[styles.pickerTombol, { backgroundColor: colors.mutedSurface, borderColor: colors.border }]}>
+              <Ionicons name="calendar-outline" size={20} color={colors.accent} />
+              <Text style={[styles.pickerTeks, { color: colors.text }]}>
+                {new Date(`${tanggal}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
+              </Text>
+              <Ionicons name="chevron-down" size={18} color={colors.textSecondary} />
+            </Pressable>
+            <Text style={[styles.label, { color: colors.text }]}>Jam pengingat</Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setPickerTerbuka('jam')}
+              style={[styles.pickerTombol, { backgroundColor: colors.mutedSurface, borderColor: colors.border }]}>
+              <Ionicons name="time-outline" size={20} color={colors.accent} />
+              <Text style={[styles.pickerTeks, { color: colors.text }]}>{jam} WIB</Text>
+              <Ionicons name="chevron-down" size={18} color={colors.textSecondary} />
+            </Pressable>
+            {pickerTerbuka !== null && (() => {
+              const [tahun, bulan, hari] = tanggal.split('-').map(Number);
+              const [jamAngka, menitAngka] = jam.split(':').map(Number);
+              const nilaiPicker = new Date(tahun, bulan - 1, hari, jamAngka, menitAngka);
+              return (
+                <View style={[styles.pickerArea, { backgroundColor: colors.mutedSurface, borderColor: colors.border }]}>
+                  <DateTimePicker
+                    value={nilaiPicker}
+                    mode={pickerTerbuka === 'tanggal' ? 'date' : 'time'}
+                    display={Platform.OS === 'ios' ? 'compact' : 'default'}
+                    presentation={Platform.OS === 'android' ? 'dialog' : undefined}
+                    locale="id_ID"
+                    is24Hour
+                    accentColor={colors.accent}
+                    onValueChange={(_event, nilaiBaru) => {
+                      if (pickerTerbuka === 'tanggal') setTanggal(tanggalLokal(nilaiBaru));
+                      else setJam(jamLokal(nilaiBaru));
+                      if (Platform.OS === 'android') setPickerTerbuka(null);
+                    }}
+                    onDismiss={() => setPickerTerbuka(null)}
+                  />
+                  {Platform.OS === 'ios' && (
+                    <Pressable style={styles.pickerSelesai} onPress={() => setPickerTerbuka(null)}>
+                      <Text style={[styles.pickerSelesaiTeks, { color: colors.accent }]}>Selesai</Text>
+                    </Pressable>
+                  )}
+                </View>
+              );
+            })()}
             <Text style={[styles.label, { color: colors.text }]}>Ulangi setiap ... hari (opsional)</Text>
             <TextInput
               value={ulang}
@@ -553,6 +592,20 @@ const createStyles = (c: MotoPalette) => StyleSheet.create({
   chipAktif: { backgroundColor: c.primary, borderColor: c.accent },
   chipText: { fontSize: 14, fontWeight: '600', color: c.text },
   chipTextAktif: { color: c.onNavy },
+  pickerTombol: {
+    minHeight: 52,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    borderWidth: 1,
+    borderRadius: 14,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+  },
+  pickerTeks: { flex: 1, fontSize: 16, fontWeight: '600' },
+  pickerArea: { borderWidth: 1, borderRadius: 14, padding: 12, gap: 8 },
+  pickerSelesai: { alignSelf: 'flex-end', paddingHorizontal: 12, paddingVertical: 8 },
+  pickerSelesaiTeks: { fontSize: 14, fontWeight: '700' },
   input: {
     borderWidth: 1,
     borderColor: c.border,
