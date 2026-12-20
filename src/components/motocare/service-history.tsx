@@ -11,7 +11,8 @@ type ServiceHistoryProps = {
 };
 
 // Riwayat servis dalam bentuk timeline: ikon + garis penghubung + kartu isi
-export function ServiceHistory({ riwayat, onPilih }: ServiceHistoryProps) {\n  const { colors } = useAppTheme();
+export function ServiceHistory({ riwayat, onPilih }: ServiceHistoryProps) {
+  const { colors } = useAppTheme();
   if (riwayat.length === 0) {
     return (
       <View style={[styles.kosongBox, { backgroundColor: colors.card }]}>
@@ -41,7 +42,7 @@ export function ServiceHistory({ riwayat, onPilih }: ServiceHistoryProps) {\n  c
               disabled={!onPilih}
               onPress={() => onPilih?.(item.id)}
               style={({ pressed }) => [
-                styles.card,
+                styles.card, { backgroundColor: colors.card },
                 !terakhir && styles.jarakBawah,
                 pressed && styles.ditekan,
               ]}>
