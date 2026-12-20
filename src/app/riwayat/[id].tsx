@@ -102,39 +102,39 @@ export default function DetailServisScreen() {
       {/* Mengubah judul header sesuai jenis servis yang sedang dibuka */}
       <Stack.Screen options={{ title: servis.jenis }} />
 
-      <View style={styles.card}>
+      <View style={[styles.card, { backgroundColor: colors.card }]} >
         <View style={styles.ikon}>
           <MaterialCommunityIcons name={cariIkon(servis.jenis)} size={32} color={MotoColors.accent} />
         </View>
-        <Text style={styles.jenis}>{servis.jenis}</Text>
-        <Text style={styles.tanggal}>{formatTanggal(servis.tanggal)}</Text>
+        <Text style={[styles.jenis, { color: colors.text }]}>{servis.jenis}</Text>
+        <Text style={[styles.tanggal, { color: colors.textSecondary }]}>{formatTanggal(servis.tanggal)}</Text>
 
-        <View style={styles.baris}>
+        <View style={[styles.baris, { backgroundColor: colors.mutedSurface }]} >
           <View style={styles.info}>
-            <Text style={styles.infoLabel}>Saat servis</Text>
-            <Text style={styles.infoNilai}>{formatKm(servis.kilometer)} km</Text>
+            <Text style={[styles.infoLabel, { color: colors.textSecondary }]}>Saat servis</Text>
+            <Text style={[styles.infoNilai, { color: colors.text }]}>{formatKm(servis.kilometer)} km</Text>
           </View>
           <View style={styles.pemisah} />
           <View style={styles.info}>
-            <Text style={styles.infoLabel}>Sejak servis</Text>
-            <Text style={styles.infoNilai}>{formatKm(jarak)} km</Text>
+            <Text style={[styles.infoLabel, { color: colors.textSecondary }]}>Sejak servis</Text>
+            <Text style={[styles.infoNilai, { color: colors.text }]}>{formatKm(jarak)} km</Text>
           </View>
         </View>
 
-        <Text style={styles.catatanLabel}>Catatan</Text>
-        <Text style={styles.catatan}>
+        <Text style={[styles.catatanLabel, { color: colors.text }]}>Catatan</Text>
+        <Text style={[styles.catatan, { color: colors.text }]}>
           {servis.catatan.length > 0 ? servis.catatan : 'Tidak ada catatan.'}
         </Text>
 
         {servis.fotoPath && (
           <View style={styles.bagianFoto}>
-            <Text style={styles.catatanLabel}>Foto Dokumentasi</Text>
+            <Text style={[styles.catatanLabel, { color: colors.text }]}>Foto Dokumentasi</Text>
             {memuatFoto ? (
               <ActivityIndicator color={MotoColors.accent} />
             ) : urlFoto ? (
               <Image source={{ uri: urlFoto }} style={styles.fotoDokumentasi} resizeMode="cover" />
             ) : (
-              <Text style={styles.catatan}>Foto belum dapat ditampilkan.</Text>
+              <Text style={[styles.catatan, { color: colors.text }]}>Foto belum dapat ditampilkan.</Text>
             )}
           </View>
         )}
@@ -151,7 +151,7 @@ export default function DetailServisScreen() {
       <Pressable
         style={({ pressed }) => [styles.tombolSekunder, pressed && styles.ditekan]}
         onPress={kembali}>
-        <Text style={styles.tombolSekunderText}>Kembali</Text>
+        <Text style={[styles.tombolSekunderText, { color: colors.accent }]}>Kembali</Text>
       </Pressable>
 
       {pesanError !== '' && (
