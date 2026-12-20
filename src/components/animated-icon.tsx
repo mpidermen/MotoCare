@@ -144,7 +144,7 @@ export function AnimatedIcon() {
 
 const styles = StyleSheet.create({
   splashOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: '#091528',
     alignItems: 'center',
     justifyContent: 'center',
