@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Keyboard,
   KeyboardAvoidingView,
   Alert,
   Pressable,
@@ -23,6 +24,15 @@ import { formatKm } from '@/data/motocare';
 // Halaman /ubah-motor (tampil sebagai modal): mengubah nama, merek, dan kilometer motor
 export default function UbahMotorScreen() {
   const insets = useSafeAreaInsets();
+  const scrollViewRef = useRef<ScrollView>(null);
+
+  useEffect(() => {
+    const subscription = Keyboard.addListener('keyboardDidShow', () => {
+      // Beri Android waktu menyelesaikan resize window sebelum menggulir form.
+      setTimeout(() => scrollViewRef.current?.scrollToEnd({ animated: true }), 80);
+    });
+    return () => subscription.remove();
+  }, []);
   const { colors } = useAppTheme();
   const { motor, riwayat, ubahMotor, hapusMotor } = useMotoCare();
   const [loading, setLoading] = useState(false);
@@ -95,8 +105,8 @@ export default function UbahMotorScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView keyboardDismissMode="on-drag"
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <ScrollView ref={scrollViewRef} keyboardDismissMode="on-drag"
       style={[styles.layar, { backgroundColor: colors.background }]}
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={[styles.konten, { paddingBottom: insets.bottom + 24 }]}>
