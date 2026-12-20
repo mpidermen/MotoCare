@@ -2,6 +2,7 @@ import { supabase } from '@/lib/supabase';
 import * as ImageManipulator from 'expo-image-manipulator';
 import {
   cariIkon,
+  aturanServis,
   type AturanServis,
   type DataMotor,
   type DataServis,
@@ -143,7 +144,7 @@ export async function simpanMotorBaru(data: DataMotor): Promise<Motor> {
   if (error) throw buatError(error);
 
   const { error: aturanError } = await supabase.from('aturan_servis').insert(
-    (await import('@/data/motocare')).aturanServis.map((aturan) => ({
+    aturanServis.map((aturan) => ({
       motor_id: baris.id,
       jenis: aturan.jenis,
       interval_km: aturan.intervalKm,
