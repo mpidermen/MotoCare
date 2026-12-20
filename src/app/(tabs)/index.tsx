@@ -168,47 +168,27 @@ export default function Index() {
             onEdit={() => router.push('/ubah-motor')}
           />
 
-          {/* Tombol aksi */}
-          <View style={styles.aksiBaris}>
-            <Pressable
-              style={({ pressed }) => [styles.aksi, styles.aksiUtama, pressed && styles.ditekan]}
-              onPress={() => bukaTambahServis()}>
-              <Ionicons name="add-circle" size={20} color={MotoColors.onNavy} />
-              <Text style={styles.aksiTextUtama}>Tambah Servis</Text>
-            </Pressable>
-            <Pressable
-              style={({ pressed }) => [styles.aksi, styles.aksiSekunder, pressed && styles.ditekan]}
-              onPress={() => setModalKm(true)}>
-              <Ionicons name="speedometer" size={20} color={MotoColors.accent} />
-              <Text style={styles.aksiTextSekunder}>Perbarui KM</Text>
-            </Pressable>
+          {/* Aksi cepat: empat tindakan yang paling sering digunakan */}
+          <View style={styles.quickHeader}>
+            <Text style={styles.judulSeksi}>Akses Cepat</Text>
+            <Text style={styles.quickHint}>Kelola perawatan motor Anda</Text>
           </View>
-
-          <View style={styles.aksiBaris}>
-            <Pressable
-              style={({ pressed }) => [styles.aksi, styles.aksiSekunder, pressed && styles.ditekan]}
-              onPress={() => router.push('/statistik')}>
-              <Ionicons name="stats-chart" size={20} color={MotoColors.accent} />
-              <Text style={styles.aksiTextSekunder}>Statistik Servis</Text>
+          <View style={styles.quickGrid}>
+            <Pressable style={({ pressed }) => [styles.quickCard, pressed && styles.ditekan]} onPress={() => bukaTambahServis()}>
+              <View style={[styles.quickIcon, { backgroundColor: '#E7F0FF' }]}><Ionicons name="add-circle" size={22} color={MotoColors.accent} /></View>
+              <Text style={styles.quickTitle}>Catat Servis</Text><Text style={styles.quickSub}>Tambah riwayat</Text>
             </Pressable>
-          </View>
-
-          <View style={styles.aksiBaris}>
-            <Pressable
-              style={({ pressed }) => [styles.aksi, styles.aksiSekunder, pressed && styles.ditekan]}
-              onPress={() => router.push('/jenis-servis')}>
-              <Ionicons name="construct-outline" size={20} color={MotoColors.accent} />
-              <Text style={styles.aksiTextSekunder}>Atur Jenis Servis</Text>
+            <Pressable style={({ pressed }) => [styles.quickCard, pressed && styles.ditekan]} onPress={() => setModalKm(true)}>
+              <View style={[styles.quickIcon, { backgroundColor: '#E0F2FE' }]}><Ionicons name="speedometer" size={22} color="#0284C7" /></View>
+              <Text style={styles.quickTitle}>Update KM</Text><Text style={styles.quickSub}>Perbarui odometer</Text>
             </Pressable>
-          </View>
-
-          {/* Modul 5: pengingat servis (notifikasi lokal) */}
-          <View style={styles.aksiBaris}>
-            <Pressable
-              style={({ pressed }) => [styles.aksi, styles.aksiSekunder, pressed && styles.ditekan]}
-              onPress={() => router.push('/pengingat')}>
-              <Ionicons name="notifications" size={20} color={MotoColors.accent} />
-              <Text style={styles.aksiTextSekunder}>Pengingat Servis</Text>
+            <Pressable style={({ pressed }) => [styles.quickCard, pressed && styles.ditekan]} onPress={() => router.push('/statistik')}>
+              <View style={[styles.quickIcon, { backgroundColor: '#EDE9FE' }]}><Ionicons name="stats-chart" size={22} color="#7C3AED" /></View>
+              <Text style={styles.quickTitle}>Statistik</Text><Text style={styles.quickSub}>Lihat performa servis</Text>
+            </Pressable>
+            <Pressable style={({ pressed }) => [styles.quickCard, pressed && styles.ditekan]} onPress={() => router.push('/jenis-servis')}>
+              <View style={[styles.quickIcon, { backgroundColor: '#DCFCE7' }]}><Ionicons name="construct-outline" size={22} color="#15803D" /></View>
+              <Text style={styles.quickTitle}>Jenis Servis</Text><Text style={styles.quickSub}>Atur interval motor</Text>
             </Pressable>
           </View>
 
