@@ -3,7 +3,6 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Platform,
   Pressable,
   RefreshControl,
@@ -30,7 +29,6 @@ import {
   urutkanPengingat,
   urutkanRiwayat,
 } from '@/data/motocare';
-import { keluar } from '@/services/auth-service';
 
 // Dashboard hanya menampilkan beberapa riwayat terbaru; sisanya ada di halaman /riwayat
 const JUMLAH_RIWAYAT_RINGKAS = 3;
@@ -65,15 +63,6 @@ export default function Index() {
     typeof user?.user_metadata?.nama === 'string' && user.user_metadata.nama !== ''
       ? user.user_metadata.nama
       : 'Pengendara';
-
-  // Sign Out: setelah sesi dihapus, route guard otomatis mengarahkan ke /login
-  const keluarAkun = async () => {
-    try {
-      await keluar();
-    } catch (e) {
-      Alert.alert('Gagal keluar', e instanceof Error ? e.message : 'Coba lagi.');
-    }
-  };
 
   // useState: sapaan dan status modal perbarui kilometer
   const [sapaan, setSapaan] = useState('Halo');
@@ -118,12 +107,11 @@ export default function Index() {
               <Text style={styles.brand}>MotoCare</Text>
             </View>
             <View style={styles.headerKanan}>
-              <Pressable
-                onPress={keluarAkun}
-                hitSlop={8}
-                style={styles.tombolKeluar}
-                accessibilityLabel="Keluar dari akun">
-                <Ionicons name="log-out-outline" size={22} color={MotoColors.textSecondary} />
+              <Pressable onPress={() => router.push('/notifikasi')} hitSlop={8} style={styles.tombolKeluar} accessibilityLabel="Pusat notifikasi">
+                <Ionicons name="notifications-outline" size={22} color={MotoColors.textSecondary} />
+              </Pressable>
+              <Pressable onPress={() => router.push('/profil')} hitSlop={8} style={styles.tombolKeluar} accessibilityLabel="Profil pengguna">
+                <Ionicons name="person-outline" size={22} color={MotoColors.textSecondary} />
               </Pressable>
               <View style={styles.logo}>
                 <MaterialCommunityIcons name="motorbike" size={24} color={MotoColors.accent} />
