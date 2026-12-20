@@ -54,12 +54,17 @@ export default function StatistikScreen() {
     } finally { setMengekspor(false); }
   };
 
-  if (isLoading) return <View style={styles.tengah}><ActivityIndicator size="large" color={MotoColors.accent}/><Text style={styles.muted}>Memuat statistik...</Text></View>;
-  if (!adaMotor) return <View style={styles.tengah}><MaterialCommunityIcons name="motorbike" size={44} color={MotoColors.textSecondary}/><Text style={styles.judul}>Belum ada kendaraan</Text><Text style={styles.muted}>Tambahkan motor terlebih dahulu.</Text><Pressable style={styles.tombol} onPress={() => router.push('/tambah-motor')}><Text style={styles.tombolText}>Tambah Motor</Text></Pressable></View>;
+  if (isLoading) return <View style={styles.tengah}><ActivityIndicator size="large" color={MotoColors.accent}/><Text style={[styles.muted, { color: colors.textSecondary }]}>Memuat statistik...</Text></View>;
+  if (!adaMotor) return <View style={styles.tengah}><MaterialCommunityIcons name="motorbike" size={44} color={MotoColors.textSecondary}/><Text style={[styles.judul, { color: colors.text }]}>Belum ada kendaraan</Text><Text style={styles.muted}>Tambahkan motor terlebih dahulu.</Text><Pressable style={styles.tombol} onPress={() => router.push('/tambah-motor')}><Text style={styles.tombolText}>Tambah Motor</Text></Pressable></View>;
 
   const maksimum = Math.max(1, ...statistik.bulan.map((b) => b.jumlah));
   return (
     <ScrollView style={[styles.layar, { backgroundColor: colors.background }]} contentContainerStyle={[styles.konten, { paddingBottom: insets.bottom + 28 }]}>
+      <View style={{ gap: 4 }}>
+        <Text style={{ color: colors.accent, fontSize: 11, fontWeight: '900', letterSpacing: 1.5 }}>ANALISIS KENDARAAN</Text>
+        <Text style={{ color: colors.text, fontSize: 28, fontWeight: '900' }}>Statistik Servis</Text>
+        <Text style={{ color: colors.textSecondary, fontSize: 13 }}>Pantau aktivitas perawatan motor Anda.</Text>
+      </View>
       <MotorSwitcher
         daftarMotor={daftarMotor}
         motorAktifId={motor.id}
@@ -68,7 +73,7 @@ export default function StatistikScreen() {
       />
       <View style={[styles.motorCard, { backgroundColor: colors.card }]}>
         <View style={styles.ikonMotor}><MaterialCommunityIcons name="motorbike" size={25} color={MotoColors.accent}/></View>
-        <View style={styles.flex}><Text style={styles.label}>KENDARAAN AKTIF</Text><Text style={styles.namaMotor}>{motor.nama}</Text><Text style={styles.muted}>{motor.merek}{motor.model ? ` • ${motor.model}` : ''}</Text></View>
+        <View style={styles.flex}><Text style={[styles.label, { color: colors.textSecondary }]}>KENDARAAN AKTIF</Text><Text style={[styles.namaMotor, { color: colors.text }]}>{motor.nama}</Text><Text style={styles.muted}>{motor.merek}{motor.model ? ` • ${motor.model}` : ''}</Text></View>
       </View>
       <View style={styles.kartuUtama}>
         <Ionicons name="clipboard-outline" size={23} color="#FFFFFF"/>
@@ -76,14 +81,14 @@ export default function StatistikScreen() {
         <Text style={styles.mutedPutih}>Catatan servis untuk kendaraan ini</Text>
       </View>
       <View style={styles.ringkasan}>
-        <View style={[styles.kartuKecil, { backgroundColor: colors.card }]}><Text style={styles.label}>JENIS SERVIS</Text><Text style={styles.angka}>{statistik.jenis.length}</Text><Text style={styles.muted}>Kategori tercatat</Text></View>
+        <View style={[styles.kartuKecil, { backgroundColor: colors.card }]}><Text style={styles.label}>JENIS SERVIS</Text><Text style={[styles.angka, { color: colors.text }]}>{statistik.jenis.length}</Text><Text style={styles.muted}>Kategori tercatat</Text></View>
         <View style={styles.kartuKecil}><Text style={styles.label}>6 BULAN TERAKHIR</Text><Text style={styles.angka}>{statistik.totalEnamBulan}</Text><Text style={styles.muted}>Catatan servis</Text></View>
       </View>
       <View style={[styles.kartu, { backgroundColor: colors.card }]}>
         <Text style={styles.judul}>Aktivitas 6 Bulan Terakhir</Text><Text style={styles.muted}>Jumlah catatan servis per bulan</Text>
         <View style={styles.grafik}>
           {statistik.bulan.map((b) => <View key={b.key} style={styles.kolom}>
-            <Text style={styles.nilai}>{b.jumlah || ''}</Text><View style={styles.areaBatang}>
+            <Text style={[styles.nilai, { color: colors.text }]}>{b.jumlah || ''}</Text><View style={styles.areaBatang}>
               <View style={[styles.batang, { height: b.jumlah ? Math.max(8, (b.jumlah / maksimum) * 96) : 3, opacity: b.jumlah ? 1 : 0.2 }]}/>
             </View><Text style={styles.namaBulan}>{b.nama}</Text><Text style={styles.tahun}>{b.tahun}</Text>
           </View>)}
@@ -93,7 +98,7 @@ export default function StatistikScreen() {
       <View style={styles.kartu}>
         <Text style={styles.judul}>Servis Berdasarkan Jenis</Text>
         {statistik.jenis.length === 0 ? <Text style={styles.kosong}>Belum ada riwayat servis.</Text> : statistik.jenis.map((item) =>
-          <View key={item.nama} style={styles.barisJenis}><View style={styles.flex}><Text style={styles.namaJenis}>{item.nama}</Text>
+          <View key={item.nama} style={styles.barisJenis}><View style={styles.flex}><Text style={[styles.namaJenis, { color: colors.text }]}>{item.nama}</Text>
             <View style={styles.track}><View style={[styles.isiTrack, { width: `${(item.jumlah / statistik.total) * 100}%` }]}/></View>
           </View><Text style={styles.jumlah}>{item.jumlah}x</Text></View>)}
       </View>
