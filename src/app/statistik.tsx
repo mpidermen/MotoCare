@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { MotorSwitcher } from '@/components/motocare/motor-switcher';
 import { CardShadow, MotoColors } from '@/constants/motocare-theme';
 import { useMotoCare } from '@/context/motocare-context';
 import { formatKm, formatTanggal, urutkanRiwayat } from '@/data/motocare';
@@ -14,7 +15,7 @@ const kunciBulan = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).p
 
 export default function StatistikScreen() {
   const insets = useSafeAreaInsets();
-  const { motor, adaMotor, riwayat, isLoading } = useMotoCare();
+  const { motor, adaMotor, daftarMotor, pilihMotor, riwayat, isLoading } = useMotoCare();
   const [mengekspor, setMengekspor] = useState(false);
   const [pesan, setPesan] = useState('');
 
@@ -57,6 +58,12 @@ export default function StatistikScreen() {
   const maksimum = Math.max(1, ...statistik.bulan.map((b) => b.jumlah));
   return (
     <ScrollView style={styles.layar} contentContainerStyle={[styles.konten, { paddingBottom: insets.bottom + 28 }]}>
+      <MotorSwitcher
+        daftarMotor={daftarMotor}
+        motorAktifId={motor.id}
+        onPilih={pilihMotor}
+        onTambah={() => router.push('/tambah-motor')}
+      />
       <View style={styles.motorCard}>
         <View style={styles.ikonMotor}><MaterialCommunityIcons name="motorbike" size={25} color={MotoColors.accent}/></View>
         <View style={styles.flex}><Text style={styles.label}>KENDARAAN AKTIF</Text><Text style={styles.namaMotor}>{motor.nama}</Text><Text style={styles.muted}>{motor.merek}{motor.model ? ` • ${motor.model}` : ''}</Text></View>
