@@ -12,6 +12,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MerekPicker } from '@/components/motocare/merek-picker';
+import { useAppTheme } from '@/context/theme-context';
 import { MotoColors, StatusColors } from '@/constants/motocare-theme';
 import { useMotoCare } from '@/context/motocare-context';
 
@@ -19,6 +20,7 @@ import { useMotoCare } from '@/context/motocare-context';
 // Satu akun boleh punya banyak motor.
 export default function TambahMotorScreen() {
   const insets = useSafeAreaInsets();
+  const { colors } = useAppTheme();
   const { tambahMotor } = useMotoCare();
 
   const [nama, setNama] = useState('');
@@ -59,17 +61,17 @@ export default function TambahMotorScreen() {
 
   return (
     <ScrollView
-      style={styles.layar}
+      style={[styles.layar, { backgroundColor: colors.background }]}
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={[styles.konten, { paddingBottom: insets.bottom + 24 }]}>
-      <Text style={styles.label}>Nama motor</Text>
+      <Text style={[styles.label, { color: colors.text }]}>Nama motor</Text>
       <TextInput
         value={nama}
         onChangeText={setNama}
         placeholder="Contoh: Honda Vario 150"
         placeholderTextColor={MotoColors.textSecondary}
         editable={!loading}
-        style={styles.input}
+        style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
       />
 
       <Text style={styles.label}>Merek</Text>
