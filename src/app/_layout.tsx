@@ -158,10 +158,6 @@ function RootNavigator() {
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen
-          name="riwayat/index"
-          options={{ title: 'Riwayat Servis' }}
-        />
-        <Stack.Screen
           name="riwayat/[id]"
           options={{ title: 'Detail Servis' }}
         />
@@ -177,11 +173,6 @@ function RootNavigator() {
           name="ubah-motor"
           options={{ title: 'Ubah Data Motor', presentation: 'modal' }}
         />
-        <Stack.Screen
-          name="pengingat"
-          options={{ title: 'Pengingat Servis' }}
-        />
-        <Stack.Screen name="profil" options={{ title: 'Profil Pengguna' }} />
         <Stack.Screen name="pengaturan" options={{ title: 'Pengaturan' }} />
         <Stack.Screen name="notifikasi" options={{ title: 'Pusat Notifikasi' }} />
         <Stack.Screen name="statistik" options={{ title: 'Statistik Servis' }} />
