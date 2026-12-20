@@ -184,6 +184,9 @@ function RootNavigator() {
           name="pengingat"
           options={{ title: 'Pengingat Servis' }}
         />
+        <Stack.Screen name="profil" options={{ title: 'Profil Pengguna' }} />
+        <Stack.Screen name="pengaturan" options={{ title: 'Pengaturan' }} />
+        <Stack.Screen name="notifikasi" options={{ title: 'Pusat Notifikasi' }} />
       </Stack>
 
       {sedangMengalihkan && (
