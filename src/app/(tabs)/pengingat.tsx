@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { EmptyState } from '@/components/motocare/empty-state';
 import { MotorSwitcher } from '@/components/motocare/motor-switcher';
 import { SheetModal } from '@/components/motocare/sheet-modal';
 import { useMotoCare } from '@/context/motocare-context';
@@ -249,11 +250,14 @@ export default function PengingatScreen() {
   if (!adaMotor) {
     return (
       <View style={[styles.layar, styles.tengah, { backgroundColor: colors.background }]}>
-        <Text style={[styles.judulSeksi, { color: colors.text }]}>Belum ada motor</Text>
-        <Text style={[styles.info, { color: colors.textSecondary }]}>Tambahkan motor dulu untuk membuat pengingat servis.</Text>
-        <Pressable style={styles.tombol} onPress={() => router.replace('/tambah-motor')}>
-          <Text style={styles.tombolText}>Tambah Motor</Text>
-        </Pressable>
+        <EmptyState
+          icon="bell-outline"
+          title="Belum ada motor"
+          description="Tambahkan motor dulu untuk membuat pengingat servis."
+          actionLabel="Tambah Motor"
+          onAction={() => router.replace('/tambah-motor')}
+          compact
+        />
       </View>
     );
   }
@@ -270,7 +274,7 @@ export default function PengingatScreen() {
         )}
         {izinNotifikasi === 'belum' && (
           <View style={[styles.kotak, styles.kotakKolom, { backgroundColor: colors.accentSoft }]}>
-            <Text style={[styles.kotakText, { color: colors.navy }]}>
+            <Text style={[styles.kotakText, { color: colors.text }]}>
               Izinkan notifikasi supaya pengingat bisa muncul di HP Anda.
             </Text>
             <Pressable style={styles.tombolKecil} onPress={mintaIzin}>
@@ -403,7 +407,7 @@ export default function PengingatScreen() {
                 key={t}
                 disabled={editId !== null} // tipe tidak bisa diganti saat mengubah
                 onPress={() => setTipe(t)}
-                style={[styles.chip, { backgroundColor: aktif ? colors.accent : colors.card, borderColor: aktif ? colors.accent : colors.border }, editId !== null && !aktif && { opacity: 0.4 }]}>
+                style={[styles.chip, { backgroundColor: aktif ? colors.primary : colors.card, borderColor: aktif ? colors.primary : colors.border }, editId !== null && !aktif && { opacity: 0.4 }]}>
                 <Text style={[styles.chipText, { color: aktif ? colors.onNavy : colors.text }]}>
                   {t === 'waktu' ? 'Berdasarkan waktu' : 'Berdasarkan kilometer'}
                 </Text>
@@ -420,7 +424,7 @@ export default function PengingatScreen() {
               <Pressable
                 key={a.jenis}
                 onPress={() => setJenis(a.jenis)}
-                style={[styles.chip, { backgroundColor: aktif ? colors.accent : colors.card, borderColor: aktif ? colors.accent : colors.border }]}>
+                style={[styles.chip, { backgroundColor: aktif ? colors.primary : colors.card, borderColor: aktif ? colors.primary : colors.border }]}>
                 <Text style={[styles.chipText, aktif && styles.chipTextAktif]}>{a.jenis}</Text>
               </Pressable>
             );

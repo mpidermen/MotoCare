@@ -31,14 +31,14 @@ export function AppThemeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (loaded) Appearance.setColorScheme(mode === 'system' ? 'unspecified' : mode);
+    if (loaded) Appearance.setColorScheme?.(mode === 'system' ? 'unspecified' : mode);
   }, [loaded, mode]);
 
   const setMode = useCallback(async (next: ThemeMode) => {
     setModeState(next);
     try { await SecureStore.setItemAsync(STORAGE_KEY, next); }
     catch (error) { console.warn('Gagal menyimpan preferensi tema:', error); }
-    Appearance.setColorScheme(next === 'system' ? 'unspecified' : next);
+    Appearance.setColorScheme?.(next === 'system' ? 'unspecified' : next);
   }, []);
 
   const colors = resolved === 'dark' ? DARK_PALETTE : LIGHT_PALETTE;

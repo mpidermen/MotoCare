@@ -88,7 +88,7 @@ export default function DetailServisScreen() {
     return (
       <View style={styles.kosong}>
         <Text style={[styles.kosongJudul, { color: colors.textSecondary }]}>Data servis tidak ditemukan</Text>
-        <Pressable style={[styles.tombol, { backgroundColor: colors.accent }]} onPress={kembali}>
+        <Pressable style={[styles.tombol, { backgroundColor: colors.primary }]} onPress={kembali}>
           <Text style={styles.tombolText}>Kembali</Text>
         </Pressable>
       </View>

@@ -72,6 +72,8 @@ export default function OnboardingScreen() {
   const scrollX = useRef(new Animated.Value(0)).current;
   const [indeks, setIndeks] = useState(0);
   const [menyelesaikan, setMenyelesaikan] = useState(false);
+  // Tinggi area slide diukur supaya tiap slide mengisi penuh dan kontennya benar-benar di tengah (item FlatList horizontal tidak selalu meregang).
+  const [tinggiDaftar, setTinggiDaftar] = useState(0);
 
   const terakhir = indeks === SLIDES.length - 1;
   // Ilustrasi menyesuaikan layar: tidak melebihi lebar, dan dibatasi tinggi supaya teks + tombol tetap muat di layar kecil.
@@ -129,7 +131,7 @@ export default function OnboardingScreen() {
     });
     const Ilustrasi = item.Ilustrasi;
     return (
-      <View style={[styles.slide, { width }]}>
+      <View style={[styles.slide, { width, height: tinggiDaftar > 0 ? tinggiDaftar : undefined }]}>
         <Animated.View
           style={[styles.areaIlustrasi, { opacity: muncul, transform: [{ translateX: geserIlustrasi }] }]}>
           <Ilustrasi ukuran={ukuranIlustrasi} />
@@ -174,6 +176,7 @@ export default function OnboardingScreen() {
           useNativeDriver: false,
         })}
         style={styles.daftar}
+        onLayout={(e) => setTinggiDaftar(e.nativeEvent.layout.height)}
       />
 
       <View style={[styles.bawah, { paddingBottom: Math.max(insets.bottom, 16) + 12 }]}>

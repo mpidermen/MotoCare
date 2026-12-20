@@ -169,7 +169,7 @@ export default function TambahServisScreen() {
             <Pressable
               key={item.jenis}
               onPress={() => setJenis(item.jenis)}
-              style={[styles.chip, { backgroundColor: aktif ? colors.accent : colors.card, borderColor: aktif ? colors.accent : colors.border }]}>
+              style={[styles.chip, { backgroundColor: aktif ? colors.primary : colors.card, borderColor: aktif ? colors.primary : colors.border }]}>
               <Text style={[styles.chipText, { color: aktif ? colors.onNavy : colors.text }]}>{item.jenis}</Text>
             </Pressable>
           );

@@ -255,7 +255,7 @@ const createStyles = (c: MotoPalette) => StyleSheet.create({
   brand: {
     fontSize: 26,
     fontWeight: '800',
-    color: c.navy,
+    color: c.text,
   },
   headerKanan: {
     flexDirection: 'row',

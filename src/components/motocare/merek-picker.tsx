@@ -111,7 +111,7 @@ export function MerekPicker({ merekTerpilih, onPilih }: MerekPickerProps) {
               <Pressable
                 key={merek.id}
                 onPress={() => onPilih(merek.nama)}
-                style={[styles.chip, { backgroundColor: aktif ? colors.accent : colors.mutedSurface, borderColor: aktif ? colors.accent : colors.border }]}>
+                style={[styles.chip, { backgroundColor: aktif ? colors.primary : colors.mutedSurface, borderColor: aktif ? colors.primary : colors.border }]}>
                 <Text style={[styles.chipText, { color: colors.text }, aktif && styles.chipTextAktif]}>{merek.nama}</Text>
               </Pressable>
             );
