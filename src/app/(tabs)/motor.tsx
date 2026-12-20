@@ -16,10 +16,10 @@ export default function MotorScreen() {
   return (
     <ScrollView style={[styles.layar, { backgroundColor: colors.background }]} contentContainerStyle={[styles.konten, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 100 }]}>
       <View style={styles.header}>
-        <View><Text style={styles.eyebrow}>GARASI SAYA</Text><Text style={styles.judul}>Kendaraan</Text><Text style={styles.subjudul}>Kelola semua motor dalam satu tempat.</Text></View>
+        <View><Text style={styles.eyebrow}>GARASI SAYA</Text><Text style={[styles.judul, { color: colors.text }]} >Kendaraan</Text><Text style={[styles.subjudul, { color: colors.textSecondary }]}>Kelola semua motor dalam satu tempat.</Text></View>
         <Pressable accessibilityRole="button" accessibilityLabel="Tambah motor" onPress={() => router.push('/tambah-motor')} style={styles.tambah}><Ionicons name="add" size={23} color="#FFFFFF" /></Pressable>
       </View>
-      <View style={styles.ringkasan}><MaterialCommunityIcons name="motorbike" size={22} color={MotoColors.accent}/><Text style={styles.ringkasanText}>{daftarMotor.length} motor terdaftar</Text></View>
+      <View style={styles.ringkasan}><MaterialCommunityIcons name="motorbike" size={22} color={MotoColors.accent}/><Text style={[styles.ringkasanText, { color: colors.text }]}>{daftarMotor.length} motor terdaftar</Text></View>
       {isLoading ? <Text style={styles.kosong}>Memuat garasi...</Text> : daftarMotor.length === 0 ? (
         <View style={[styles.empty, { backgroundColor: colors.card }]}><MaterialCommunityIcons name="motorbike" size={46} color={MotoColors.accent}/><Text style={styles.emptyTitle}>Garasi masih kosong</Text><Text style={styles.subjudul}>Tambahkan motor untuk mulai mengelola perawatan.</Text><Pressable onPress={() => router.push('/tambah-motor')} style={styles.primary}><Text style={styles.primaryText}>Tambah Motor</Text></Pressable></View>
       ) : daftarMotor.map((item) => {
