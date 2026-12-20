@@ -61,7 +61,10 @@ function RootNavigator() {
       if (tujuan) {
         router.push({
           pathname: '/pengingat',
-          params: tujuan,
+          params: {
+            pengingatId: String(tujuan.pengingatId),
+            motorId: tujuan.motorId,
+          },
         });
       }
 
