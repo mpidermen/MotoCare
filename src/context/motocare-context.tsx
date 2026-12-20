@@ -21,6 +21,9 @@ import {
   perbaruiMotor,
   simpanMotorBaru,
   simpanServisBaru,
+  simpanAturanBaru,
+  ubahAturanDb,
+  hapusAturanDb,
 } from '@/services/motocare-db';
 import { cekIzin, mintaIzin, type StatusIzin } from '@/services/notifikasi';
 import {
@@ -66,6 +69,9 @@ type MotoCareContextType = {
   hapusMotor: () => Promise<void>;
   tambahServis: (data: DataServis) => Promise<void>;
   hapusServis: (id: number) => Promise<void>;
+  tambahAturan: (jenis: string, intervalKm: number) => Promise<void>;
+  ubahAturan: (id: number, jenis: string, intervalKm: number) => Promise<void>;
+  hapusAturan: (id: number) => Promise<void>;
   // Modul 5: pengingat servis (notifikasi lokal)
   jadwalPengingat: JadwalPengingat[]; // semua pengingat akun ini (halaman menyaring per motor)
   errorPengingat: string | null; // gagal memuat pengingat tidak mengganggu fitur lain
@@ -90,7 +96,7 @@ function pesanDari(galat: unknown): string {
 export function MotoCareProvider({ children }: { children: ReactNode }) {
   const [daftarMotor, setDaftarMotor] = useState<Motor[]>([]);
   const [semuaRiwayat, setSemuaRiwayat] = useState<RiwayatServis[]>([]);
-  const [aturan, setAturan] = useState<AturanServis[]>(aturanBawaan);
+  const [semuaAturan, setSemuaAturan] = useState<AturanServis[]>([]);
   const [motorAktifId, setMotorAktifId] = useState<string>('');
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -153,7 +159,7 @@ export function MotoCareProvider({ children }: { children: ReactNode }) {
       if (!terpasang.current) return;
       setDaftarMotor(motorDb);
       setSemuaRiwayat(riwayatDb);
-      if (aturanDb.length > 0) setAturan(aturanDb);
+      setSemuaAturan(aturanDb);
       // Pertahankan motor yang sedang dipilih kalau masih ada; kalau tidak, pilih yang pertama
       setMotorAktifId((lama) => (motorDb.some((m) => m.id === lama) ? lama : (motorDb[0]?.id ?? '')));
       setError(null);
@@ -184,6 +190,7 @@ export function MotoCareProvider({ children }: { children: ReactNode }) {
   const motor = daftarMotor.find((m) => m.id === motorAktifId) ?? daftarMotor[0] ?? MOTOR_KOSONG;
   const adaMotor = motor.id !== '';
   const riwayat = semuaRiwayat.filter((r) => r.motorId === motor.id);
+  const aturan = semuaAturan.filter((a) => a.motorId === motor.id);
 
   const periksaAdaMotor = () => {
     if (!adaMotor) throw new Error('Belum ada motor. Tambahkan motor terlebih dahulu.');
@@ -310,11 +317,53 @@ export function MotoCareProvider({ children }: { children: ReactNode }) {
       const motorDb = await simpanMotorBaru(data); // 2. kirim ke Supabase
       setDaftarMotor((prev) => prev.map((m) => (m.id === idSementara ? motorDb : m)));
       setMotorAktifId((id) => (id === idSementara ? motorDb.id : id));
+      setSemuaAturan(await ambilAturan());
     } catch (galat) {
       setDaftarMotor((prev) => prev.filter((m) => m.id !== idSementara)); // 3. gagal: rollback
       setMotorAktifId(aktifSebelumnya);
       throw galat;
     }
+  };
+
+
+  const tambahAturan = async (jenis: string, intervalKm: number) => {
+    periksaAdaMotor();
+    const nama = jenis.trim();
+    if (!nama) throw new Error('Nama jenis servis wajib diisi.');
+    if (!Number.isInteger(intervalKm) || intervalKm <= 0) throw new Error('Interval harus berupa angka kilometer lebih dari 0.');
+    if (aturan.some((a) => a.jenis.toLocaleLowerCase() === nama.toLocaleLowerCase())) {
+      throw new Error('Jenis servis tersebut sudah ada untuk motor ini.');
+    }
+    const baru = await simpanAturanBaru(motor.id, nama, intervalKm);
+    setSemuaAturan((prev) => [...prev, baru]);
+  };
+
+  const ubahAturan = async (id: number, jenis: string, intervalKm: number) => {
+    periksaAdaMotor();
+    const lama = aturan.find((a) => a.id === id);
+    if (!lama) throw new Error('Aturan servis tidak ditemukan.');
+    const nama = jenis.trim();
+    if (!nama) throw new Error('Nama jenis servis wajib diisi.');
+    if (!Number.isInteger(intervalKm) || intervalKm <= 0) throw new Error('Interval harus berupa angka kilometer lebih dari 0.');
+    if (aturan.some((a) => a.id !== id && a.jenis.toLocaleLowerCase() === nama.toLocaleLowerCase())) {
+      throw new Error('Nama jenis servis tersebut sudah digunakan.');
+    }
+    await ubahAturanDb(id, motor.id, nama, intervalKm);
+    setSemuaAturan((prev) => prev.map((a) => a.id === id ? { ...a, jenis: nama, intervalKm, ikon: a.ikon } : a));
+    if (lama.jenis !== nama) {
+      setSemuaRiwayat((prev) => prev.map((r) => r.motorId === motor.id && r.jenis === lama.jenis ? { ...r, jenis: nama } : r));
+      setJadwal((prev) => prev.map((p) => p.motorId === motor.id && p.jenis === lama.jenis ? { ...p, jenis: nama, statusTerakhir: null } : p));
+    }
+  };
+
+  const hapusAturan = async (id: number) => {
+    periksaAdaMotor();
+    const aturanHapus = aturan.find((a) => a.id === id);
+    if (!aturanHapus) return;
+    const pengingatTerkait = jadwal.filter((p) => p.motorId === motor.id && p.jenis === aturanHapus.jenis);
+    for (const p of pengingatTerkait) await hapusPengingat(p.id);
+    await hapusAturanDb(id, motor.id);
+    setSemuaAturan((prev) => prev.filter((a) => a.id !== id));
   };
 
   // UPDATE data motor
@@ -438,6 +487,9 @@ export function MotoCareProvider({ children }: { children: ReactNode }) {
         hapusMotor,
         tambahServis,
         hapusServis,
+        tambahAturan,
+        ubahAturan,
+        hapusAturan,
         jadwalPengingat: jadwal,
         errorPengingat,
         izinNotifikasi: izin,
