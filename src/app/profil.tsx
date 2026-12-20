@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { useAppTheme } from '@/context/theme-context';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MotoColors } from '@/constants/motocare-theme';
@@ -11,6 +12,7 @@ import { keluar } from '@/services/auth-service';
 export default function ProfilScreen() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
+  const { colors, resolved } = useAppTheme();
   const namaAwal = typeof user?.user_metadata?.nama === 'string' ? user.user_metadata.nama : '';
   const [nama, setNama] = useState(namaAwal);
   const [menyimpan, setMenyimpan] = useState(false);
@@ -32,20 +34,21 @@ export default function ProfilScreen() {
       catch (error) { Alert.alert('Gagal keluar', error instanceof Error ? error.message : 'Silakan coba lagi.'); setKeluarLoading(false); }
     } },
   ]);
-  return <ScrollView style={styles.layar} contentContainerStyle={[styles.konten, { paddingTop: insets.top + 20, paddingBottom: insets.bottom + 28 }]}>
-    <View style={styles.identitas}><View style={styles.avatar}><Ionicons name="person" size={34} color={MotoColors.accent} /></View><Text style={styles.nama}>{namaAwal || 'Pengendara'}</Text><Text style={styles.email}>{user?.email ?? 'Email tidak tersedia'}</Text></View>
-    <Text style={styles.judul}>Informasi Akun</Text>
-    <View style={styles.kartu}><Text style={styles.label}>Nama pengguna</Text><TextInput value={nama} onChangeText={setNama} placeholder="Masukkan nama" style={styles.input} maxLength={60} /><Pressable style={[styles.tombol, menyimpan && styles.nonaktif]} onPress={simpanNama} disabled={menyimpan}>{menyimpan ? <ActivityIndicator color="#fff" /> : <Text style={styles.tombolTeks}>Simpan Perubahan</Text>}</Pressable></View>
-    <Text style={styles.judul}>Menu Akun</Text>
+  return <ScrollView style={[styles.layar, { backgroundColor: colors.background }]} contentContainerStyle={[styles.konten, { paddingTop: insets.top + 20, paddingBottom: insets.bottom + 28 }]}>
+    <View style={styles.identitas}><View style={[styles.avatar, { backgroundColor: colors.accentSoft }]}><Ionicons name="person" size={34} color={colors.accent} /></View><Text style={[styles.nama, { color: colors.text }]}>{namaAwal || 'Pengendara'}</Text><Text style={[styles.email, { color: colors.textSecondary }]}>{user?.email ?? 'Email tidak tersedia'}</Text></View>
+    <Text style={[styles.judul, { color: colors.text }]}>Informasi Akun</Text>
+    <View style={[styles.kartu, { backgroundColor: colors.card, borderColor: colors.border }]}><Text style={[styles.label, { color: colors.textSecondary }]}>Nama pengguna</Text><TextInput value={nama} onChangeText={setNama} placeholder="Masukkan nama" style={[styles.input, { color: colors.text, backgroundColor: colors.mutedSurface, borderColor: colors.border }]} maxLength={60} /><Pressable style={[styles.tombol, menyimpan && styles.nonaktif]} onPress={simpanNama} disabled={menyimpan}>{menyimpan ? <ActivityIndicator color="#fff" /> : <Text style={styles.tombolTeks}>Simpan Perubahan</Text>}</Pressable></View>
+    <Text style={[styles.judul, { color: colors.text }]}>Menu Akun</Text>
     <Menu icon="notifications-outline" title="Pusat Notifikasi" subtitle="Lihat semua pemberitahuan MotoCare" onPress={() => router.push('/notifikasi')} />
     <Menu icon="settings-outline" title="Pengaturan" subtitle="Izin notifikasi dan preferensi aplikasi" onPress={() => router.push('/pengaturan')} />
     <Menu icon="shield-checkmark-outline" title="Keamanan Akun" subtitle="Akun dikelola melalui autentikasi Supabase" onPress={() => Alert.alert('Keamanan Akun', 'Gunakan email dan kata sandi akun MotoCare. Jangan bagikan kata sandi kepada siapa pun.')} />
     <Pressable style={styles.keluar} onPress={logout} disabled={keluarLoading}>{keluarLoading ? <ActivityIndicator color="#B91C1C" /> : <><Ionicons name="log-out-outline" size={20} color="#B91C1C" /><Text style={styles.keluarTeks}>Keluar dari Akun</Text></>}</Pressable>
-    <Text style={styles.versi}>MotoCare • Pengingat Servis Motor</Text>
+    <Text style={[styles.versi, { color: colors.textSecondary }]}>MotoCare • Pengingat Servis Motor</Text>
   </ScrollView>;
 }
 function Menu({ icon, title, subtitle, onPress }: { icon: keyof typeof Ionicons.glyphMap; title: string; subtitle: string; onPress: () => void }) {
-  return <Pressable style={styles.menu} onPress={onPress}><View style={styles.menuIkon}><Ionicons name={icon} size={21} color={MotoColors.accent} /></View><View style={styles.menuIsi}><Text style={styles.menuJudul}>{title}</Text><Text style={styles.menuSub}>{subtitle}</Text></View><Ionicons name="chevron-forward" size={18} color={MotoColors.textSecondary} /></Pressable>;
+  const { colors } = useAppTheme();
+  return <Pressable style={[styles.menu, { backgroundColor: colors.card, borderColor: colors.border }]} onPress={onPress}><View style={[styles.menuIkon, { backgroundColor: colors.accentSoft }]}><Ionicons name={icon} size={21} color={colors.accent} /></View><View style={styles.menuIsi}><Text style={[styles.menuJudul, { color: colors.text }]}>{title}</Text><Text style={[styles.menuSub, { color: colors.textSecondary }]}>{subtitle}</Text></View><Ionicons name="chevron-forward" size={18} color={MotoColors.textSecondary} /></Pressable>;
 }
 const styles = StyleSheet.create({
   layar: { flex: 1, backgroundColor: MotoColors.background }, konten: { paddingHorizontal: 20, gap: 14 },
