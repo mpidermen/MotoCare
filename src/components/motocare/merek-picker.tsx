@@ -53,10 +53,10 @@ export function MerekPicker({ merekTerpilih, onPilih }: MerekPickerProps) {
 
   if (error) {
     return (
-      <View style={styles.kotak}>
+      <View style={[styles.kotak, { backgroundColor: colors.card, borderColor: colors.border }]}>
         {judul}
         <Text style={styles.error}>{error}</Text>
-        <Text style={styles.info}>Anda tetap bisa mengetik merek secara manual di kolom Merek.</Text>
+        <Text style={[styles.info, { color: colors.textSecondary }]}>Anda tetap bisa mengetik merek secara manual di kolom Merek.</Text>
         <Pressable
           style={({ pressed }) => [styles.tombolUlang, pressed && styles.ditekan]}
           onPress={cobaLagi}>
@@ -68,9 +68,9 @@ export function MerekPicker({ merekTerpilih, onPilih }: MerekPickerProps) {
 
   if (daftar.length === 0) {
     return (
-      <View style={styles.kotak}>
+      <View style={[styles.kotak, { backgroundColor: colors.card, borderColor: colors.border }]}>
         {judul}
-        <Text style={styles.info}>Server tidak mengirim data merek. Ketik merek secara manual.</Text>
+        <Text style={[styles.info, { color: colors.textSecondary }]}>Server tidak mengirim data merek. Ketik merek secara manual.</Text>
         <Pressable
           style={({ pressed }) => [styles.tombolUlang, pressed && styles.ditekan]}
           onPress={cobaLagi}>
@@ -81,7 +81,7 @@ export function MerekPicker({ merekTerpilih, onPilih }: MerekPickerProps) {
   }
 
   return (
-    <View style={styles.kotak}>
+    <View style={[styles.kotak, { backgroundColor: colors.card, borderColor: colors.border }]}>
       {judul}
       <TextInput
         value={kata}
@@ -93,14 +93,14 @@ export function MerekPicker({ merekTerpilih, onPilih }: MerekPickerProps) {
         style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
       />
 
-      <Text style={styles.info}>
+      <Text style={[styles.info, { color: colors.textSecondary }]}>
         {kunci === ''
           ? 'Merek populer'
           : `${cocok.length} merek cocok${cocok.length > BATAS_TAMPIL ? ` (menampilkan ${BATAS_TAMPIL})` : ''}`}
       </Text>
 
       {tampil.length === 0 ? (
-        <Text style={styles.info}>Merek tidak ditemukan. Anda bisa mengetik manual di kolom Merek.</Text>
+        <Text style={[styles.info, { color: colors.textSecondary }]}>Merek tidak ditemukan. Anda bisa mengetik manual di kolom Merek.</Text>
       ) : (
         <View style={styles.chipBaris}>
           {tampil.map((merek) => {
