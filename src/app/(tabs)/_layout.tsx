@@ -16,9 +16,9 @@ export default function TabLayout() {
         tabBarActiveTintColor: dark ? '#83B5FF' : MotoColors.accent,
         tabBarInactiveTintColor: dark ? '#9BAAC0' : MotoColors.textSecondary,
         tabBarStyle: {
-          height: 74,
-          paddingTop: 9,
-          paddingBottom: 10,
+          height: 64 + insets.bottom,
+          paddingTop: 8,
+          paddingBottom: Math.max(insets.bottom, 8),
           paddingHorizontal: 8,
           backgroundColor: dark ? '#111E33' : MotoColors.card,
           borderTopColor: dark ? '#263750' : MotoColors.border,
