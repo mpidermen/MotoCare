@@ -110,21 +110,21 @@ export default function Index() {
             </View>
             <View style={styles.headerKanan}>
               <Pressable onPress={() => router.push('/notifikasi')} hitSlop={8} style={styles.tombolKeluar} accessibilityLabel="Pusat notifikasi">
-                <Ionicons name="notifications-outline" size={22} color={MotoColors.textSecondary} />
+                <Ionicons name="notifications-outline" size={22} color={colors.textSecondary} />
               </Pressable>
               <Pressable onPress={() => router.push('/profil')} hitSlop={8} style={styles.tombolKeluar} accessibilityLabel="Profil pengguna">
-                <Ionicons name="person-outline" size={22} color={MotoColors.textSecondary} />
+                <Ionicons name="person-outline" size={22} color={colors.textSecondary} />
               </Pressable>
               <View style={styles.logo}>
-                <MaterialCommunityIcons name="motorbike" size={24} color={MotoColors.accent} />
+                <MaterialCommunityIcons name="motorbike" size={24} color={colors.accent} />
               </View>
             </View>
           </View>
 
           {isLoading ? (
             <View style={styles.tengah}>
-              <ActivityIndicator size="large" color={MotoColors.accent} />
-              <Text style={styles.infoKosong}>Memuat data motor...</Text>
+              <ActivityIndicator size="large" color={colors.accent} />
+              <Text style={[styles.infoKosong, { color: colors.textSecondary }]}>Memuat data motor...</Text>
             </View>
           ) : error !== null && !adaMotor ? (
             <View style={styles.kotakError}>
@@ -135,9 +135,9 @@ export default function Index() {
             </View>
           ) : !adaMotor ? (
             <View style={styles.tengah}>
-              <MaterialCommunityIcons name="motorbike" size={48} color={MotoColors.accent} />
+              <MaterialCommunityIcons name="motorbike" size={48} color={colors.accent} />
               <Text style={[styles.judulSeksi, { color: colors.text }]} >Belum ada motor</Text>
-              <Text style={styles.infoKosong}>Tambahkan motor pertama Anda untuk mulai mencatat servis.</Text>
+              <Text style={[styles.infoKosong, { color: colors.textSecondary }]}>Tambahkan motor pertama Anda untuk mulai mencatat servis.</Text>
               <Pressable
                 style={[styles.aksi, styles.aksiUtama, styles.aksiLebar]}
                 onPress={() => router.push('/tambah-motor')}>
@@ -177,36 +177,36 @@ export default function Index() {
           </View>
           <View style={styles.quickGrid}>
             <Pressable style={({ pressed }) => [styles.quickCard, { backgroundColor: colors.card, borderColor: colors.border }, pressed && styles.ditekan]} onPress={() => bukaTambahServis()}>
-              <View style={[styles.quickIcon, { backgroundColor: '#E7F0FF' }]}><Ionicons name="add-circle" size={22} color={MotoColors.accent} /></View>
+              <View style={[styles.quickIcon, { backgroundColor: '#E7F0FF' }]}><Ionicons name="add-circle" size={22} color={colors.accent} /></View>
               <Text style={[styles.quickTitle, { color: colors.text }]}>Catat Servis</Text><Text style={[styles.quickSub, { color: colors.textSecondary }]}>Tambah riwayat</Text>
             </Pressable>
             <Pressable style={({ pressed }) => [styles.quickCard, pressed && styles.ditekan]} onPress={() => setModalKm(true)}>
-              <View style={[styles.quickIcon, { backgroundColor: '#E0F2FE' }]}><Ionicons name="speedometer" size={22} color="#0284C7" /></View>
-              <Text style={styles.quickTitle}>Update KM</Text><Text style={styles.quickSub}>Perbarui odometer</Text>
+              <View style={[styles.quickIcon, { backgroundColor: colors.accentSoft }]}><Ionicons name="speedometer" size={22} color={colors.accent} /></View>
+              <Text style={[styles.quickTitle, { color: colors.text }]}>Update KM</Text><Text style={[styles.quickSub, { color: colors.textSecondary }]}>Perbarui odometer</Text>
             </Pressable>
             <Pressable style={({ pressed }) => [styles.quickCard, pressed && styles.ditekan]} onPress={() => router.push('/statistik')}>
-              <View style={[styles.quickIcon, { backgroundColor: '#EDE9FE' }]}><Ionicons name="stats-chart" size={22} color="#7C3AED" /></View>
-              <Text style={styles.quickTitle}>Statistik</Text><Text style={styles.quickSub}>Lihat performa servis</Text>
+              <View style={[styles.quickIcon, { backgroundColor: colors.accentSoft }]}><Ionicons name="stats-chart" size={22} color={colors.accent} /></View>
+              <Text style={[styles.quickTitle, { color: colors.text }]}>Statistik</Text><Text style={[styles.quickSub, { color: colors.textSecondary }]}>Lihat performa servis</Text>
             </Pressable>
             <Pressable style={({ pressed }) => [styles.quickCard, pressed && styles.ditekan]} onPress={() => router.push('/jenis-servis')}>
-              <View style={[styles.quickIcon, { backgroundColor: '#DCFCE7' }]}><Ionicons name="construct-outline" size={22} color="#15803D" /></View>
-              <Text style={styles.quickTitle}>Jenis Servis</Text><Text style={styles.quickSub}>Atur interval motor</Text>
+              <View style={[styles.quickIcon, { backgroundColor: colors.accentSoft }]}><Ionicons name="construct-outline" size={22} color={colors.accent} /></View>
+              <Text style={[styles.quickTitle, { color: colors.text }]}>Jenis Servis</Text><Text style={[styles.quickSub, { color: colors.textSecondary }]}>Atur interval motor</Text>
             </Pressable>
           </View>
 
           {/* Servis terakhir */}
-          <Text style={styles.judulSeksi}>Servis Terakhir</Text>
+          <Text style={[styles.judulSeksi, { color: colors.text }]}>Servis Terakhir</Text>
           <LastServiceCard servis={servisTerakhir} kilometerSaatIni={motor.kilometerSaatIni} />
 
           {/* Pengingat servis: menekan satu pengingat membuka form tambah servis dengan jenis terpilih */}
-          <Text style={styles.judulSeksi}>Pengingat Servis</Text>
+          <Text style={[styles.judulSeksi, { color: colors.text }]}>Pengingat Servis</Text>
           <ReminderList pengingat={pengingat} onPilih={bukaTambahServis} />
 
           {/* Riwayat servis */}
           <View style={styles.judulBaris}>
-            <Text style={[styles.judulSeksi, styles.tanpaMargin]}>Riwayat Servis</Text>
+            <Text style={[styles.judulSeksi, styles.tanpaMargin, { color: colors.text }]}>Riwayat Servis</Text>
             <Pressable onPress={() => router.push('/riwayat')} hitSlop={8}>
-              <Text style={styles.link}>Lihat Semua Riwayat</Text>
+              <Text style={[styles.link, { color: colors.accent }]}>Lihat Semua Riwayat</Text>
             </Pressable>
           </View>
           <ServiceHistory
