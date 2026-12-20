@@ -1,8 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Keyboard,
   KeyboardAvoidingView,
   Alert,
   Pressable,
@@ -22,6 +23,15 @@ import { formatKm } from '@/data/motocare';
 
 export default function JenisServisScreen() {
   const insets = useSafeAreaInsets();
+  const scrollViewRef = useRef<ScrollView>(null);
+
+  useEffect(() => {
+    const subscription = Keyboard.addListener('keyboardDidShow', () => {
+      // Beri Android waktu menyelesaikan resize window sebelum menggulir form.
+      setTimeout(() => scrollViewRef.current?.scrollToEnd({ animated: true }), 80);
+    });
+    return () => subscription.remove();
+  }, []);
   const { colors } = useAppTheme();
   const { motor, adaMotor, aturan, tambahAturan, ubahAturan, hapusAturan } = useMotoCare();
   const [nama, setNama] = useState('');
@@ -115,8 +125,8 @@ export default function JenisServisScreen() {
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView keyboardDismissMode="on-drag"
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <ScrollView ref={scrollViewRef} keyboardDismissMode="on-drag"
       style={[styles.layar, { backgroundColor: colors.background }]}
       contentContainerStyle={[styles.konten, { paddingBottom: insets.bottom + 28 }]}
       keyboardShouldPersistTaps="handled">
