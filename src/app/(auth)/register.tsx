@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { useAppTheme } from '@/context/theme-context';
 import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
 
 import { AuthLayout, formStyles as s } from '@/components/motocare/auth-layout';
@@ -8,6 +9,7 @@ import { daftar, validasiEmail, validasiNama, validasiPassword } from '@/service
 
 // Halaman /register. Kalau berhasil daftar, pengguna langsung masuk dan guard mengarahkan ke dashboard.
 export default function RegisterScreen() {
+  const { colors } = useAppTheme();
   const [nama, setNama] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -47,7 +49,7 @@ export default function RegisterScreen() {
 
   return (
     <AuthLayout judul="Daftar" subjudul="Buat akun untuk menyimpan data motor Anda.">
-      <Text style={s.label}>Nama pemilik</Text>
+      <Text style={[s.label, { color: colors.text }]}>Nama pemilik</Text>
       <TextInput
         value={nama}
         onChangeText={setNama}
@@ -55,7 +57,7 @@ export default function RegisterScreen() {
         placeholderTextColor={MotoColors.textSecondary}
         autoCapitalize="words"
         editable={!loading}
-        style={s.input}
+        style={[s.input, { color: colors.text, backgroundColor: colors.mutedSurface, borderColor: colors.border }]}
       />
 
       <Text style={s.label}>Email</Text>
@@ -121,8 +123,8 @@ export default function RegisterScreen() {
       </Pressable>
 
       <Pressable onPress={() => router.replace('/login')} disabled={loading}>
-        <Text style={s.tautan}>
-          Sudah punya akun? <Text style={s.tautanAksen}>Masuk</Text>
+        <Text style={[s.tautan, { color: colors.textSecondary }]}>
+          Sudah punya akun? <Text style={[s.tautanAksen, { color: colors.accent }]}>Masuk</Text>
         </Text>
       </Pressable>
     </AuthLayout>
