@@ -94,7 +94,7 @@ function RootNavigator() {
   const tujuan: '/(tabs)' | '/onboarding' | '/login' | null = statusMemuat
     ? null
     : session
-      ? diGrupAuth || diOnboarding
+      ? diGrupAuth || diOnboarding || diWelcome
         ? '/(tabs)'
         : null
       : !onboardingSelesai
