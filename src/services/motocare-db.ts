@@ -39,7 +39,7 @@ interface RiwayatRow {
 
 interface AturanRow {
   id: number;
-  motor_id: string;
+  motor_id: string | null;
   jenis: string;
   interval_km: number;
 }
@@ -66,7 +66,7 @@ const keRiwayat = (r: RiwayatRow): RiwayatServis => ({
 
 const keAturan = (r: AturanRow): AturanServis => ({
   id: r.id,
-  motorId: r.motor_id,
+  motorId: r.motor_id ?? undefined,
   jenis: r.jenis,
   intervalKm: r.interval_km,
   ikon: cariIkon(r.jenis),
