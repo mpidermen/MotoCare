@@ -33,28 +33,29 @@ export default function DetailNotifikasiScreen() {
       .select('id,judul,isi,data,dibuat_pada,dibaca_pada')
       .eq('id', Number(id))
       .eq('user_id', user.id)
-      .maybeSingle()
-      .returns<NotifikasiRow | null>();
+      .limit(1)
+      .returns<NotifikasiRow[]>();
 
     if (galat) {
       setError(galat.message);
       setItem(null);
-    } else if (!data) {
+    } else if (!data?.[0]) {
       setError('Notifikasi tidak ditemukan atau sudah dihapus.');
       setItem(null);
     } else {
-      setItem(data);
-      if (!data.dibaca_pada) {
+      const notifikasi = data[0];
+      setItem(notifikasi);
+      if (!notifikasi.dibaca_pada) {
         const waktu = new Date().toISOString();
         const { error: updateError } = await supabase
           .from('notifikasi_pengguna')
           .update({ dibaca_pada: waktu })
-          .eq('id', data.id)
+          .eq('id', notifikasi.id)
           .eq('user_id', user.id);
         if (updateError) {
           Alert.alert('Gagal memperbarui status', updateError.message);
         } else {
-          setItem({ ...data, dibaca_pada: waktu });
+          setItem({ ...notifikasi, dibaca_pada: waktu });
         }
       }
     }
