@@ -20,6 +20,7 @@ import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { MotoColors } from '@/constants/motocare-theme';
 import { AuthProvider, useAuth } from '@/context/auth-context';
 import { MotoCareProvider } from '@/context/motocare-context';
+import { AppThemeProvider } from '@/context/theme-context';
 import {
   aturPenangananNotifikasi,
   daftarkanTokenPush,
@@ -200,14 +201,14 @@ export default function RootLayout() {
   const colorScheme = useColorScheme();
 
   return (
-    <ThemeProvider
-      value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-
-      <AuthProvider>
-        <AuthedApp />
-      </AuthProvider>
-    </ThemeProvider>
+    <AppThemeProvider>
+      <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+        <AnimatedSplashOverlay />
+        <AuthProvider>
+          <AuthedApp />
+        </AuthProvider>
+      </ThemeProvider>
+    </AppThemeProvider>
   );
 }
 
