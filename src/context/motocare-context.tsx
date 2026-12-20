@@ -351,8 +351,12 @@ export function MotoCareProvider({ children }: { children: ReactNode }) {
     setSemuaAturan((prev) => prev.map((a) => a.id === id ? { ...a, jenis: nama, intervalKm, ikon: a.ikon } : a));
     if (lama.jenis !== nama) {
       setSemuaRiwayat((prev) => prev.map((r) => r.motorId === motor.id && r.jenis === lama.jenis ? { ...r, jenis: nama } : r));
-      setJadwal((prev) => prev.map((p) => p.motorId === motor.id && p.jenis === lama.jenis ? { ...p, jenis: nama, statusTerakhir: null } : p));
     }
+    setJadwal((prev) => prev.map((p) =>
+      p.motorId === motor.id && p.jenis === lama.jenis
+        ? { ...p, jenis: nama, statusTerakhir: null }
+        : p,
+    ));
   };
 
   const hapusAturan = async (id: number) => {
