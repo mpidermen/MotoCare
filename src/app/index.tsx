@@ -193,6 +193,15 @@ export default function Index() {
             </Pressable>
           </View>
 
+          <View style={styles.aksiBaris}>
+            <Pressable
+              style={({ pressed }) => [styles.aksi, styles.aksiSekunder, pressed && styles.ditekan]}
+              onPress={() => router.push('/jenis-servis')}>
+              <Ionicons name="construct-outline" size={20} color={MotoColors.accent} />
+              <Text style={styles.aksiTextSekunder}>Atur Jenis Servis</Text>
+            </Pressable>
+          </View>
+
           {/* Modul 5: pengingat servis (notifikasi lokal) */}
           <View style={styles.aksiBaris}>
             <Pressable
