@@ -74,28 +74,28 @@ export default function TambahMotorScreen() {
         style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
       />
 
-      <Text style={styles.label}>Merek</Text>
+      <Text style={[styles.label, { color: colors.text }]}>Merek</Text>
       <TextInput
         value={merek}
         onChangeText={setMerek}
         placeholder="Contoh: Honda"
         placeholderTextColor={MotoColors.textSecondary}
         editable={!loading}
-        style={styles.input}
+        style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
       />
       <MerekPicker merekTerpilih={merek} onPilih={setMerek} />
 
-      <Text style={styles.label}>Model (opsional)</Text>
+      <Text style={[styles.label, { color: colors.text }]}>Model (opsional)</Text>
       <TextInput
         value={model}
         onChangeText={setModel}
         placeholder="Contoh: Vario 150"
         placeholderTextColor={MotoColors.textSecondary}
         editable={!loading}
-        style={styles.input}
+        style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
       />
 
-      <Text style={styles.label}>Kilometer saat ini</Text>
+      <Text style={[styles.label, { color: colors.text }]}>Kilometer saat ini</Text>
       <TextInput
         value={kilometer}
         onChangeText={setKilometer}
@@ -103,7 +103,7 @@ export default function TambahMotorScreen() {
         placeholderTextColor={MotoColors.textSecondary}
         keyboardType="numeric"
         editable={!loading}
-        style={styles.input}
+        style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
       />
 
       {pesanError !== '' && (
