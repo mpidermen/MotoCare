@@ -9,7 +9,7 @@ function escapeHtml(value: string): string {
     .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
 }
 
-function buatHtml(motor: Motor, riwayat: RiwayatServis[]): string {
+function buatHtml(motor: Motor, riwayat: RiwayatServis[], periode: string): string {
   const daftar = urutkanRiwayat(riwayat);
   const jenisUnik = new Set(daftar.map((item) => item.jenis)).size;
   const tanggalCetak = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
@@ -40,7 +40,7 @@ function buatHtml(motor: Motor, riwayat: RiwayatServis[]): string {
     <div class="summary"><div class="metric"><small>TOTAL SERVIS</small><b>${daftar.length}</b></div>
     <div class="metric"><small>JENIS SERVIS</small><b>${jenisUnik}</b></div>
     <div class="metric"><small>TANGGAL CETAK</small><b style="font-size:11px">${escapeHtml(tanggalCetak)}</b></div></div>
-    <h2>Riwayat Servis</h2><table><thead><tr><th>No.</th><th>Tanggal</th><th>Jenis Servis</th><th>Kilometer</th><th>Catatan</th></tr></thead>
+    <h2>Periode Laporan: ${escapeHtml(periode)}</h2><table><thead><tr><th>No.</th><th>Tanggal</th><th>Jenis Servis</th><th>Kilometer</th><th>Catatan</th></tr></thead>
     <tbody>${baris}</tbody></table><div class="footer">Dibuat otomatis oleh MotoCare berdasarkan data riwayat servis yang tersimpan.</div>
     </body></html>`;
 }
