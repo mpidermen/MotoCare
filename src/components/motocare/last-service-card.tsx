@@ -32,7 +32,7 @@ export function LastServiceCard({ servis, kilometerSaatIni }: LastServiceCardPro
   if (!servis) {
     return (
       <View style={[styles.card, { backgroundColor: colors.card }]}>
-        <Text style={styles.kosong}>Belum ada servis yang tercatat.</Text>
+        <Text style={[styles.kosong, { color: colors.textSecondary }]}>Belum ada servis yang tercatat.</Text>
       </View>
     );
   }
@@ -40,7 +40,7 @@ export function LastServiceCard({ servis, kilometerSaatIni }: LastServiceCardPro
   const jarak = hitungJarakSejakServis(kilometerSaatIni, servis);
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, { backgroundColor: colors.card }]}>
       <View style={styles.header}>
         <View style={styles.ikon}>
           <MaterialCommunityIcons name={cariIkon(servis.jenis)} size={22} color={MotoColors.accent} />
@@ -51,7 +51,7 @@ export function LastServiceCard({ servis, kilometerSaatIni }: LastServiceCardPro
         </View>
       </View>
 
-      <View style={styles.infoBaris}>
+      <View style={[styles.infoBaris, { backgroundColor: colors.mutedSurface }]} >
         <InfoItem label="Saat servis" nilai={`${formatKm(servis.kilometer)} km`} />
         <View style={styles.pemisah} />
         <InfoItem label="Sejak servis" nilai={`${formatKm(jarak)} km`} />
