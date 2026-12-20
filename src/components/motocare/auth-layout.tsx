@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useAppTheme } from '@/context/theme-context';
 import { CardShadow, Gap, MotoColors, StatusColors } from '@/constants/motocare-theme';
 
 type AuthLayoutProps = {
@@ -14,10 +15,11 @@ type AuthLayoutProps = {
 // Kerangka yang dipakai halaman login dan register: logo MotoCare di atas, form di dalam kartu putih
 export function AuthLayout({ judul, subjudul, children }: AuthLayoutProps) {
   const insets = useSafeAreaInsets();
+  const { colors, resolved } = useAppTheme();
 
   return (
     <KeyboardAvoidingView
-      style={styles.layar}
+      style={[styles.layar, { backgroundColor: resolved === 'dark' ? '#070F1C' : MotoColors.navy }]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView
         keyboardShouldPersistTaps="handled"
@@ -26,15 +28,15 @@ export function AuthLayout({ judul, subjudul, children }: AuthLayoutProps) {
           { paddingTop: insets.top + 32, paddingBottom: insets.bottom + 24 },
         ]}>
         <View style={styles.kolom}>
-          <View style={styles.logo}>
+          <View style={[styles.logo, { backgroundColor: colors.accentSoft }]} >
             <MaterialCommunityIcons name="motorbike" size={32} color={MotoColors.accent} />
           </View>
           <Text style={styles.brand}>MotoCare</Text>
           <Text style={styles.tagline}>Pengingat servis motor</Text>
 
-          <View style={styles.kartu}>
-            <Text style={styles.judul}>{judul}</Text>
-            <Text style={styles.subjudul}>{subjudul}</Text>
+          <View style={[styles.kartu, { backgroundColor: colors.card }]} >
+            <Text style={[styles.judul, { color: colors.text }]}>{judul}</Text>
+            <Text style={[styles.subjudul, { color: colors.textSecondary }]}>{subjudul}</Text>
             {children}
           </View>
         </View>
