@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import * as SplashScreen from 'expo-splash-screen';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, {
   Easing,
@@ -18,7 +18,6 @@ const SPLASH_DURATION = 2400;
 
 export function AnimatedSplashOverlay() {
   const [visible, setVisible] = useState(true);
-  const started = useRef(false);
   const rotation = useSharedValue(0);
   const counterRotation = useSharedValue(0);
   const logoScale = useSharedValue(0.82);
