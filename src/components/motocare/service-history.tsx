@@ -1,6 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { useAppTheme } from '@/context/theme-context';
 import { CardShadow, MotoColors } from '@/constants/motocare-theme';
 import { cariIkon, formatKm, formatTanggal, type RiwayatServis } from '@/data/motocare';
 
@@ -10,11 +11,11 @@ type ServiceHistoryProps = {
 };
 
 // Riwayat servis dalam bentuk timeline: ikon + garis penghubung + kartu isi
-export function ServiceHistory({ riwayat, onPilih }: ServiceHistoryProps) {
+export function ServiceHistory({ riwayat, onPilih }: ServiceHistoryProps) {\n  const { colors } = useAppTheme();
   if (riwayat.length === 0) {
     return (
-      <View style={styles.kosongBox}>
-        <Text style={styles.kosong}>Belum ada riwayat servis.</Text>
+      <View style={[styles.kosongBox, { backgroundColor: colors.card }]}>
+        <Text style={[styles.kosong, { color: colors.textSecondary }]}>Belum ada riwayat servis.</Text>
       </View>
     );
   }
@@ -44,11 +45,11 @@ export function ServiceHistory({ riwayat, onPilih }: ServiceHistoryProps) {
                 !terakhir && styles.jarakBawah,
                 pressed && styles.ditekan,
               ]}>
-              <Text style={styles.jenis}>{item.jenis}</Text>
-              <Text style={styles.meta}>
+              <Text style={[styles.jenis, { color: colors.text }]}>{item.jenis}</Text>
+              <Text style={[styles.meta, { color: colors.textSecondary }]}>
                 {formatTanggal(item.tanggal)} · {formatKm(item.kilometer)} km
               </Text>
-              {item.catatan.length > 0 && <Text style={styles.catatan}>{item.catatan}</Text>}
+              {item.catatan.length > 0 && <Text style={[styles.catatan, { color: colors.text }]}>{item.catatan}</Text>}
             </Pressable>
           </View>
         );
