@@ -93,7 +93,6 @@ export default function Index() {
 
   return (
     <View style={[styles.layar, { backgroundColor: colors.background }]}>
-      <View style={{ height: insets.top, backgroundColor: colors.mutedSurface }} />
       <ScrollView
         contentContainerStyle={[
           styles.konten,
