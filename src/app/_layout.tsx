@@ -80,7 +80,7 @@ function RootNavigator() {
     if (!session && !diGrupAuth) {
       router.replace('/login');
     } else if (session && diGrupAuth) {
-      router.replace('/');
+      router.replace('/(tabs)');
     }
   }, [session, isLoading, diGrupAuth, router]);
 
@@ -155,6 +155,7 @@ function RootNavigator() {
         }}>
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
         <Stack.Screen name="index" options={{ headerShown: false }} />
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen
           name="riwayat/index"
           options={{ title: 'Riwayat Servis' }}
