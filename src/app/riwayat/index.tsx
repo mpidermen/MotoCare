@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useAppTheme } from '@/context/theme-context';
 import { ServiceHistory } from '@/components/motocare/service-history';
 import { MotoColors } from '@/constants/motocare-theme';
 import { useMotoCare } from '@/context/motocare-context';
@@ -11,6 +12,7 @@ import { urutkanRiwayat } from '@/data/motocare';
 export default function RiwayatScreen() {
   const insets = useSafeAreaInsets();
   const { riwayat, aturan } = useMotoCare();
+  const { colors } = useAppTheme();
 
   // Filter disimpan di parameter route (/riwayat?jenis=...), bukan di state
   const { jenis } = useLocalSearchParams<{ jenis?: string }>();
@@ -26,9 +28,9 @@ export default function RiwayatScreen() {
 
   return (
     <ScrollView
-      style={styles.layar}
+      style={[styles.layar, { backgroundColor: colors.background }]}
       contentContainerStyle={[styles.konten, { paddingBottom: insets.bottom + 24 }]}>
-      <Text style={styles.label}>Filter jenis servis</Text>
+      <Text style={[styles.label, { color: colors.text }]}>Filter jenis servis</Text>
       <View style={styles.chipBaris}>
         {daftarFilter.map((nama) => {
           const aktif = nama === 'Semua' ? !jenis : nama === jenis;
@@ -36,14 +38,14 @@ export default function RiwayatScreen() {
             <Pressable
               key={nama}
               onPress={() => pilihFilter(nama)}
-              style={[styles.chip, aktif && styles.chipAktif]}>
-              <Text style={[styles.chipText, aktif && styles.chipTextAktif]}>{nama}</Text>
+              style={[styles.chip, { backgroundColor: colors.card, borderColor: colors.border }, aktif && styles.chipAktif]}>
+              <Text style={[styles.chipText, { color: colors.text }, aktif && styles.chipTextAktif]}>{nama}</Text>
             </Pressable>
           );
         })}
       </View>
 
-      <Text style={styles.jumlah}>{riwayatTampil.length} servis ditemukan</Text>
+      <Text style={[styles.jumlah, { color: colors.textSecondary }]}>{riwayatTampil.length} servis ditemukan</Text>
 
       <ServiceHistory
         riwayat={riwayatTampil}
