@@ -163,17 +163,20 @@ function RootNavigator() {
           name="riwayat/[id]"
           options={{ title: 'Detail Servis' }}
         />
+        {/* Gunakan card pada Android agar window mengikuti resize keyboard.
+            Presentation modal native dapat mempertahankan tinggi jendela dan
+            membuat form tertutup keyboard meskipun layar memakai KeyboardAvoidingView. */}
         <Stack.Screen
           name="tambah-servis"
-          options={{ title: 'Tambah Servis', presentation: 'modal' }}
+          options={{ title: 'Tambah Servis', presentation: 'card' }}
         />
         <Stack.Screen
           name="tambah-motor"
-          options={{ title: 'Tambah Motor', presentation: 'modal' }}
+          options={{ title: 'Tambah Motor', presentation: 'card' }}
         />
         <Stack.Screen
           name="ubah-motor"
-          options={{ title: 'Ubah Data Motor', presentation: 'modal' }}
+          options={{ title: 'Ubah Data Motor', presentation: 'card' }}
         />
         <Stack.Screen name="pengaturan" options={{ title: 'Pengaturan' }} />
         <Stack.Screen name="notifikasi" options={{ title: 'Pusat Notifikasi' }} />
