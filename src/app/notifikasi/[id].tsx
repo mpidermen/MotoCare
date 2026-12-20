@@ -76,7 +76,7 @@ export default function DetailNotifikasiScreen() {
     : '';
 
   return (
-    <ScrollView
+    <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
       style={[styles.layar, { backgroundColor: colors.background }]}
       contentContainerStyle={[
         styles.konten,
