@@ -44,7 +44,7 @@ export function MerekPicker({ merekTerpilih, onPilih }: MerekPickerProps) {
       <View style={[styles.kotak, { backgroundColor: colors.card, borderColor: colors.border }]}>
         {judul}
         <View style={styles.tengah}>
-          <ActivityIndicator color={MotoColors.accent} />
+          <ActivityIndicator color={colors.accent} />
           <Text style={[styles.info, { color: colors.textSecondary }]}>Memuat daftar merek...</Text>
         </View>
       </View>
@@ -55,12 +55,12 @@ export function MerekPicker({ merekTerpilih, onPilih }: MerekPickerProps) {
     return (
       <View style={[styles.kotak, { backgroundColor: colors.card, borderColor: colors.border }]}>
         {judul}
-        <Text style={styles.error}>{error}</Text>
+        <Text style={[styles.error, { color: colors.textSecondary }]}>{error}</Text>
         <Text style={[styles.info, { color: colors.textSecondary }]}>Anda tetap bisa mengetik merek secara manual di kolom Merek.</Text>
         <Pressable
           style={({ pressed }) => [styles.tombolUlang, pressed && styles.ditekan]}
           onPress={cobaLagi}>
-          <Text style={styles.tombolUlangText}>Coba lagi</Text>
+          <Text style={[styles.tombolUlangText, { color: colors.accent }]}>Coba lagi</Text>
         </Pressable>
       </View>
     );
@@ -87,7 +87,7 @@ export function MerekPicker({ merekTerpilih, onPilih }: MerekPickerProps) {
         value={kata}
         onChangeText={setKata}
         placeholder="Cari merek, contoh: Yamaha"
-        placeholderTextColor={MotoColors.textSecondary}
+        placeholderTextColor={colors.textSecondary}
         autoCapitalize="none"
         autoCorrect={false}
         style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
@@ -109,7 +109,7 @@ export function MerekPicker({ merekTerpilih, onPilih }: MerekPickerProps) {
               <Pressable
                 key={merek.id}
                 onPress={() => onPilih(merek.nama)}
-                style={[styles.chip, { backgroundColor: colors.mutedSurface, borderColor: colors.border }, aktif && styles.chipAktif]}>
+                style={[styles.chip, { backgroundColor: aktif ? colors.accent : colors.mutedSurface, borderColor: aktif ? colors.accent : colors.border }]}>
                 <Text style={[styles.chipText, { color: colors.text }, aktif && styles.chipTextAktif]}>{merek.nama}</Text>
               </Pressable>
             );
