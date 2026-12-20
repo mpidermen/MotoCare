@@ -77,6 +77,7 @@ function RootNavigator() {
   const grupAktif = (segments as string[])[0];
   const diGrupAuth = grupAktif === '(auth)';
   const diOnboarding = grupAktif === 'onboarding';
+  const diWelcome = grupAktif === 'welcome';
   const statusMemuat = isLoading || onboardingMemuat;
 
   // Pengguna yang sudah punya sesi tidak boleh melihat onboarding, termasuk setelah logout nanti.
@@ -89,7 +90,7 @@ function RootNavigator() {
   // Route Guard: tujuan dihitung satu kali dari dua status (sesi + onboarding) supaya tidak saling bertabrakan.
   //  - sudah login                     -> Beranda
   //  - belum login, belum onboarding   -> Onboarding
-  //  - belum login, sudah onboarding   -> Login (juga setelah logout)
+  //  - belum login, sudah onboarding   -> Welcome (pilihan Login / Register)
   const tujuan: '/(tabs)' | '/onboarding' | '/login' | null = statusMemuat
     ? null
     : session
@@ -100,9 +101,9 @@ function RootNavigator() {
         ? diOnboarding
           ? null
           : '/onboarding'
-        : diGrupAuth
+        : diGrupAuth || diWelcome
           ? null
-          : '/login';
+          : '/welcome';
 
   useEffect(() => {
     if (tujuan) router.replace(tujuan);
@@ -176,6 +177,7 @@ function RootNavigator() {
           contentStyle: { backgroundColor: colors.background },
         }}>
         <Stack.Screen name="onboarding" options={{ headerShown: false, animation: 'fade' }} />
+        <Stack.Screen name="welcome" options={{ headerShown: false, animation: 'fade' }} />
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
