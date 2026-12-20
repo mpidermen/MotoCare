@@ -50,7 +50,7 @@ export default function LoginScreen() {
         style={[s.input, { color: colors.text, backgroundColor: colors.mutedSurface, borderColor: colors.border }]}
       />
 
-      <Text style={s.label}>Kata sandi</Text>
+      <Text style={[s.label, { color: colors.text }]}>Kata sandi</Text>
       <TextInput
         value={password}
         onChangeText={setPassword}
