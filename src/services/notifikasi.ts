@@ -14,7 +14,7 @@ const DIDUKUNG = Platform.OS !== 'web';
 // Android Expo Go tidak menyediakan remote push dan dapat gagal saat membuat channel native.
 // Notifikasi lokal tetap dipakai melalui channel default Expo Go.
 const ANDROID_EXPO_GO =
-  Platform.OS === 'android' && Constants.executionEnvironment === 'storeClient';
+  Platform.OS === 'android' && Constants.appOwnership === 'expo';
 const KUNCI_TOKEN_PUSH = 'motocare.expoPushToken';
 
 export interface DataNotifikasi extends Record<string, unknown> {
