@@ -8,6 +8,7 @@ import {
   useSegments,
 } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef } from 'react';
 import {
   ActivityIndicator,
@@ -20,7 +21,7 @@ import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { MotoColors } from '@/constants/motocare-theme';
 import { AuthProvider, useAuth } from '@/context/auth-context';
 import { MotoCareProvider } from '@/context/motocare-context';
-import { AppThemeProvider } from '@/context/theme-context';
+import { AppThemeProvider, useAppTheme } from '@/context/theme-context';
 import {
   aturPenangananNotifikasi,
   daftarkanTokenPush,
@@ -195,12 +196,25 @@ export default function RootLayout() {
   return (
     <AppThemeProvider>
       <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+        <GlobalStatusBar />
         <AnimatedSplashOverlay />
         <AuthProvider>
           <AuthedApp />
         </AuthProvider>
       </ThemeProvider>
     </AppThemeProvider>
+  );
+}
+
+function GlobalStatusBar() {
+  const { resolved, colors } = useAppTheme();
+
+  return (
+    <StatusBar
+      style={resolved === 'dark' ? 'light' : 'dark'}
+      backgroundColor={colors.mutedSurface}
+      translucent={false}
+    />
   );
 }
 
