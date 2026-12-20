@@ -45,8 +45,8 @@ function buatHtml(motor: Motor, riwayat: RiwayatServis[], periode: string): stri
     </body></html>`;
 }
 
-export async function eksporLaporanServisPdf(motor: Motor, riwayat: RiwayatServis[]): Promise<void> {
-  const html = buatHtml(motor, riwayat);
+export async function eksporLaporanServisPdf(motor: Motor, riwayat: RiwayatServis[], periode = 'Semua Periode'): Promise<void> {
+  const html = buatHtml(motor, riwayat, periode);
   if (Platform.OS === 'web') {
     await Print.printAsync({ html });
     return;
