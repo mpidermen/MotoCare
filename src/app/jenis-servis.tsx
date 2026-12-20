@@ -113,7 +113,7 @@ export default function JenisServisScreen() {
   }
 
   return (
-    <ScrollView
+    <ScrollView keyboardDismissMode="on-drag"
       style={[styles.layar, { backgroundColor: colors.background }]}
       contentContainerStyle={[styles.konten, { paddingBottom: insets.bottom + 28 }]}
       keyboardShouldPersistTaps="handled">
