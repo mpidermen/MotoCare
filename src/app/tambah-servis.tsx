@@ -154,8 +154,8 @@ export default function TambahServisScreen() {
             <Pressable
               key={item.jenis}
               onPress={() => setJenis(item.jenis)}
-              style={[styles.chip, aktif && styles.chipAktif]}>
-              <Text style={[styles.chipText, aktif && styles.chipTextAktif]}>{item.jenis}</Text>
+              style={[styles.chip, { backgroundColor: aktif ? colors.accent : colors.card, borderColor: aktif ? colors.accent : colors.border }]}>
+              <Text style={[styles.chipText, { color: aktif ? colors.onNavy : colors.text }]}>{item.jenis}</Text>
             </Pressable>
           );
         })}
@@ -166,7 +166,7 @@ export default function TambahServisScreen() {
         value={kilometer}
         onChangeText={setKilometer}
         placeholder={`Kosongkan untuk ${formatKm(motor.kilometerSaatIni)} km`}
-        placeholderTextColor={MotoColors.textSecondary}
+        placeholderTextColor={colors.textSecondary}
         keyboardType="numeric"
         style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
       />
@@ -176,7 +176,7 @@ export default function TambahServisScreen() {
         value={catatan}
         onChangeText={setCatatan}
         placeholder="Contoh: ganti oli 0,8 liter"
-        placeholderTextColor={MotoColors.textSecondary}
+        placeholderTextColor={colors.textSecondary}
         style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
       />
 
@@ -221,8 +221,8 @@ export default function TambahServisScreen() {
           <Text style={styles.tombolText}>Simpan Servis</Text>
         )}
       </Pressable>
-      <Pressable style={styles.tombolSekunder} onPress={() => router.back()}>
-        <Text style={styles.tombolSekunderText}>Batal</Text>
+      <Pressable style={[styles.tombolSekunder, { backgroundColor: colors.card, borderColor: colors.border }]} onPress={() => router.back()}>
+        <Text style={[styles.tombolSekunderText, { color: colors.accent }]}>Batal</Text>
       </Pressable>
     </ScrollView>
   );
