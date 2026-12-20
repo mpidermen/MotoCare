@@ -20,6 +20,7 @@ import { ReminderList } from '@/components/motocare/reminder-list';
 import { ServiceHistory } from '@/components/motocare/service-history';
 import { UpdateKmModal } from '@/components/motocare/update-km-modal';
 import { MotoColors, StatusColors } from '@/constants/motocare-theme';
+import { useAppTheme } from '@/context/theme-context';
 import { useAuth } from '@/context/auth-context';
 import { useMotoCare } from '@/context/motocare-context';
 import {
@@ -43,6 +44,7 @@ function buatSapaan(jam: number): string {
 
 export default function Index() {
   const insets = useSafeAreaInsets();
+  const { colors } = useAppTheme();
   const {
     motor,
     adaMotor,
@@ -90,7 +92,7 @@ export default function Index() {
   };
 
   return (
-    <View style={styles.layar}>
+    <View style={[styles.layar, { backgroundColor: colors.background }]}>
       <ScrollView
         contentContainerStyle={[
           styles.konten,
@@ -171,12 +173,12 @@ export default function Index() {
           {/* Aksi cepat: empat tindakan yang paling sering digunakan */}
           <View style={styles.quickHeader}>
             <Text style={styles.judulSeksi}>Akses Cepat</Text>
-            <Text style={styles.quickHint}>Kelola perawatan motor Anda</Text>
+            <Text style={[styles.quickHint, { color: colors.textSecondary }]}>Kelola perawatan motor Anda</Text>
           </View>
           <View style={styles.quickGrid}>
             <Pressable style={({ pressed }) => [styles.quickCard, pressed && styles.ditekan]} onPress={() => bukaTambahServis()}>
               <View style={[styles.quickIcon, { backgroundColor: '#E7F0FF' }]}><Ionicons name="add-circle" size={22} color={MotoColors.accent} /></View>
-              <Text style={styles.quickTitle}>Catat Servis</Text><Text style={styles.quickSub}>Tambah riwayat</Text>
+              <Text style={[styles.quickTitle, { color: colors.text }]}>Catat Servis</Text><Text style={[styles.quickSub, { color: colors.textSecondary }]}>Tambah riwayat</Text>
             </Pressable>
             <Pressable style={({ pressed }) => [styles.quickCard, pressed && styles.ditekan]} onPress={() => setModalKm(true)}>
               <View style={[styles.quickIcon, { backgroundColor: '#E0F2FE' }]}><Ionicons name="speedometer" size={22} color="#0284C7" /></View>
