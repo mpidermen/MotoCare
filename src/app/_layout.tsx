@@ -40,6 +40,7 @@ function RootNavigator() {
   const { session, isLoading } = useAuth();
   const segments = useSegments();
   const router = useRouter();
+  const darkMode = useColorScheme() === 'dark';
 
   // Simpan sesi terbaru agar listener notifikasi yang dipasang sekali tetap akurat.
   const sessionRef = useRef(session);
@@ -149,10 +150,10 @@ function RootNavigator() {
     <>
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: MotoColors.navy },
+          headerStyle: { backgroundColor: darkMode ? '#111E33' : MotoColors.navy },
           headerTintColor: MotoColors.onNavy,
           headerTitleStyle: { fontWeight: '700' },
-          contentStyle: { backgroundColor: MotoColors.background },
+          contentStyle: { backgroundColor: darkMode ? '#0B1424' : MotoColors.background },
         }}>
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
         <Stack.Screen name="index" options={{ headerShown: false }} />
