@@ -191,6 +191,13 @@ Deno.serve(async (req: Request) => {
     }
   }
 
+  if (sent > 0) {
+    const { error: inboxError } = await supabaseAdmin
+      .from("notifikasi_pengguna")
+      .insert({ user_id: authData.user.id, judul: title, isi: body, data: notificationData });
+    if (inboxError) console.error("Gagal menyimpan notifikasi ke inbox:", inboxError.message);
+  }
+
   return jsonResponse(200, {
     ok: true,
     sent,
