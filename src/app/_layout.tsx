@@ -182,6 +182,7 @@ function RootNavigator() {
         <Stack.Screen name="profil" options={{ title: 'Profil Pengguna' }} />
         <Stack.Screen name="pengaturan" options={{ title: 'Pengaturan' }} />
         <Stack.Screen name="notifikasi" options={{ title: 'Pusat Notifikasi' }} />
+        <Stack.Screen name="statistik" options={{ title: 'Statistik Servis' }} />
       </Stack>
 
       {sedangMengalihkan && (
