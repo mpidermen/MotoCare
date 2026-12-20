@@ -14,7 +14,8 @@ type MotorSwitcherProps = {
 
 // Baris pilihan motor di dashboard: satu akun boleh punya banyak motor.
 // Menekan satu motor menjadikannya motor aktif (kartu, pengingat, dan riwayat ikut berganti).
-export function MotorSwitcher({ daftarMotor, motorAktifId, onPilih, onTambah }: MotorSwitcherProps) {\n  const { colors } = useAppTheme();
+export function MotorSwitcher({ daftarMotor, motorAktifId, onPilih, onTambah }: MotorSwitcherProps) {
+  const { colors } = useAppTheme();
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.baris}>
       {daftarMotor.map((m) => {
