@@ -5,33 +5,35 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MotoColors, CardShadow } from '@/constants/motocare-theme';
 import { useMotoCare } from '@/context/motocare-context';
+import { useAppTheme } from '@/context/theme-context';
 import { formatKm } from '@/data/motocare';
 
 export default function MotorScreen() {
   const insets = useSafeAreaInsets();
+  const { colors } = useAppTheme();
   const { daftarMotor, motor, pilihMotor, isLoading } = useMotoCare();
 
   return (
-    <ScrollView style={styles.layar} contentContainerStyle={[styles.konten, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 100 }]}>
+    <ScrollView style={[styles.layar, { backgroundColor: colors.background }]} contentContainerStyle={[styles.konten, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 100 }]}>
       <View style={styles.header}>
         <View><Text style={styles.eyebrow}>GARASI SAYA</Text><Text style={styles.judul}>Kendaraan</Text><Text style={styles.subjudul}>Kelola semua motor dalam satu tempat.</Text></View>
         <Pressable accessibilityRole="button" accessibilityLabel="Tambah motor" onPress={() => router.push('/tambah-motor')} style={styles.tambah}><Ionicons name="add" size={23} color="#FFFFFF" /></Pressable>
       </View>
       <View style={styles.ringkasan}><MaterialCommunityIcons name="motorbike" size={22} color={MotoColors.accent}/><Text style={styles.ringkasanText}>{daftarMotor.length} motor terdaftar</Text></View>
       {isLoading ? <Text style={styles.kosong}>Memuat garasi...</Text> : daftarMotor.length === 0 ? (
-        <View style={styles.empty}><MaterialCommunityIcons name="motorbike" size={46} color={MotoColors.accent}/><Text style={styles.emptyTitle}>Garasi masih kosong</Text><Text style={styles.subjudul}>Tambahkan motor untuk mulai mengelola perawatan.</Text><Pressable onPress={() => router.push('/tambah-motor')} style={styles.primary}><Text style={styles.primaryText}>Tambah Motor</Text></Pressable></View>
+        <View style={[styles.empty, { backgroundColor: colors.card }]}><MaterialCommunityIcons name="motorbike" size={46} color={MotoColors.accent}/><Text style={styles.emptyTitle}>Garasi masih kosong</Text><Text style={styles.subjudul}>Tambahkan motor untuk mulai mengelola perawatan.</Text><Pressable onPress={() => router.push('/tambah-motor')} style={styles.primary}><Text style={styles.primaryText}>Tambah Motor</Text></Pressable></View>
       ) : daftarMotor.map((item) => {
         const active = item.id === motor.id;
         return <Pressable key={item.id} onPress={() => pilihMotor(item.id)} style={[styles.card, active && styles.cardActive]}>
           <View style={[styles.motorIcon, active && styles.motorIconActive]}><MaterialCommunityIcons name="motorbike" size={30} color={active ? '#FFFFFF' : MotoColors.accent}/></View>
-          <View style={styles.info}><View style={styles.titleRow}><Text style={styles.nama}>{item.nama}</Text>{active && <View style={styles.badge}><Text style={styles.badgeText}>AKTIF</Text></View>}</View>
-            <Text style={styles.meta}>{[item.merek, item.model].filter(Boolean).join(' • ') || 'Motor pribadi'}</Text>
-            <Text style={styles.km}>{formatKm(item.kilometerSaatIni)} <Text style={styles.kmUnit}>km</Text></Text>
+          <View style={styles.info}><View style={styles.titleRow}><Text style={[styles.nama, { color: colors.text }]}>{item.nama}</Text>{active && <View style={styles.badge}><Text style={styles.badgeText}>AKTIF</Text></View>}</View>
+            <Text style={[styles.meta, { color: colors.textSecondary }]}>{[item.merek, item.model].filter(Boolean).join(' • ') || 'Motor pribadi'}</Text>
+            <Text style={[styles.km, { color: colors.text }]}>{formatKm(item.kilometerSaatIni)} <Text style={styles.kmUnit}>km</Text></Text>
           </View>
           <Pressable hitSlop={10} onPress={(event) => { event.stopPropagation(); if (active) router.push('/ubah-motor'); else { pilihMotor(item.id); router.push('/ubah-motor'); } }} style={styles.edit}><Ionicons name="create-outline" size={20} color={active ? '#FFFFFF' : MotoColors.accent}/></Pressable>
         </Pressable>;
       })}
-      <Pressable onPress={() => router.push('/tambah-motor')} style={styles.addCard}><Ionicons name="add-circle-outline" size={22} color={MotoColors.accent}/><Text style={styles.addText}>Tambahkan motor lain</Text><Ionicons name="chevron-forward" size={18} color={MotoColors.textSecondary}/></Pressable>
+      <Pressable onPress={() => router.push('/tambah-motor')} style={[styles.addCard, { backgroundColor: colors.card, borderColor: colors.border }]}><Ionicons name="add-circle-outline" size={22} color={MotoColors.accent}/><Text style={styles.addText}>Tambahkan motor lain</Text><Ionicons name="chevron-forward" size={18} color={MotoColors.textSecondary}/></Pressable>
     </ScrollView>
   );
 }
