@@ -3,6 +3,7 @@ import { useLocalSearchParams, router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAppTheme } from '@/context/theme-context';
 import { MotoColors } from '@/constants/motocare-theme';
 import { useAuth } from '@/context/auth-context';
 import { supabase } from '@/lib/supabase';
@@ -20,6 +21,7 @@ export default function DetailNotifikasiScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuth();
   const insets = useSafeAreaInsets();
+  const { colors } = useAppTheme();
   const [item, setItem] = useState<NotifikasiRow | null>(null);
   const [memuat, setMemuat] = useState(true);
   const [error, setError] = useState('');
@@ -75,7 +77,7 @@ export default function DetailNotifikasiScreen() {
 
   return (
     <ScrollView
-      style={styles.layar}
+      style={[styles.layar, { backgroundColor: colors.background }]}
       contentContainerStyle={[
         styles.konten,
         { paddingTop: 20, paddingBottom: insets.bottom + 28 },
@@ -93,13 +95,13 @@ export default function DetailNotifikasiScreen() {
       ) : error ? (
         <View style={styles.tengah}>
           <Ionicons name="alert-circle-outline" size={42} color={MotoColors.textSecondary} />
-          <Text style={styles.judul}>{error}</Text>
+          <Text style={[styles.judul, { color: colors.text }]}>{error}</Text>
           <Pressable onPress={() => void muatDetail()}>
             <Text style={styles.teksKembali}>Coba lagi</Text>
           </Pressable>
         </View>
       ) : item ? (
-        <View style={styles.kartu}>
+        <View style={[styles.kartu, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <View style={styles.ikon}>
             <Ionicons name="notifications" size={27} color={MotoColors.accent} />
           </View>
@@ -108,10 +110,10 @@ export default function DetailNotifikasiScreen() {
             <Text style={styles.statusTeks}>Sudah dibaca</Text>
           </View>
           <Text style={styles.judul}>{item.judul}</Text>
-          <Text style={styles.tanggal}>{tanggal}</Text>
+          <Text style={[styles.tanggal, { color: colors.textSecondary }]}>{tanggal}</Text>
           <View style={styles.pemisah} />
           <Text style={styles.label}>Isi pesan</Text>
-          <Text style={styles.isi}>{item.isi}</Text>
+          <Text style={[styles.isi, { color: colors.text }]}>{item.isi}</Text>
           <View style={styles.catatan}>
             <Ionicons name="information-circle-outline" size={18} color={MotoColors.textSecondary} />
             <Text style={styles.bantuan}>
