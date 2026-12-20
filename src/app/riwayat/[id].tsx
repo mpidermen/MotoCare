@@ -76,8 +76,8 @@ export default function DetailServisScreen() {
   // Saat sedang menghapus, data sudah hilang dari daftar: tampilkan spinner (bukan "tidak ditemukan")
   if (!servis && menghapus) {
     return (
-      <View style={styles.kosong}>
-        <ActivityIndicator color={MotoColors.accent} />
+      <View style={[styles.kosong, { backgroundColor: colors.background }]}>
+        <ActivityIndicator color={colors.accent} />
       </View>
     );
   }
@@ -85,8 +85,8 @@ export default function DetailServisScreen() {
   if (!servis) {
     return (
       <View style={styles.kosong}>
-        <Text style={styles.kosongJudul}>Data servis tidak ditemukan</Text>
-        <Pressable style={styles.tombol} onPress={kembali}>
+        <Text style={[styles.kosongJudul, { color: colors.textSecondary }]}>Data servis tidak ditemukan</Text>
+        <Pressable style={[styles.tombol, { backgroundColor: colors.accent }]} onPress={kembali}>
           <Text style={styles.tombolText}>Kembali</Text>
         </Pressable>
       </View>
@@ -103,7 +103,7 @@ export default function DetailServisScreen() {
       <Stack.Screen options={{ title: servis.jenis }} />
 
       <View style={[styles.card, { backgroundColor: colors.card }]} >
-        <View style={styles.ikon}>
+        <View style={[styles.ikon, { backgroundColor: colors.accentSoft }]}>
           <MaterialCommunityIcons name={cariIkon(servis.jenis)} size={32} color={MotoColors.accent} />
         </View>
         <Text style={[styles.jenis, { color: colors.text }]}>{servis.jenis}</Text>
@@ -114,7 +114,7 @@ export default function DetailServisScreen() {
             <Text style={[styles.infoLabel, { color: colors.textSecondary }]}>Saat servis</Text>
             <Text style={[styles.infoNilai, { color: colors.text }]}>{formatKm(servis.kilometer)} km</Text>
           </View>
-          <View style={styles.pemisah} />
+          <View style={[styles.pemisah, { backgroundColor: colors.border }]} />
           <View style={styles.info}>
             <Text style={[styles.infoLabel, { color: colors.textSecondary }]}>Sejak servis</Text>
             <Text style={[styles.infoNilai, { color: colors.text }]}>{formatKm(jarak)} km</Text>
@@ -155,11 +155,11 @@ export default function DetailServisScreen() {
       </Pressable>
 
       {pesanError !== '' && (
-        <View style={styles.kotakError}>
+        <View style={[styles.kotakError, { borderColor: colors.border }]}>
           <Text style={styles.kotakErrorText}>{pesanError}</Text>
         </View>
       )}
-      <Pressable style={styles.tombolHapus} onPress={hapus} disabled={menghapus}>
+      <Pressable style={[styles.tombolHapus, { backgroundColor: StatusColors.perlu.bg }]} onPress={hapus} disabled={menghapus}>
         <Text style={styles.tombolHapusText}>
           {konfirmasiHapus ? 'Tekan lagi untuk menghapus servis ini' : 'Hapus Servis'}
         </Text>
