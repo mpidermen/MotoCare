@@ -3,6 +3,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Keyboard,
   KeyboardAvoidingView,
   Alert,
   Image,
@@ -25,6 +26,15 @@ import { hapusFotoServis, unggahFotoServis } from '@/services/motocare-db';
 // Halaman /tambah-servis (tampil sebagai modal). Bisa dibuka dengan /tambah-servis?jenis=...
 export default function TambahServisScreen() {
   const insets = useSafeAreaInsets();
+  const scrollViewRef = useRef<ScrollView>(null);
+
+  useEffect(() => {
+    const subscription = Keyboard.addListener('keyboardDidShow', () => {
+      // Beri Android waktu menyelesaikan resize window sebelum menggulir form.
+      setTimeout(() => scrollViewRef.current?.scrollToEnd({ animated: true }), 80);
+    });
+    return () => subscription.remove();
+  }, []);
   const { colors } = useAppTheme();
   const { motor, riwayat, aturan, tambahServis } = useMotoCare();
   const { jenis: jenisDariRoute } = useLocalSearchParams<{ jenis?: string }>();
@@ -144,8 +154,8 @@ export default function TambahServisScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView keyboardDismissMode="on-drag"
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <ScrollView ref={scrollViewRef} keyboardDismissMode="on-drag"
       style={[styles.layar, { backgroundColor: colors.background }]}
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={[styles.konten, { paddingBottom: insets.bottom + 24 }]}>
