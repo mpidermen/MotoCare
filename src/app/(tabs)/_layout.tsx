@@ -1,11 +1,13 @@
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MotoColors } from '@/constants/motocare-theme';
 import { useAppTheme } from '@/context/theme-context';
 
 export default function TabLayout() {
   const { resolved } = useAppTheme();
+  const insets = useSafeAreaInsets();
   const dark = resolved === 'dark';
   return (
     <Tabs
