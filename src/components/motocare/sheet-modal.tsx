@@ -11,6 +11,7 @@ import {
   View,
 } from 'react-native';
 
+import { useAppTheme } from '@/context/theme-context';
 import { MotoColors } from '@/constants/motocare-theme';
 
 type SheetModalProps = {
@@ -22,6 +23,7 @@ type SheetModalProps = {
 
 // Panel yang muncul dari bawah layar, dipakai oleh form tambah servis & perbarui kilometer
 export function SheetModal({ visible, judul, onClose, children }: SheetModalProps) {
+  const { colors } = useAppTheme();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView
@@ -30,13 +32,13 @@ export function SheetModal({ visible, judul, onClose, children }: SheetModalProp
         {/* Area gelap di atas panel: ketuk untuk menutup */}
         <Pressable style={styles.areaTutup} onPress={onClose} />
 
-        <View style={styles.panel}>
+        <View style={[styles.panel, { backgroundColor: colors.card }]} >
           <View style={styles.header}>
-            <Text style={styles.judul}>{judul}</Text>
+            <Text style={[styles.judul, { color: colors.text }]}>{judul}</Text>
             <Pressable
               onPress={onClose}
               hitSlop={10}
-              style={styles.tombolTutup}
+              style={[styles.tombolTutup, { backgroundColor: colors.mutedSurface }]}
               accessibilityLabel="Tutup">
               <Ionicons name="close" size={20} color={MotoColors.textSecondary} />
             </Pressable>
