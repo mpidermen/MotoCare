@@ -5,19 +5,21 @@ import { MotoColors } from '@/constants/motocare-theme';
 import { useAppTheme } from '@/context/theme-context';
 
 export default function TabLayout() {
+  const { resolved } = useAppTheme();
+  const dark = resolved === 'dark';
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: MotoColors.accent,
-        tabBarInactiveTintColor: MotoColors.textSecondary,
+        tabBarActiveTintColor: dark ? '#83B5FF' : MotoColors.accent,
+        tabBarInactiveTintColor: dark ? '#9BAAC0' : MotoColors.textSecondary,
         tabBarStyle: {
-            height: 72,
+          height: 74,
           paddingTop: 9,
           paddingBottom: 10,
           paddingHorizontal: 8,
-          backgroundColor: MotoColors.card,
-          borderTopColor: MotoColors.border,
+          backgroundColor: dark ? '#111E33' : MotoColors.card,
+          borderTopColor: dark ? '#263750' : MotoColors.border,
           borderTopWidth: 1,
           elevation: 14,
         },
