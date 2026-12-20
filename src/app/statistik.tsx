@@ -24,7 +24,7 @@ export default function StatistikScreen() {
   const [mengekspor, setMengekspor] = useState(false);
   const [pesan, setPesan] = useState('');
   const [tahunAktif, setTahunAktif] = useState(new Date().getFullYear());
-  const [bulanAktif, setBulanAktif] = useState<number | null>(null);
+  const [bulanAktif, setBulanAktif] = useState<number | null>(null);\n  const [semuaPeriode, setSemuaPeriode] = useState(true);
 
   const tahunTersedia = useMemo(() => {
     const tahunData = riwayat.map((item) => Number(item.tanggal.slice(0, 4))).filter(Number.isFinite);
@@ -61,9 +61,9 @@ export default function StatistikScreen() {
       terakhir: daftarTerurut[0] ?? null,
       bulanPuncak: bulanPuncak?.jumlah ? bulanPuncak : null,
     };
-  }, [riwayat, tahunAktif, bulanAktif]);
+  }, [riwayat, tahunAktif, bulanAktif, semuaPeriode]);
 
-  const labelPeriode = bulanAktif === null ? `Semua Periode • ${tahunAktif}` : `${NAMA_BULAN[bulanAktif]} ${tahunAktif}`;
+  const labelPeriode = semuaPeriode ? 'Semua Periode' : bulanAktif === null ? `Semua Bulan • ${tahunAktif}` : `${NAMA_BULAN[bulanAktif]} ${tahunAktif}`;
   const eksporPdf = async () => {
     if (mengekspor || !adaMotor) return;
     setPesan('');
@@ -98,19 +98,19 @@ export default function StatistikScreen() {
       <View style={[styles.kartu, { backgroundColor: colors.card }]}>
         <View style={styles.headerPeriode}>
           <View style={styles.flex}><Text style={[styles.judul, { color: colors.text }]}>Filter Periode</Text><Text style={[styles.muted, { color: colors.textSecondary }]}>Pilih tahun dan bulan yang ingin dianalisis.</Text></View>
-          <Pressable onPress={() => setBulanAktif(null)} style={[styles.reset, { backgroundColor: bulanAktif === null ? colors.accentSoft : colors.mutedSurface }]}>
-            <Text style={[styles.resetText, { color: bulanAktif === null ? colors.accent : colors.textSecondary }]}>Semua</Text>
+          <Pressable onPress={() => { setSemuaPeriode(true); setBulanAktif(null); }} style={[styles.reset, { backgroundColor: semuaPeriode ? colors.accentSoft : colors.mutedSurface }]}>
+            <Text style={[styles.resetText, { color: semuaPeriode ? colors.accent : colors.textSecondary }]}>Semua</Text>
           </Pressable>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.daftarTahun}>
-          {tahunTersedia.map((tahun) => <Pressable key={tahun} onPress={() => { setTahunAktif(tahun); setBulanAktif(null); }} style={[styles.chipTahun, { backgroundColor: tahunAktif === tahun ? colors.primary : colors.mutedSurface }]}>
+          {tahunTersedia.map((tahun) => <Pressable key={tahun} onPress={() => { setTahunAktif(tahun); setBulanAktif(null); setSemuaPeriode(false); }} style={[styles.chipTahun, { backgroundColor: tahunAktif === tahun ? colors.primary : colors.mutedSurface }]}>
             <Text style={{ color: tahunAktif === tahun ? colors.onPrimary : colors.textSecondary, fontWeight: '800', fontSize: 12 }}>{tahun}</Text>
           </Pressable>)}
         </ScrollView>
         <View style={styles.gridBulan}>
           {NAMA_BULAN.map((nama, index) => {
             const aktif = bulanAktif === index;
-            return <Pressable key={nama} onPress={() => setBulanAktif(aktif ? null : index)} style={[styles.chipBulan, { backgroundColor: aktif ? colors.primary : colors.mutedSurface, borderColor: aktif ? colors.primary : colors.border }]}>
+            return <Pressable key={nama} onPress={() => { setSemuaPeriode(false); setBulanAktif(aktif ? null : index); }} style={[styles.chipBulan, { backgroundColor: aktif ? colors.primary : colors.mutedSurface, borderColor: aktif ? colors.primary : colors.border }]}>
               <Text style={{ color: aktif ? colors.onPrimary : colors.textSecondary, fontSize: 11, fontWeight: '700' }}>{nama.slice(0, 3)}</Text>
             </Pressable>;
           })}
@@ -121,7 +121,7 @@ export default function StatistikScreen() {
       <View style={[styles.kartuUtama, { backgroundColor: colors.navy }]}>
         <Ionicons name="clipboard-outline" size={23} color={colors.onPrimary}/>
         <Text style={styles.labelPutih}>TOTAL RIWAYAT SERVIS</Text><Text style={styles.angkaBesar}>{statistik.total}</Text>
-        <Text style={styles.mutedPutih}>{bulanAktif === null ? `Catatan servis tahun ${tahunAktif}` : `Catatan servis bulan ${NAMA_BULAN[bulanAktif]} ${tahunAktif}`}</Text>
+        <Text style={styles.mutedPutih}>{semuaPeriode ? 'Seluruh catatan servis kendaraan ini' : bulanAktif === null ? `Catatan servis tahun ${tahunAktif}` : `Catatan servis bulan ${NAMA_BULAN[bulanAktif]} ${tahunAktif}`}</Text>
       </View>
       <View style={styles.ringkasan}>
         <View style={[styles.kartuKecil, { backgroundColor: colors.card }]}><Text style={[styles.label, { color: colors.textSecondary }]}>JENIS SERVIS</Text><Text style={[styles.angka, { color: colors.text }]}>{statistik.jenis.length}</Text><Text style={[styles.muted, { color: colors.textSecondary }]}>Kategori pada periode ini</Text></View>
@@ -133,7 +133,7 @@ export default function StatistikScreen() {
         <View style={styles.grafik}>
           {statistik.bulanGrafik.map((b) => {
             const aktif = bulanAktif === b.index;
-            return <Pressable key={b.key} onPress={() => setBulanAktif(aktif ? null : b.index)} style={styles.kolom}>
+            return <Pressable key={b.key} onPress={() => { setSemuaPeriode(false); setBulanAktif(aktif ? null : b.index); }} style={styles.kolom}>
               <Text style={[styles.nilai, { color: colors.text }]}>{b.jumlah || ''}</Text>
               <View style={styles.areaBatang}>
                 <View style={[styles.batang, { height: b.jumlah ? Math.max(8, (b.jumlah / maksimum) * 96) : 3, opacity: b.jumlah ? 1 : 0.2, backgroundColor: aktif ? colors.accent : colors.primary, borderWidth: aktif ? 2 : 0, borderColor: colors.accent }]}/>
@@ -152,7 +152,7 @@ export default function StatistikScreen() {
       <View style={[styles.kartu, { backgroundColor: colors.card }]}>
         <Text style={[styles.judul, { color: colors.text }]}>Servis Terakhir pada Periode Ini</Text>
         {statistik.terakhir ? <><Text style={[styles.namaJenis, { color: colors.text }]}>{statistik.terakhir.jenis}</Text><Text style={[styles.muted, { color: colors.textSecondary }]}>{formatTanggal(statistik.terakhir.tanggal)} • {formatKm(statistik.terakhir.kilometer)} km</Text></> : <Text style={[styles.kosong, { color: colors.textSecondary }]}>Belum ada servis pada periode ini.</Text>}
-        {bulanAktif === null && statistik.bulanPuncak && <Text style={[styles.puncak, { color: colors.accent }]}>Bulan paling aktif: {statistik.bulanPuncak.nama} {tahunAktif} ({statistik.bulanPuncak.jumlah} servis)</Text>}
+        {!semuaPeriode && bulanAktif === null && statistik.bulanPuncak && <Text style={[styles.puncak, { color: colors.accent }]}>Bulan paling aktif: {statistik.bulanPuncak.nama} {tahunAktif} ({statistik.bulanPuncak.jumlah} servis)</Text>}
       </View>
       <Pressable style={[styles.tombol, mengekspor && styles.nonaktif]} onPress={eksporPdf} disabled={mengekspor}>
         {mengekspor ? <ActivityIndicator color={colors.onPrimary}/> : <Ionicons name="document-text-outline" size={20} color={colors.onPrimary}/>}
