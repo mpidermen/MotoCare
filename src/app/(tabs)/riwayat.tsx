@@ -43,8 +43,8 @@ export default function RiwayatScreen() {
             <Pressable
               key={nama}
               onPress={() => pilihFilter(nama)}
-              style={[styles.chip, { backgroundColor: colors.card, borderColor: colors.border }, aktif && styles.chipAktif]}>
-              <Text style={[styles.chipText, { color: colors.text }, aktif && styles.chipTextAktif]}>{nama}</Text>
+              style={[styles.chip, { backgroundColor: aktif ? colors.accent : colors.card, borderColor: aktif ? colors.accent : colors.border }]}>
+              <Text style={[styles.chipText, { color: aktif ? colors.onNavy : colors.text }]}>{nama}</Text>
             </Pressable>
           );
         })}
@@ -58,7 +58,7 @@ export default function RiwayatScreen() {
       />
 
       <Pressable
-        style={({ pressed }) => [styles.tombol, pressed && styles.ditekan]}
+        style={({ pressed }) => [styles.tombol, { backgroundColor: colors.accent }, pressed && styles.ditekan]}
         onPress={() => router.push('/tambah-servis')}>
         <Text style={styles.tombolText}>Tambah Servis</Text>
       </Pressable>
