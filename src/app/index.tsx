@@ -184,6 +184,15 @@ export default function Index() {
             </Pressable>
           </View>
 
+          <View style={styles.aksiBaris}>
+            <Pressable
+              style={({ pressed }) => [styles.aksi, styles.aksiSekunder, pressed && styles.ditekan]}
+              onPress={() => router.push('/statistik')}>
+              <Ionicons name="stats-chart" size={20} color={MotoColors.accent} />
+              <Text style={styles.aksiTextSekunder}>Statistik Servis</Text>
+            </Pressable>
+          </View>
+
           {/* Modul 5: pengingat servis (notifikasi lokal) */}
           <View style={styles.aksiBaris}>
             <Pressable
