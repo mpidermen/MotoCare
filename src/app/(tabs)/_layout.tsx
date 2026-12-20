@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 
 import { MotoColors } from '@/constants/motocare-theme';
+import { useAppTheme } from '@/context/theme-context';
 
 export default function TabLayout() {
   return (
