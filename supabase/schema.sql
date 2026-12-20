@@ -46,9 +46,9 @@ create table if not exists public.riwayat_servis (
 create table if not exists public.aturan_servis (
   id          bigint generated always as identity primary key,
   user_id     uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  motor_id    uuid references public.motors (id) on delete cascade,
   jenis       text not null,
-  interval_km integer not null check (interval_km > 0),
-  unique (user_id, jenis)
+  interval_km integer not null check (interval_km > 0)
 );
 
 -- Index supaya pencarian per pengguna / per motor cepat
@@ -56,6 +56,9 @@ create index if not exists motors_user_id_idx         on public.motors (user_id)
 create index if not exists riwayat_servis_user_id_idx on public.riwayat_servis (user_id);
 create index if not exists riwayat_servis_motor_id_idx on public.riwayat_servis (motor_id);
 create index if not exists aturan_servis_user_id_idx  on public.aturan_servis (user_id);
+create index if not exists aturan_servis_motor_id_idx on public.aturan_servis (motor_id);
+create unique index if not exists aturan_servis_motor_id_jenis_key
+  on public.aturan_servis (motor_id, jenis) where motor_id is not null;
 
 -- ---------------------------------------------------------------------
 -- 2. ROW LEVEL SECURITY (RLS)
@@ -138,9 +141,18 @@ drop policy if exists "aturan_delete_own" on public.aturan_servis;
 create policy "aturan_select_own" on public.aturan_servis for select to authenticated
   using ((select auth.uid()) = user_id);
 create policy "aturan_insert_own" on public.aturan_servis for insert to authenticated
-  with check ((select auth.uid()) = user_id);
+  with check (
+    (select auth.uid()) = user_id
+    and motor_id is not null
+    and exists (select 1 from public.motors m where m.id = motor_id and m.user_id = (select auth.uid()))
+  );
 create policy "aturan_update_own" on public.aturan_servis for update to authenticated
-  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+  using ((select auth.uid()) = user_id)
+  with check (
+    (select auth.uid()) = user_id
+    and motor_id is not null
+    and exists (select 1 from public.motors m where m.id = motor_id and m.user_id = (select auth.uid()))
+  );
 create policy "aturan_delete_own" on public.aturan_servis for delete to authenticated
   using ((select auth.uid()) = user_id);
 
@@ -160,12 +172,7 @@ begin
   values (new.id, coalesce(new.raw_user_meta_data ->> 'nama', ''))
   on conflict (id) do nothing;
 
-  insert into public.aturan_servis (user_id, jenis, interval_km) values
-    (new.id, 'Ganti Oli Mesin', 3000),
-    (new.id, 'Ganti Oli Gardan', 8000),
-    (new.id, 'Servis CVT', 8000),
-    (new.id, 'Ganti Busi', 12000)
-  on conflict (user_id, jenis) do nothing;
+  -- Aturan servis dibuat setelah pengguna menambahkan motor pertama melalui aplikasi.
 
   return new;
 end;
@@ -186,16 +193,19 @@ select u.id, coalesce(u.raw_user_meta_data ->> 'nama', '')
 from auth.users u
 on conflict (id) do nothing;
 
-insert into public.aturan_servis (user_id, jenis, interval_km)
-select u.id, a.jenis, a.interval_km
-from auth.users u
+insert into public.aturan_servis (user_id, motor_id, jenis, interval_km)
+select m.user_id, m.id, a.jenis, a.interval_km
+from public.motors m
 cross join (values
   ('Ganti Oli Mesin', 3000),
   ('Ganti Oli Gardan', 8000),
   ('Servis CVT', 8000),
   ('Ganti Busi', 12000)
 ) as a (jenis, interval_km)
-on conflict (user_id, jenis) do nothing;
+where not exists (
+  select 1 from public.aturan_servis r
+  where r.motor_id = m.id and r.jenis = a.jenis
+);
 
 -- ---------------------------------------------------------------------
 -- 5. MODUL 5: PENGINGAT SERVIS (isi sama dengan supabase/migrations/modul5_pengingat.sql)
