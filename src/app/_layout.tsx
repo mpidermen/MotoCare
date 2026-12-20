@@ -8,11 +8,11 @@ import {
   useSegments,
 } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef } from 'react';
 import {
   ActivityIndicator,
   StyleSheet,
+  StatusBar,
   useColorScheme,
   View,
 } from 'react-native';
@@ -211,7 +211,7 @@ function GlobalStatusBar() {
 
   return (
     <StatusBar
-      style={resolved === 'dark' ? 'light' : 'dark'}
+      barStyle={resolved === 'dark' ? 'light-content' : 'dark-content'}
       backgroundColor={colors.mutedSurface}
       translucent={false}
     />
