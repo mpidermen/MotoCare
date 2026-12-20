@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { useAppTheme } from '@/context/theme-context';
 import { MotoColors } from '@/constants/motocare-theme';
 import { useMerekMotor } from '@/hooks/use-merek-motor';
 
@@ -18,6 +19,7 @@ const BATAS_TAMPIL = 12;
 // Pemilih merek dari External API (NHTSA vPIC): ada loading, error + coba lagi, dan pencarian
 export function MerekPicker({ merekTerpilih, onPilih }: MerekPickerProps) {
   const { daftar, loading, error, cobaLagi } = useMerekMotor();
+  const { colors } = useAppTheme();
   const [kata, setKata] = useState('');
 
   const kunci = kata.trim().toUpperCase();
@@ -34,16 +36,16 @@ export function MerekPicker({ merekTerpilih, onPilih }: MerekPickerProps) {
   const tampil = cocok.slice(0, BATAS_TAMPIL);
 
   const judul = (
-    <Text style={styles.judul}>Pilih merek dari katalog</Text>
+    <Text style={[styles.judul, { color: colors.text }]}>Pilih merek dari katalog</Text>
   );
 
   if (loading) {
     return (
-      <View style={styles.kotak}>
+      <View style={[styles.kotak, { backgroundColor: colors.card, borderColor: colors.border }]}>
         {judul}
         <View style={styles.tengah}>
           <ActivityIndicator color={MotoColors.accent} />
-          <Text style={styles.info}>Memuat daftar merek...</Text>
+          <Text style={[styles.info, { color: colors.textSecondary }]}>Memuat daftar merek...</Text>
         </View>
       </View>
     );
@@ -88,7 +90,7 @@ export function MerekPicker({ merekTerpilih, onPilih }: MerekPickerProps) {
         placeholderTextColor={MotoColors.textSecondary}
         autoCapitalize="none"
         autoCorrect={false}
-        style={styles.input}
+        style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
       />
 
       <Text style={styles.info}>
@@ -107,15 +109,15 @@ export function MerekPicker({ merekTerpilih, onPilih }: MerekPickerProps) {
               <Pressable
                 key={merek.id}
                 onPress={() => onPilih(merek.nama)}
-                style={[styles.chip, aktif && styles.chipAktif]}>
-                <Text style={[styles.chipText, aktif && styles.chipTextAktif]}>{merek.nama}</Text>
+                style={[styles.chip, { backgroundColor: colors.mutedSurface, borderColor: colors.border }, aktif && styles.chipAktif]}>
+                <Text style={[styles.chipText, { color: colors.text }, aktif && styles.chipTextAktif]}>{merek.nama}</Text>
               </Pressable>
             );
           })}
         </View>
       )}
 
-      <Text style={styles.sumber}>Sumber data: NHTSA vPIC (basis data kendaraan AS)</Text>
+      <Text style={[styles.sumber, { color: colors.textSecondary }]}>Sumber data: NHTSA vPIC (basis data kendaraan AS)</Text>
     </View>
   );
 }
