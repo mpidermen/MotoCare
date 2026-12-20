@@ -8,6 +8,7 @@ import {
   RefreshControl,
   ScrollView,
   StyleSheet,
+  StatusBar,
   Text,
   View,
 } from 'react-native';
@@ -44,7 +45,7 @@ function buatSapaan(jam: number): string {
 
 export default function Index() {
   const insets = useSafeAreaInsets();
-  const { colors } = useAppTheme();
+  const { colors, resolved } = useAppTheme();
   const {
     motor,
     adaMotor,
@@ -93,10 +94,15 @@ export default function Index() {
 
   return (
     <View style={[styles.layar, { backgroundColor: colors.background }]}>
+      <StatusBar
+        barStyle={resolved === 'dark' ? 'light-content' : 'dark-content'}
+        backgroundColor={colors.mutedSurface}
+      />
+      <View style={{ height: insets.top, backgroundColor: colors.mutedSurface }} />
       <ScrollView
         contentContainerStyle={[
           styles.konten,
-          { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 },
+          { paddingTop: 16, paddingBottom: insets.bottom + 24 },
         ]}
         showsVerticalScrollIndicator={false}
         // Pull-to-refresh: tarik ke bawah untuk mengambil ulang data dari Supabase
@@ -111,9 +117,6 @@ export default function Index() {
             <View style={styles.headerKanan}>
               <Pressable onPress={() => router.push('/notifikasi')} hitSlop={8} style={styles.tombolKeluar} accessibilityLabel="Pusat notifikasi">
                 <Ionicons name="notifications-outline" size={22} color={colors.textSecondary} />
-              </Pressable>
-              <Pressable onPress={() => router.push('/profil')} hitSlop={8} style={styles.tombolKeluar} accessibilityLabel="Profil pengguna">
-                <Ionicons name="person-outline" size={22} color={colors.textSecondary} />
               </Pressable>
               <View style={styles.logo}>
                 <MaterialCommunityIcons name="motorbike" size={24} color={colors.accent} />
