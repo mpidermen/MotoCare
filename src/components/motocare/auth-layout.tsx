@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
+import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { cardShadow, Gap, type MotoPalette } from '@/constants/motocare-theme';
@@ -27,7 +28,14 @@ export function AuthLayout({ judul, subjudul, children }: AuthLayoutProps) {
         keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.konten, { paddingBottom: insets.bottom + 24 }]}>
-        <View style={[styles.hero, { paddingTop: insets.top + 28 }]}>
+        <View style={[styles.hero, { paddingTop: insets.top + 12 }]}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Kembali ke pengenalan MotoCare"
+            onPress={() => router.replace('/onboarding')}
+            style={styles.tombolKembali}>
+            <Text style={styles.teksKembali}>‹  Kembali</Text>
+          </Pressable>
           <View style={styles.logo}>
             <Image
               source={require('@/assets/branding/motocare-mark.png')}
@@ -77,6 +85,8 @@ const createStyles = (c: MotoPalette) =>
     layar: { flex: 1, backgroundColor: c.background },
     konten: { flexGrow: 1 },
     hero: { backgroundColor: c.navy, alignItems: 'center', paddingBottom: 72, paddingHorizontal: 20, borderBottomLeftRadius: 32, borderBottomRightRadius: 32 },
+    tombolKembali: { alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 4, marginBottom: 8 },
+    teksKembali: { color: c.onNavy, fontSize: 15, fontWeight: '700' },
     logo: { width: 88, height: 88, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' },
     logoImage: { width: 84, height: 84 },
     brand: { marginTop: Gap.md, fontSize: 28, fontWeight: '800', color: c.onNavy },
