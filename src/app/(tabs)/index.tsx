@@ -96,7 +96,6 @@ export default function Index() {
     <View style={[styles.layar, { backgroundColor: colors.background }]}>
       <StatusBar
         barStyle={resolved === 'dark' ? 'light-content' : 'dark-content'}
-        backgroundColor={colors.mutedSurface}
       />
       <View style={{ height: insets.top, backgroundColor: colors.mutedSurface }} />
       <ScrollView
