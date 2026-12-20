@@ -37,6 +37,8 @@ interface RiwayatRow {
 }
 
 interface AturanRow {
+  id: number;
+  motor_id: string;
   jenis: string;
   interval_km: number;
 }
@@ -62,6 +64,8 @@ const keRiwayat = (r: RiwayatRow): RiwayatServis => ({
 });
 
 const keAturan = (r: AturanRow): AturanServis => ({
+  id: r.id,
+  motorId: r.motor_id,
   jenis: r.jenis,
   intervalKm: r.interval_km,
   ikon: cariIkon(r.jenis),
@@ -116,7 +120,7 @@ export async function ambilSemuaRiwayat(): Promise<RiwayatServis[]> {
 export async function ambilAturan(): Promise<AturanServis[]> {
   const { data, error } = await supabase
     .from('aturan_servis')
-    .select('jenis, interval_km')
+    .select('id, motor_id, jenis, interval_km')
     .order('id', { ascending: true })
     .returns<AturanRow[]>();
   if (error) throw buatError(error);
@@ -137,6 +141,18 @@ export async function simpanMotorBaru(data: DataMotor): Promise<Motor> {
     .select('id, nama, merek, model, kilometer_saat_ini')
     .single<MotorRow>();
   if (error) throw buatError(error);
+
+  const { error: aturanError } = await supabase.from('aturan_servis').insert(
+    (await import('@/data/motocare')).aturanServis.map((aturan) => ({
+      motor_id: baris.id,
+      jenis: aturan.jenis,
+      interval_km: aturan.intervalKm,
+    })),
+  );
+  if (aturanError) {
+    await supabase.from('motors').delete().eq('id', baris.id);
+    throw buatError(aturanError);
+  }
   return keMotor(baris);
 }
 
@@ -155,6 +171,45 @@ export async function simpanServisBaru(motorId: string, data: DataServis): Promi
     .single<RiwayatRow>();
   if (error) throw buatError(error);
   return keRiwayat(baris);
+}
+
+
+export async function simpanAturanBaru(
+  motorId: string,
+  jenis: string,
+  intervalKm: number,
+): Promise<AturanServis> {
+  const { data, error } = await supabase
+    .from('aturan_servis')
+    .insert({ motor_id: motorId, jenis: jenis.trim(), interval_km: intervalKm })
+    .select('id, motor_id, jenis, interval_km')
+    .single<AturanRow>();
+  if (error) throw buatError(error);
+  return keAturan(data);
+}
+
+export async function ubahAturanDb(
+  id: number,
+  motorId: string,
+  jenis: string,
+  intervalKm: number,
+): Promise<void> {
+  const { error } = await supabase.rpc('ubah_jenis_servis', {
+    p_aturan_id: id,
+    p_motor_id: motorId,
+    p_jenis_baru: jenis.trim(),
+    p_interval_km: intervalKm,
+  });
+  if (error) throw buatError(error);
+}
+
+export async function hapusAturanDb(id: number, motorId: string): Promise<void> {
+  const { error } = await supabase
+    .from('aturan_servis')
+    .delete()
+    .eq('id', id)
+    .eq('motor_id', motorId);
+  if (error) throw buatError(error);
 }
 
 // ---------- UPDATE ----------
