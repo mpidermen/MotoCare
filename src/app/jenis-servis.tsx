@@ -103,7 +103,7 @@ export default function JenisServisScreen() {
 
   if (!adaMotor) {
     return (
-      <View style={styles.tengah}>
+      <View style={[styles.tengah, { backgroundColor: colors.background }]}
         <Text style={[styles.info, { color: colors.textSecondary }]}>Tambahkan motor terlebih dahulu untuk mengatur jenis servis.</Text>
         <Pressable style={styles.tombol} onPress={() => router.push('/tambah-motor')}>
           <Text style={styles.tombolText}>Tambah Motor</Text>
@@ -125,8 +125,8 @@ export default function JenisServisScreen() {
       </View>
 
       {aturan.length === 0 ? (
-        <View style={styles.kosong}>
-          <Text style={styles.info}>Belum ada jenis servis. Tambahkan jenis servis pertama.</Text>
+        <View style={[styles.kosong, { backgroundColor: colors.card, borderColor: colors.border }]}
+          <Text style={[styles.info, { color: colors.textSecondary }]}>Belum ada jenis servis. Tambahkan jenis servis pertama.</Text>
         </View>
       ) : (
         aturan.map((item) => (
@@ -134,13 +134,13 @@ export default function JenisServisScreen() {
             <View style={styles.baris}>
               <View style={styles.teks}>
                 <Text style={[styles.nama, { color: colors.text }]}>{item.jenis}</Text>
-                <Text style={styles.interval}>Setiap {formatKm(item.intervalKm)} km</Text>
+                <Text style={[styles.interval, { color: colors.textSecondary }]}>Setiap {formatKm(item.intervalKm)} km</Text>
               </View>
               <Pressable
-                style={styles.ikonAksi}
+                style={[styles.ikonAksi, { backgroundColor: colors.mutedSurface }]}
                 onPress={() => mulaiUbah(item.id!, item.jenis, item.intervalKm)}
                 accessibilityLabel={`Ubah ${item.jenis}`}>
-                <Ionicons name="pencil" size={19} color={MotoColors.accent} />
+                <Ionicons name="pencil" size={19} color={colors.accent} />
               </Pressable>
               <Pressable
                 style={styles.ikonAksi}
@@ -150,20 +150,20 @@ export default function JenisServisScreen() {
               </Pressable>
             </View>
             {editId === item.id && (
-              <Text style={styles.catatanEdit}>Sedang mengubah aturan ini.</Text>
+              <Text style={[styles.catatanEdit, { color: colors.accent }]}>Sedang mengubah aturan ini.</Text>
             )}
           </View>
         ))
       )}
 
       <View style={[styles.form, { backgroundColor: colors.card, borderColor: colors.border }]}>
-        <Text style={styles.formJudul}>{editId === null ? 'Tambah Jenis Servis' : 'Ubah Jenis Servis'}</Text>
-        <Text style={styles.label}>Nama jenis servis</Text>
+        <Text style={[styles.formJudul, { color: colors.text }]}>{editId === null ? 'Tambah Jenis Servis' : 'Ubah Jenis Servis'}</Text>
+        <Text style={[styles.label, { color: colors.text }]} >Nama jenis servis</Text>
         <TextInput
           value={nama}
           onChangeText={setNama}
           placeholder="Contoh: Ganti Filter Udara"
-          placeholderTextColor={MotoColors.textSecondary}
+          placeholderTextColor={colors.textSecondary}
           style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
           maxLength={80}
         />
@@ -174,9 +174,9 @@ export default function JenisServisScreen() {
           placeholder="Contoh: 6000"
           placeholderTextColor={MotoColors.textSecondary}
           keyboardType="numeric"
-          style={styles.input}
+          style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
         />
-        <Text style={styles.infoKecil}>
+        <Text style={[styles.infoKecil, { color: colors.textSecondary }]}>
           Target servis dihitung dari kilometer terakhir jenis servis tersebut dicatat ditambah interval ini.
         </Text>
         {error !== '' && <Text style={styles.error}>{error}</Text>}
@@ -184,8 +184,8 @@ export default function JenisServisScreen() {
           {loading ? <ActivityIndicator color={MotoColors.onNavy} /> : <Text style={styles.tombolText}>{editId === null ? 'Tambah Jenis Servis' : 'Simpan Perubahan'}</Text>}
         </Pressable>
         {editId !== null && (
-          <Pressable style={styles.tombolSekunder} onPress={resetForm} disabled={loading}>
-            <Text style={styles.tombolSekunderText}>Batal Mengubah</Text>
+          <Pressable style={[styles.tombolSekunder, { borderColor: colors.border }]} onPress={resetForm} disabled={loading}>
+            <Text style={[styles.tombolSekunderText, { color: colors.accent }]}>Batal Mengubah</Text>
           </Pressable>
         )}
       </View>
