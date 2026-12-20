@@ -1,43 +1,35 @@
 import type { StatusServis } from '@/data/motocare';
 
-// Palet warna MotoCare: navy sebagai warna utama, biru sebagai aksen.
-// Hijau / oranye / merah HANYA dipakai untuk status servis.
+// Design tokens MotoCare: premium automotive blue, soft surfaces, and high-contrast text.
 export const MotoColors = {
-  navy: '#0B1B33',
-  navyLight: '#16315C',
-  background: '#F3F5F9',
+  navy: '#10213D',
+  navyLight: '#1C3D70',
+  background: '#F3F6FC',
   card: '#FFFFFF',
-  text: '#0F172A',
-  textSecondary: '#64748B',
-  border: '#E3E8F0',
+  text: '#13213A',
+  textSecondary: '#71809A',
+  border: '#E2E9F4',
   accent: '#2563EB',
-  accentSoft: '#DBEAFE',
+  accentSoft: '#E7F0FF',
   onNavy: '#FFFFFF',
-  onNavyMuted: '#9FB3D1',
+  onNavyMuted: '#B8C8E3',
 } as const;
 
-// Warna tiap status servis (teks, latar chip, dan warna progress bar)
 export const StatusColors: Record<StatusServis, { fg: string; bg: string; bar: string }> = {
   aman: { fg: '#15803D', bg: '#DCFCE7', bar: '#22C55E' },
-  segera: { fg: '#C2410C', bg: '#FFEDD5', bar: '#F97316' },
+  segera: { fg: '#B45309', bg: '#FEF3C7', bar: '#F59E0B' },
   perlu: { fg: '#B91C1C', bg: '#FEE2E2', bar: '#EF4444' },
   belum: { fg: '#475569', bg: '#E2E8F0', bar: '#94A3B8' },
 };
 
-// Jarak antar elemen supaya konsisten di semua komponen
-export const Gap = {
-  xs: 4,
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 24,
-} as const;
+export const Gap = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, '2xl': 32 } as const;
 
-// Shadow halus untuk card (iOS pakai shadow*, Android pakai elevation)
+export const Radius = { sm: 10, md: 14, lg: 18, xl: 24, pill: 999 } as const;
+
 export const CardShadow = {
-  shadowColor: '#0B1B33',
-  shadowOffset: { width: 0, height: 4 },
-  shadowOpacity: 0.07,
-  shadowRadius: 12,
-  elevation: 3,
+  shadowColor: '#10213D',
+  shadowOffset: { width: 0, height: 7 },
+  shadowOpacity: 0.08,
+  shadowRadius: 18,
+  elevation: 4,
 } as const;
