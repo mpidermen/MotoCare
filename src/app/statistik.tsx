@@ -1,0 +1,134 @@
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { CardShadow, MotoColors } from '@/constants/motocare-theme';
+import { useMotoCare } from '@/context/motocare-context';
+import { formatKm, formatTanggal, urutkanRiwayat } from '@/data/motocare';
+import { eksporLaporanServisPdf } from '@/services/laporan-pdf';
+
+const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const kunciBulan = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+
+export default function StatistikScreen() {
+  const insets = useSafeAreaInsets();
+  const { motor, adaMotor, riwayat, isLoading } = useMotoCare();
+  const [mengekspor, setMengekspor] = useState(false);
+  const [pesan, setPesan] = useState('');
+
+  const statistik = useMemo(() => {
+    const sekarang = new Date();
+    const bulan = Array.from({ length: 6 }, (_, i) => {
+      const tanggal = new Date(sekarang.getFullYear(), sekarang.getMonth() - 5 + i, 1);
+      return { key: kunciBulan(tanggal), nama: BULAN[tanggal.getMonth()], tahun: tanggal.getFullYear(), jumlah: 0 };
+    });
+    const hitungJenis = new Map<string, number>();
+    riwayat.forEach((item) => {
+      hitungJenis.set(item.jenis, (hitungJenis.get(item.jenis) ?? 0) + 1);
+      const target = bulan.find((b) => b.key === item.tanggal.slice(0, 7));
+      if (target) target.jumlah += 1;
+    });
+    const jenis = [...hitungJenis.entries()].map(([nama, jumlah]) => ({ nama, jumlah }))
+      .sort((a, b) => b.jumlah - a.jumlah || a.nama.localeCompare(b.nama));
+    return {
+      total: riwayat.length, jenis, bulan,
+      totalEnamBulan: bulan.reduce((sum, item) => sum + item.jumlah, 0),
+      terakhir: urutkanRiwayat(riwayat)[0] ?? null,
+      bulanPuncak: [...bulan].sort((a, b) => b.jumlah - a.jumlah)[0],
+    };
+  }, [riwayat]);
+
+  const eksporPdf = async () => {
+    if (mengekspor || !adaMotor) return;
+    setPesan(''); setMengekspor(true);
+    try {
+      await eksporLaporanServisPdf(motor, riwayat);
+      setPesan('Laporan PDF berhasil disiapkan.');
+    } catch (error) {
+      setPesan(error instanceof Error ? error.message : 'Gagal membuat laporan PDF.');
+    } finally { setMengekspor(false); }
+  };
+
+  if (isLoading) return <View style={styles.tengah}><ActivityIndicator size="large" color={MotoColors.accent}/><Text style={styles.muted}>Memuat statistik...</Text></View>;
+  if (!adaMotor) return <View style={styles.tengah}><MaterialCommunityIcons name="motorbike" size={44} color={MotoColors.textSecondary}/><Text style={styles.judul}>Belum ada kendaraan</Text><Text style={styles.muted}>Tambahkan motor terlebih dahulu.</Text><Pressable style={styles.tombol} onPress={() => router.push('/tambah-motor')}><Text style={styles.tombolText}>Tambah Motor</Text></Pressable></View>;
+
+  const maksimum = Math.max(1, ...statistik.bulan.map((b) => b.jumlah));
+  return (
+    <ScrollView style={styles.layar} contentContainerStyle={[styles.konten, { paddingBottom: insets.bottom + 28 }]}>
+      <View style={styles.motorCard}>
+        <View style={styles.ikonMotor}><MaterialCommunityIcons name="motorbike" size={25} color={MotoColors.accent}/></View>
+        <View style={styles.flex}><Text style={styles.label}>KENDARAAN AKTIF</Text><Text style={styles.namaMotor}>{motor.nama}</Text><Text style={styles.muted}>{motor.merek}{motor.model ? ` • ${motor.model}` : ''}</Text></View>
+      </View>
+      <View style={styles.kartuUtama}>
+        <Ionicons name="clipboard-outline" size={23} color="#FFFFFF"/>
+        <Text style={styles.labelPutih}>TOTAL RIWAYAT SERVIS</Text><Text style={styles.angkaBesar}>{statistik.total}</Text>
+        <Text style={styles.mutedPutih}>Catatan servis untuk kendaraan ini</Text>
+      </View>
+      <View style={styles.ringkasan}>
+        <View style={styles.kartuKecil}><Text style={styles.label}>JENIS SERVIS</Text><Text style={styles.angka}>{statistik.jenis.length}</Text><Text style={styles.muted}>Kategori tercatat</Text></View>
+        <View style={styles.kartuKecil}><Text style={styles.label}>6 BULAN TERAKHIR</Text><Text style={styles.angka}>{statistik.totalEnamBulan}</Text><Text style={styles.muted}>Catatan servis</Text></View>
+      </View>
+      <View style={styles.kartu}>
+        <Text style={styles.judul}>Aktivitas 6 Bulan Terakhir</Text><Text style={styles.muted}>Jumlah catatan servis per bulan</Text>
+        <View style={styles.grafik}>
+          {statistik.bulan.map((b) => <View key={b.key} style={styles.kolom}>
+            <Text style={styles.nilai}>{b.jumlah || ''}</Text><View style={styles.areaBatang}>
+              <View style={[styles.batang, { height: b.jumlah ? Math.max(8, (b.jumlah / maksimum) * 96) : 3, opacity: b.jumlah ? 1 : 0.2 }]}/>
+            </View><Text style={styles.namaBulan}>{b.nama}</Text><Text style={styles.tahun}>{b.tahun}</Text>
+          </View>)}
+        </View>
+        {statistik.total === 0 && <Text style={styles.kosong}>Belum ada data untuk ditampilkan.</Text>}
+      </View>
+      <View style={styles.kartu}>
+        <Text style={styles.judul}>Servis Berdasarkan Jenis</Text>
+        {statistik.jenis.length === 0 ? <Text style={styles.kosong}>Belum ada riwayat servis.</Text> : statistik.jenis.map((item) =>
+          <View key={item.nama} style={styles.barisJenis}><View style={styles.flex}><Text style={styles.namaJenis}>{item.nama}</Text>
+            <View style={styles.track}><View style={[styles.isiTrack, { width: `${(item.jumlah / statistik.total) * 100}%` }]}/></View>
+          </View><Text style={styles.jumlah}>{item.jumlah}x</Text></View>)}
+      </View>
+      <View style={styles.kartu}>
+        <Text style={styles.judul}>Servis Terakhir</Text>
+        {statistik.terakhir ? <><Text style={styles.namaJenis}>{statistik.terakhir.jenis}</Text><Text style={styles.muted}>{formatTanggal(statistik.terakhir.tanggal)} • {formatKm(statistik.terakhir.kilometer)} km</Text></> : <Text style={styles.kosong}>Belum ada servis yang tercatat.</Text>}
+        {statistik.bulanPuncak && statistik.bulanPuncak.jumlah > 0 && <Text style={styles.puncak}>Bulan paling aktif: {statistik.bulanPuncak.nama} {statistik.bulanPuncak.tahun} ({statistik.bulanPuncak.jumlah} servis)</Text>}
+      </View>
+      <Pressable style={[styles.tombol, mengekspor && styles.nonaktif]} onPress={eksporPdf} disabled={mengekspor}>
+        {mengekspor ? <ActivityIndicator color="#FFFFFF"/> : <Ionicons name="document-text-outline" size={20} color="#FFFFFF"/>}
+        <Text style={styles.tombolText}>{mengekspor ? 'Menyiapkan PDF...' : 'Ekspor Laporan PDF'}</Text>
+      </Pressable>
+      {pesan !== '' && <Text style={styles.pesan}>{pesan}</Text>}
+      <Text style={styles.catatan}>Statistik dan PDF hanya menggunakan riwayat kendaraan aktif. Fitur biaya perawatan belum disertakan.</Text>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  layar:{flex:1,backgroundColor:MotoColors.background}, konten:{padding:20,gap:16},
+  tengah:{flex:1,alignItems:'center',justifyContent:'center',gap:12,padding:24,backgroundColor:MotoColors.background},
+  motorCard:{flexDirection:'row',alignItems:'center',gap:12,backgroundColor:MotoColors.card,borderRadius:18,padding:16,...CardShadow},
+  ikonMotor:{width:48,height:48,borderRadius:15,backgroundColor:MotoColors.accentSoft,alignItems:'center',justifyContent:'center'},
+  flex:{flex:1},label:{color:MotoColors.textSecondary,fontSize:10,fontWeight:'800',letterSpacing:0.6},
+  namaMotor:{color:MotoColors.text,fontSize:18,fontWeight:'800',marginTop:3},judul:{color:MotoColors.text,fontSize:17,fontWeight:'800'},
+  muted:{color:MotoColors.textSecondary,fontSize:12,marginTop:3,lineHeight:18},
+  kartuUtama:{backgroundColor:MotoColors.navy,borderRadius:20,padding:20,gap:5},
+  labelPutih:{color:'#CBD5E1',fontSize:10,fontWeight:'800',marginTop:4},angkaBesar:{color:'#FFFFFF',fontSize:38,fontWeight:'900'},
+  mutedPutih:{color:'#CBD5E1',fontSize:12},ringkasan:{flexDirection:'row',gap:12},
+  kartuKecil:{flex:1,backgroundColor:MotoColors.card,borderRadius:16,padding:16,gap:4,...CardShadow},
+  angka:{color:MotoColors.text,fontSize:27,fontWeight:'900'},kartu:{backgroundColor:MotoColors.card,borderRadius:18,padding:18,gap:12,...CardShadow},
+  grafik:{flexDirection:'row',alignItems:'flex-end',justifyContent:'space-between',height:145,paddingTop:10},
+  kolom:{flex:1,alignItems:'center',height:'100%',gap:4},nilai:{height:14,color:MotoColors.text,fontSize:11,fontWeight:'700'},
+  areaBatang:{flex:1,width:'100%',alignItems:'center',justifyContent:'flex-end'},
+  batang:{width:'58%',minHeight:3,borderRadius:7,backgroundColor:MotoColors.accent},
+  namaBulan:{color:MotoColors.textSecondary,fontSize:10,fontWeight:'700'},tahun:{color:MotoColors.textSecondary,fontSize:8},
+  kosong:{color:MotoColors.textSecondary,fontSize:13,textAlign:'center',paddingVertical:10},
+  barisJenis:{flexDirection:'row',alignItems:'center',gap:12},namaJenis:{color:MotoColors.text,fontSize:14,fontWeight:'700'},
+  track:{height:7,borderRadius:8,backgroundColor:MotoColors.background,overflow:'hidden',marginTop:7},
+  isiTrack:{height:'100%',borderRadius:8,backgroundColor:MotoColors.accent},
+  jumlah:{minWidth:30,textAlign:'right',color:MotoColors.accent,fontSize:13,fontWeight:'800'},
+  puncak:{color:MotoColors.accent,fontSize:12,fontWeight:'700'},
+  tombol:{backgroundColor:MotoColors.accent,borderRadius:15,paddingVertical:15,paddingHorizontal:18,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:10},
+  tombolText:{color:'#FFFFFF',fontSize:15,fontWeight:'800'},nonaktif:{opacity:0.65},
+  pesan:{color:MotoColors.textSecondary,textAlign:'center',fontSize:12},
+  catatan:{color:MotoColors.textSecondary,fontSize:11,lineHeight:17,textAlign:'center'},
+});
