@@ -37,7 +37,7 @@
       [
         "expo-notifications",
         {
-          "icon": "./assets/branding/motocare-app-icon.png",
+          "icon": "./assets/branding/motocare-notification-icon.png",
           "color": "#2563EB",
           "defaultChannel": "servis",
           "enableRemoteNotifications": true
