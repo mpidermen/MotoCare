@@ -29,6 +29,8 @@ export type DataServis = Omit<RiwayatServis, 'id' | 'motorId'>;
 
 // Aturan interval: tiap jenis servis diulang setiap sekian kilometer
 export interface AturanServis {
+  id?: number;
+  motorId?: string;
   jenis: string;
   intervalKm: number;
   ikon: IconName;
