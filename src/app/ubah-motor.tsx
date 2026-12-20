@@ -106,35 +106,35 @@ export default function UbahMotorScreen() {
         style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
       />
 
-      <Text style={styles.label}>Merek</Text>
+      <Text style={[styles.label, { color: colors.text }]}>Merek</Text>
       <TextInput
         value={merek}
         onChangeText={setMerek}
         placeholder="Contoh: Honda"
         placeholderTextColor={MotoColors.textSecondary}
-        style={styles.input}
+        style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
       />
 
       {/* Modul 3: daftar merek dari External API. Memilih merek mengisi kolom Merek di atas */}
       <MerekPicker merekTerpilih={merek} onPilih={setMerek} />
 
-      <Text style={styles.label}>Model (opsional)</Text>
+      <Text style={[styles.label, { color: colors.text }]}>Model (opsional)</Text>
       <TextInput
         value={model}
         onChangeText={setModel}
         placeholder="Contoh: Vario 150"
         placeholderTextColor={MotoColors.textSecondary}
-        style={styles.input}
+        style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
       />
 
-      <Text style={styles.label}>Kilometer saat ini</Text>
+      <Text style={[styles.label, { color: colors.text }]}>Kilometer saat ini</Text>
       <TextInput
         value={kilometer}
         onChangeText={setKilometer}
         placeholder="Contoh: 12450"
         placeholderTextColor={MotoColors.textSecondary}
         keyboardType="numeric"
-        style={styles.input}
+        style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
       />
 
       {pesanError !== '' && (
