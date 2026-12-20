@@ -207,13 +207,11 @@ export default function RootLayout() {
 }
 
 function GlobalStatusBar() {
-  const { resolved, colors } = useAppTheme();
+  const { resolved } = useAppTheme();
 
   return (
     <StatusBar
       barStyle={resolved === 'dark' ? 'light-content' : 'dark-content'}
-      backgroundColor={colors.mutedSurface}
-      translucent={false}
     />
   );
 }
