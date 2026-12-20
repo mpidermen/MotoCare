@@ -8,7 +8,6 @@ import {
   RefreshControl,
   ScrollView,
   StyleSheet,
-  StatusBar,
   Text,
   View,
 } from 'react-native';
@@ -45,7 +44,7 @@ function buatSapaan(jam: number): string {
 
 export default function Index() {
   const insets = useSafeAreaInsets();
-  const { colors, resolved } = useAppTheme();
+  const { colors } = useAppTheme();
   const {
     motor,
     adaMotor,
@@ -94,9 +93,6 @@ export default function Index() {
 
   return (
     <View style={[styles.layar, { backgroundColor: colors.background }]}>
-      <StatusBar
-        barStyle={resolved === 'dark' ? 'light-content' : 'dark-content'}
-      />
       <View style={{ height: insets.top, backgroundColor: colors.mutedSurface }} />
       <ScrollView
         contentContainerStyle={[
