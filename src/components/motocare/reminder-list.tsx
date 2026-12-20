@@ -20,7 +20,8 @@ function teksSisa(p: Pengingat): string {
   return `${target} · lewat ${formatKm(-p.sisaKm)} km`;
 }
 
-export function ReminderList({ pengingat, onPilih }: ReminderListProps) {\n  const { colors } = useAppTheme();
+export function ReminderList({ pengingat, onPilih }: ReminderListProps) {
+  const { colors } = useAppTheme();
   return (
     <View style={styles.daftar}>
       {pengingat.map((p) => {
@@ -113,7 +114,7 @@ const styles = StyleSheet.create({
   barLatar: {
     height: 8,
     borderRadius: 4,
-    backgroundColor: colors.border,
+    backgroundColor: MotoColors.border,
     overflow: 'hidden',
   },
   barIsi: {
