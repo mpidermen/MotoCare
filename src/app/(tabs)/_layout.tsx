@@ -1,6 +1,6 @@
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MotoColors } from '@/constants/motocare-theme';
 import { useAppTheme } from '@/context/theme-context';
@@ -10,6 +10,7 @@ export default function TabLayout() {
   const insets = useSafeAreaInsets();
   const dark = resolved === 'dark';
   return (
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: dark ? '#0B1424' : MotoColors.background }}>
     <Tabs
       screenOptions={{
         headerShown: false,
@@ -34,5 +35,6 @@ export default function TabLayout() {
       <Tabs.Screen name="riwayat" options={{ title: 'Riwayat', tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'time' : 'time-outline'} size={size} color={String(color)} /> }} />
       <Tabs.Screen name="profil" options={{ title: 'Profil', tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'person' : 'person-outline'} size={size} color={String(color)} /> }} />
     </Tabs>
+    </SafeAreaView>
   );
 }
