@@ -90,7 +90,7 @@ export default function DetailNotifikasiScreen() {
       {memuat ? (
         <View style={styles.tengah}>
           <ActivityIndicator size="large" color={MotoColors.accent} />
-          <Text style={styles.bantuan}>Memuat detail notifikasi...</Text>
+          <Text style={[styles.bantuan, { color: colors.textSecondary }]}>Memuat detail notifikasi...</Text>
         </View>
       ) : error ? (
         <View style={styles.tengah}>
@@ -109,14 +109,14 @@ export default function DetailNotifikasiScreen() {
             <View style={styles.statusDot} />
             <Text style={styles.statusTeks}>Sudah dibaca</Text>
           </View>
-          <Text style={styles.judul}>{item.judul}</Text>
+          <Text style={[styles.judul, { color: colors.text }]}>{item.judul}</Text>
           <Text style={[styles.tanggal, { color: colors.textSecondary }]}>{tanggal}</Text>
           <View style={styles.pemisah} />
-          <Text style={styles.label}>Isi pesan</Text>
+          <Text style={[styles.label, { color: colors.textSecondary }]}>Isi pesan</Text>
           <Text style={[styles.isi, { color: colors.text }]}>{item.isi}</Text>
-          <View style={styles.catatan}>
+          <View style={[styles.catatan, { backgroundColor: colors.mutedSurface }]}>
             <Ionicons name="information-circle-outline" size={18} color={MotoColors.textSecondary} />
-            <Text style={styles.bantuan}>
+            <Text style={[styles.bantuan, { color: colors.textSecondary }]}>
               Ini adalah detail pemberitahuan MotoCare. Untuk melihat daftar pengingat servis, buka menu Pengingat Servis secara terpisah.
             </Text>
           </View>
