@@ -11,6 +11,7 @@ MotoCare adalah aplikasi mobile untuk membantu pemilik motor mengelola data kend
 - Autentikasi pengguna dan pengelolaan beberapa motor dalam satu akun.
 - Dashboard status servis dan kilometer kendaraan.
 - Tambah, ubah, dan hapus data motor.
+- Jenis servis dan interval kilometer yang dapat ditambah, diubah, dan dihapus per motor.
 - Riwayat servis beserta dokumentasi foto.
 - Pengingat servis berdasarkan interval kilometer dan jadwal waktu berulang.
 - Push notification untuk pengingat servis.
