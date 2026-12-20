@@ -246,7 +246,7 @@ export default function PengingatScreen() {
   // 2.3 RENDER
   if (!adaMotor) {
     return (
-      <View style={[styles.layar, styles.tengah]}>
+      <View style={[styles.layar, styles.tengah, { backgroundColor: colors.background }]}>
         <Text style={[styles.judulSeksi, { color: colors.text }]}>Belum ada motor</Text>
         <Text style={[styles.info, { color: colors.textSecondary }]}>Tambahkan motor dulu untuk membuat pengingat servis.</Text>
         <Pressable style={styles.tombol} onPress={() => router.replace('/tambah-motor')}>
@@ -307,7 +307,7 @@ export default function PengingatScreen() {
         />
 
         <View style={styles.judulBaris}>
-          <Text style={styles.judulSeksi}>Pengingat {motor.nama}</Text>
+          <Text style={[styles.judulSeksi, { color: colors.text }]}>Pengingat {motor.nama}</Text>
           <Pressable onPress={bukaFormBaru} hitSlop={8} style={styles.tombolTambah}>
             <Ionicons name="add" size={18} color={MotoColors.onNavy} />
             <Text style={styles.tombolTambahText}>Tambah</Text>
@@ -353,7 +353,7 @@ export default function PengingatScreen() {
               </View>
 
               {p.tipe === 'waktu' ? (
-                <Text style={styles.info}>{teksJadwal(p)}</Text>
+                <Text style={[styles.info, { color: colors.textSecondary }]}>{teksJadwal(p)}</Text>
               ) : (
                 <Text style={styles.info}>
                   {p.aktif ? '' : 'Nonaktif · '}
@@ -369,7 +369,7 @@ export default function PengingatScreen() {
                   <Text style={styles.aksiText}>Ubah</Text>
                 </Pressable>
                 <Pressable
-                  style={[styles.aksi, { backgroundColor: colors.mutedSurface, borderColor: colors.border }, konfirmasiHapusId === p.id && styles.aksiBahaya]}
+                  style={[styles.aksi, { backgroundColor: konfirmasiHapusId === p.id ? StatusColors.perlu.bar : colors.mutedSurface, borderColor: konfirmasiHapusId === p.id ? StatusColors.perlu.bar : colors.border }]}
                   onPress={() => hapus(p)}
                   disabled={sibukId !== null}>
                   <Text style={[styles.aksiText, konfirmasiHapusId === p.id && { color: MotoColors.onNavy }]}>
@@ -401,8 +401,8 @@ export default function PengingatScreen() {
                 key={t}
                 disabled={editId !== null} // tipe tidak bisa diganti saat mengubah
                 onPress={() => setTipe(t)}
-                style={[styles.chip, { backgroundColor: colors.card, borderColor: colors.border }, aktif && styles.chipAktif, editId !== null && !aktif && { opacity: 0.4 }]}>
-                <Text style={[styles.chipText, { color: colors.text }, aktif && styles.chipTextAktif]}>
+                style={[styles.chip, { backgroundColor: aktif ? colors.accent : colors.card, borderColor: aktif ? colors.accent : colors.border }, editId !== null && !aktif && { opacity: 0.4 }]}>
+                <Text style={[styles.chipText, { color: aktif ? colors.onNavy : colors.text }]}>
                   {t === 'waktu' ? 'Berdasarkan waktu' : 'Berdasarkan kilometer'}
                 </Text>
               </Pressable>
@@ -410,7 +410,7 @@ export default function PengingatScreen() {
           })}
         </View>
 
-        <Text style={styles.label}>Jenis servis</Text>
+        <Text style={[styles.label, { color: colors.text }]}>Jenis servis</Text>
         <View style={styles.chipBaris}>
           {aturan.map((a) => {
             const aktif = a.jenis === jenis;
@@ -418,7 +418,7 @@ export default function PengingatScreen() {
               <Pressable
                 key={a.jenis}
                 onPress={() => setJenis(a.jenis)}
-                style={[styles.chip, { backgroundColor: colors.card, borderColor: colors.border }, aktif && styles.chipAktif]}>
+                style={[styles.chip, { backgroundColor: aktif ? colors.accent : colors.card, borderColor: aktif ? colors.accent : colors.border }]}>
                 <Text style={[styles.chipText, aktif && styles.chipTextAktif]}>{a.jenis}</Text>
               </Pressable>
             );
@@ -427,17 +427,17 @@ export default function PengingatScreen() {
 
         {tipe === 'waktu' ? (
           <>
-            <Text style={styles.label}>Tanggal (TTTT-BB-HH)</Text>
+            <Text style={[styles.label, { color: colors.text }]}>Tanggal (TTTT-BB-HH)</Text>
             <TextInput
               value={tanggal}
               onChangeText={setTanggal}
               placeholder="2026-12-31"
-              placeholderTextColor={MotoColors.textSecondary}
+              placeholderTextColor={colors.textSecondary}
               keyboardType="numbers-and-punctuation"
               autoCorrect={false}
               style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
             />
-            <Text style={styles.label}>Jam (JJ:MM)</Text>
+            <Text style={[styles.label, { color: colors.text }]}>Jam (JJ:MM)</Text>
             <TextInput
               value={jam}
               onChangeText={setJam}
@@ -447,7 +447,7 @@ export default function PengingatScreen() {
               autoCorrect={false}
               style={styles.input}
             />
-            <Text style={styles.label}>Ulangi setiap ... hari (opsional)</Text>
+            <Text style={[styles.label, { color: colors.text }]}>Ulangi setiap ... hari (opsional)</Text>
             <TextInput
               value={ulang}
               onChangeText={setUlang}
