@@ -103,7 +103,7 @@ export default function JenisServisScreen() {
 
   if (!adaMotor) {
     return (
-      <View style={[styles.tengah, { backgroundColor: colors.background }]}
+      <View style={[styles.tengah, { backgroundColor: colors.background }]}>
         <Text style={[styles.info, { color: colors.textSecondary }]}>Tambahkan motor terlebih dahulu untuk mengatur jenis servis.</Text>
         <Pressable style={styles.tombol} onPress={() => router.push('/tambah-motor')}>
           <Text style={styles.tombolText}>Tambah Motor</Text>
