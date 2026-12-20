@@ -200,6 +200,7 @@ function RootNavigator() {
         />
         <Stack.Screen name="pengaturan" options={{ title: 'Pengaturan' }} />
         <Stack.Screen name="notifikasi" options={{ title: 'Pusat Notifikasi' }} />
+        <Stack.Screen name="notifikasi/[id]" options={{ title: 'Detail Notifikasi' }} />
         <Stack.Screen name="statistik" options={{ title: 'Statistik Servis' }} />
         <Stack.Screen name="jenis-servis" options={{ title: 'Jenis Servis' }} />
       </Stack>
