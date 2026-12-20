@@ -40,7 +40,7 @@ export function SheetModal({ visible, judul, onClose, children }: SheetModalProp
               hitSlop={10}
               style={[styles.tombolTutup, { backgroundColor: colors.mutedSurface }]}
               accessibilityLabel="Tutup">
-              <Ionicons name="close" size={20} color={MotoColors.textSecondary} />
+              <Ionicons name="close" size={20} color={colors.textSecondary} />
             </Pressable>
           </View>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.isi}>
