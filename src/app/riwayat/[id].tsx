@@ -96,7 +96,7 @@ export default function DetailServisScreen() {
   const jarak = hitungJarakSejakServis(motor.kilometerSaatIni, servis);
 
   return (
-    <ScrollView
+    <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
       style={[styles.layar, { backgroundColor: colors.background }]}
       contentContainerStyle={[styles.konten, { paddingBottom: insets.bottom + 24 }]}>
       {/* Mengubah judul header sesuai jenis servis yang sedang dibuka */}
