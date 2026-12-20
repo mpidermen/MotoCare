@@ -24,7 +24,8 @@ export default function StatistikScreen() {
   const [mengekspor, setMengekspor] = useState(false);
   const [pesan, setPesan] = useState('');
   const [tahunAktif, setTahunAktif] = useState(new Date().getFullYear());
-  const [bulanAktif, setBulanAktif] = useState<number | null>(null);\n  const [semuaPeriode, setSemuaPeriode] = useState(true);
+  const [bulanAktif, setBulanAktif] = useState<number | null>(null);
+  const [semuaPeriode, setSemuaPeriode] = useState(true);
 
   const tahunTersedia = useMemo(() => {
     const tahunData = riwayat.map((item) => Number(item.tanggal.slice(0, 4))).filter(Number.isFinite);
