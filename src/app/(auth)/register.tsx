@@ -60,7 +60,7 @@ export default function RegisterScreen() {
         style={[s.input, { color: colors.text, backgroundColor: colors.mutedSurface, borderColor: colors.border }]}
       />
 
-      <Text style={s.label}>Email</Text>
+      <Text style={[s.label, { color: colors.text }]}>Email</Text>
       <TextInput
         value={email}
         onChangeText={setEmail}
@@ -70,10 +70,10 @@ export default function RegisterScreen() {
         autoCapitalize="none"
         autoCorrect={false}
         editable={!loading}
-        style={s.input}
+        style={[s.input, { color: colors.text, backgroundColor: colors.mutedSurface, borderColor: colors.border }]}
       />
 
-      <Text style={s.label}>Kata sandi</Text>
+      <Text style={[s.label, { color: colors.text }]}>Kata sandi</Text>
       <TextInput
         value={password}
         onChangeText={setPassword}
@@ -83,10 +83,10 @@ export default function RegisterScreen() {
         autoCapitalize="none"
         autoCorrect={false}
         editable={!loading}
-        style={s.input}
+        style={[s.input, { color: colors.text, backgroundColor: colors.mutedSurface, borderColor: colors.border }]}
       />
 
-      <Text style={s.label}>Ulangi kata sandi</Text>
+      <Text style={[s.label, { color: colors.text }]}>Ulangi kata sandi</Text>
       <TextInput
         value={konfirmasi}
         onChangeText={setKonfirmasi}
@@ -97,7 +97,7 @@ export default function RegisterScreen() {
         autoCorrect={false}
         editable={!loading}
         onSubmitEditing={kirim}
-        style={s.input}
+        style={[s.input, { color: colors.text, backgroundColor: colors.mutedSurface, borderColor: colors.border }]}
       />
 
       {pesanError !== '' && (
