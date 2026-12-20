@@ -11,6 +11,10 @@ import { getAuthToken, saveAuthToken, deleteAuthToken } from '@/lib/secure-token
 
 export const CHANNEL_ID = 'servis';
 const DIDUKUNG = Platform.OS !== 'web';
+// Android Expo Go tidak menyediakan remote push dan dapat gagal saat membuat channel native.
+// Notifikasi lokal tetap dipakai melalui channel default Expo Go.
+const ANDROID_EXPO_GO =
+  Platform.OS === 'android' && Constants.executionEnvironment === 'storeClient';
 const KUNCI_TOKEN_PUSH = 'motocare.expoPushToken';
 
 export interface DataNotifikasi extends Record<string, unknown> {
@@ -33,7 +37,7 @@ export function aturPenangananNotifikasi(): void {
 }
 
 async function siapkanChannel(): Promise<void> {
-  if (Platform.OS !== 'android') return;
+  if (Platform.OS !== 'android' || ANDROID_EXPO_GO) return;
 
   await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
     name: 'Pengingat Servis',
@@ -75,6 +79,11 @@ export async function daftarkanTokenPush(
   userId: string,
   devicePushToken?: Notifications.DevicePushToken,
 ): Promise<string | null> {
+  if (ANDROID_EXPO_GO) {
+    console.info('Remote push Android dilewati di Expo Go; gunakan APK standalone untuk menguji push.');
+    return null;
+  }
+
   if (!DIDUKUNG || !Device.isDevice) {
     console.warn('Push notification membutuhkan perangkat fisik.');
     return null;
@@ -160,7 +169,7 @@ export async function daftarkanTokenPush(
 // Dengarkan perubahan native push token dari Android/iOS.
 // Saat token berubah, ambil Expo Push Token baru dan sinkronkan ke Supabase.
 export function dengarPerubahanTokenPush(userId: string): () => void {
-  if (!DIDUKUNG || !Device.isDevice) return () => {};
+  if (!DIDUKUNG || ANDROID_EXPO_GO || !Device.isDevice) return () => {};
 
   const subscription = Notifications.addPushTokenListener((devicePushToken) => {
     daftarkanTokenPush(userId, devicePushToken).catch((error: unknown) => {
@@ -244,7 +253,7 @@ export async function jadwalkanPadaWaktu(
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.DATE,
       date: waktu,
-      channelId: CHANNEL_ID,
+      ...(ANDROID_EXPO_GO ? {} : { channelId: CHANNEL_ID }),
     },
   });
 }
@@ -260,7 +269,7 @@ export async function kirimSekarang(
 
   await Notifications.scheduleNotificationAsync({
     content: { title: judul, body: isi, data },
-    trigger: { channelId: CHANNEL_ID },
+    trigger: ANDROID_EXPO_GO ? {} : { channelId: CHANNEL_ID },
   });
 }
 
