@@ -12,7 +12,7 @@ import { keluar } from '@/services/auth-service';
 export default function ProfilScreen() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
-  const { colors, resolved } = useAppTheme();
+  const { colors } = useAppTheme();
   const namaAwal = typeof user?.user_metadata?.nama === 'string' ? user.user_metadata.nama : '';
   const [nama, setNama] = useState(namaAwal);
   const [menyimpan, setMenyimpan] = useState(false);
