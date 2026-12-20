@@ -102,7 +102,7 @@ export default function UbahMotorScreen() {
         value={nama}
         onChangeText={setNama}
         placeholder="Contoh: Honda Vario 150"
-        placeholderTextColor={MotoColors.textSecondary}
+        placeholderTextColor={colors.textSecondary}
         style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
       />
 
@@ -111,7 +111,7 @@ export default function UbahMotorScreen() {
         value={merek}
         onChangeText={setMerek}
         placeholder="Contoh: Honda"
-        placeholderTextColor={MotoColors.textSecondary}
+        placeholderTextColor={colors.textSecondary}
         style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
       />
 
@@ -123,7 +123,7 @@ export default function UbahMotorScreen() {
         value={model}
         onChangeText={setModel}
         placeholder="Contoh: Vario 150"
-        placeholderTextColor={MotoColors.textSecondary}
+        placeholderTextColor={colors.textSecondary}
         style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
       />
 
@@ -132,13 +132,13 @@ export default function UbahMotorScreen() {
         value={kilometer}
         onChangeText={setKilometer}
         placeholder="Contoh: 12450"
-        placeholderTextColor={MotoColors.textSecondary}
+        placeholderTextColor={colors.textSecondary}
         keyboardType="numeric"
         style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
       />
 
       {pesanError !== '' && (
-        <View style={styles.kotakError}>
+        <View style={[styles.kotakError, { borderColor: colors.border }]}>
           <Text style={styles.kotakErrorText}>{pesanError}</Text>
         </View>
       )}
@@ -153,8 +153,8 @@ export default function UbahMotorScreen() {
           <Text style={styles.tombolText}>Simpan Data Motor</Text>
         )}
       </Pressable>
-      <Pressable style={styles.tombolSekunder} onPress={() => router.back()} disabled={loading}>
-        <Text style={styles.tombolSekunderText}>Batal</Text>
+      <Pressable style={[styles.tombolSekunder, { backgroundColor: colors.card, borderColor: colors.border }]} onPress={() => router.back()} disabled={loading}>
+        <Text style={[styles.tombolSekunderText, { color: colors.accent }]}>Batal</Text>
       </Pressable>
       <Pressable style={styles.tombolHapus} onPress={hapus} disabled={loading}>
         <Text style={styles.tombolHapusText}>
