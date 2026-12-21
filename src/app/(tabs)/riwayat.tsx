@@ -2,15 +2,20 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useAppTheme } from '@/context/theme-context';
+import { ScreenHeader } from '@/components/motocare/screen-header';
 import { ServiceHistory } from '@/components/motocare/service-history';
-import { MotoColors } from '@/constants/motocare-theme';
 import { useMotoCare } from '@/context/motocare-context';
 import { urutkanRiwayat } from '@/data/motocare';
+import { type MotoPalette } from '@/constants/motocare-theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 // Halaman /riwayat : daftar semua riwayat servis dengan filter jenis servis
 export default function RiwayatScreen() {
+  const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
   const { riwayat, aturan } = useMotoCare();
+  const { colors } = useAppTheme();
 
   // Filter disimpan di parameter route (/riwayat?jenis=...), bukan di state
   const { jenis } = useLocalSearchParams<{ jenis?: string }>();
@@ -26,9 +31,14 @@ export default function RiwayatScreen() {
 
   return (
     <ScrollView
-      style={styles.layar}
+      style={[styles.layar, { backgroundColor: colors.background }]}
       contentContainerStyle={[styles.konten, { paddingBottom: insets.bottom + 24 }]}>
-      <Text style={styles.label}>Filter jenis servis</Text>
+      <ScreenHeader
+        eyebrow="CATATAN PERAWATAN"
+        title="Riwayat Servis"
+        subtitle="Semua aktivitas servis motor Anda tersimpan di sini."
+      />
+      <Text style={[styles.label, { color: colors.text }]}>Filter jenis servis</Text>
       <View style={styles.chipBaris}>
         {daftarFilter.map((nama) => {
           const aktif = nama === 'Semua' ? !jenis : nama === jenis;
@@ -36,14 +46,14 @@ export default function RiwayatScreen() {
             <Pressable
               key={nama}
               onPress={() => pilihFilter(nama)}
-              style={[styles.chip, aktif && styles.chipAktif]}>
-              <Text style={[styles.chipText, aktif && styles.chipTextAktif]}>{nama}</Text>
+              style={[styles.chip, { backgroundColor: aktif ? colors.primary : colors.card, borderColor: aktif ? colors.primary : colors.border }]}>
+              <Text style={[styles.chipText, { color: aktif ? colors.onNavy : colors.text }]}>{nama}</Text>
             </Pressable>
           );
         })}
       </View>
 
-      <Text style={styles.jumlah}>{riwayatTampil.length} servis ditemukan</Text>
+      <Text style={[styles.jumlah, { color: colors.textSecondary }]}>{riwayatTampil.length} servis ditemukan</Text>
 
       <ServiceHistory
         riwayat={riwayatTampil}
@@ -51,7 +61,7 @@ export default function RiwayatScreen() {
       />
 
       <Pressable
-        style={({ pressed }) => [styles.tombol, pressed && styles.ditekan]}
+        style={({ pressed }) => [styles.tombol, { backgroundColor: colors.primary }, pressed && styles.ditekan]}
         onPress={() => router.push('/tambah-servis')}>
         <Text style={styles.tombolText}>Tambah Servis</Text>
       </Pressable>
@@ -59,10 +69,10 @@ export default function RiwayatScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: MotoPalette) => StyleSheet.create({
   layar: {
     flex: 1,
-    backgroundColor: MotoColors.background,
+    backgroundColor: c.background,
   },
   konten: {
     padding: 20,
@@ -71,7 +81,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: '600',
-    color: MotoColors.text,
+    color: c.text,
   },
   chipBaris: {
     flexDirection: 'row',
@@ -82,34 +92,34 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 9,
     borderRadius: 999,
-    backgroundColor: MotoColors.card,
+    backgroundColor: c.card,
     borderWidth: 1,
-    borderColor: MotoColors.border,
+    borderColor: c.border,
   },
   chipAktif: {
-    backgroundColor: MotoColors.accent,
-    borderColor: MotoColors.accent,
+    backgroundColor: c.primary,
+    borderColor: c.accent,
   },
   chipText: {
     fontSize: 14,
     fontWeight: '600',
-    color: MotoColors.text,
+    color: c.text,
   },
   chipTextAktif: {
-    color: MotoColors.onNavy,
+    color: c.onNavy,
   },
   jumlah: {
     fontSize: 14,
-    color: MotoColors.textSecondary,
+    color: c.textSecondary,
   },
   tombol: {
-    backgroundColor: MotoColors.accent,
+    backgroundColor: c.primary,
     borderRadius: 14,
     paddingVertical: 15,
     alignItems: 'center',
   },
   tombolText: {
-    color: MotoColors.onNavy,
+    color: c.onNavy,
     fontSize: 16,
     fontWeight: '700',
   },

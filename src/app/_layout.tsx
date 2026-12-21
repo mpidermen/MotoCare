@@ -1,86 +1,276 @@
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter, useSegments } from 'expo-router';
+
+import {
+  DarkTheme,
+  DefaultTheme,
+  Stack,
+  ThemeProvider,
+  useRouter,
+  useSegments,
+} from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useEffect } from 'react';
-import { ActivityIndicator, StyleSheet, useColorScheme, View } from 'react-native';
+import Constants from 'expo-constants';
+import { useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react';
+import {
+  ActivityIndicator,
+  Platform,
+  StyleSheet,
+  StatusBar,
+  View,
+} from 'react-native';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import { MotoColors } from '@/constants/motocare-theme';
 import { AuthProvider, useAuth } from '@/context/auth-context';
 import { MotoCareProvider } from '@/context/motocare-context';
-import { aturPenangananNotifikasi, dengarKetukan } from '@/services/notifikasi';
+import { OnboardingProvider, useOnboarding } from '@/context/onboarding-context';
+import { AppThemeProvider, useAppTheme } from '@/context/theme-context';
+import {
+  aturPenangananNotifikasi,
+  daftarkanTokenPush,
+  dengarPerubahanTokenPush,
+  dengarKetukan,
+  ambilResponsNotifikasiTerakhir,
+  bersihkanResponsNotifikasiTerakhir,
+} from '@/services/notifikasi';
 
 SplashScreen.preventAutoHideAsync();
 
-// Modul 5: atur cara notifikasi tampil saat aplikasi terbuka (sekali, saat aplikasi mulai)
 aturPenangananNotifikasi();
 
-// CODELAB 4: Route Guard. Komponen ini membaca status login dari AuthContext dan
-// mengarahkan pengguna sesuai aturan:
-//  1. Masih loading                  -> jangan redirect (tunggu pemeriksaan sesi selesai)
-//  2. Belum login, bukan di (auth)   -> arahkan ke /login
-//  3. Sudah login, masih di (auth)   -> arahkan ke dashboard /
-//  4. Logout                         -> session jadi null, otomatis kembali ke aturan nomor 2
+const DI_EXPO_GO = Platform.OS === 'android';
+
 function RootNavigator() {
   const { session, isLoading } = useAuth();
+  const {
+    selesai: onboardingSelesai,
+    isLoading: onboardingMemuat,
+    tandaiSelesai,
+  } = useOnboarding();
+  const { colors } = useAppTheme();
   const segments = useSegments();
   const router = useRouter();
 
-  const diGrupAuth = (segments as string[])[0] === '(auth)';
+  const sessionRef = useRef(session);
+  sessionRef.current = session;
+
+  const pendingKetukanRef = useRef<{
+    data: unknown;
+    identifier: string;
+  } | null>(null);
+
+  const ketukanDiprosesRef = useRef(new Set<string>());
+
+  const prosesKetukanNotifikasi = useCallback(
+    (data: unknown, identifier: string) => {
+      if (!sessionRef.current) {
+        pendingKetukanRef.current = { data, identifier };
+        return;
+      }
+
+      if (ketukanDiprosesRef.current.has(identifier)) return;
+
+      ketukanDiprosesRef.current.add(identifier);
+
+      const adaTujuan =
+        typeof data === 'object' &&
+        data !== null &&
+        'screen' in data &&
+        typeof data.screen === 'string';
+
+      if (adaTujuan) {
+        router.push('/notifikasi');
+      }
+
+      bersihkanResponsNotifikasiTerakhir().catch((error: unknown) => {
+        console.warn(
+          'Gagal membersihkan respons notifikasi:',
+          error,
+        );
+      });
+    },
+    [router],
+  );
+
+  const grupAktif = (segments as string[])[0];
+  const diGrupAuth = grupAktif === '(auth)';
+  const diOnboarding = grupAktif === 'onboarding';
+  const statusMemuat = isLoading || onboardingMemuat;
 
   useEffect(() => {
-    if (isLoading) return; // aturan 1
+    if (statusMemuat || !session || onboardingSelesai) return;
+    void tandaiSelesai();
+  }, [statusMemuat, session, onboardingSelesai, tandaiSelesai]);
 
-    if (!session && !diGrupAuth) {
-      router.replace('/login'); // aturan 2 dan 4
-    } else if (session && diGrupAuth) {
-      router.replace('/'); // aturan 3
+  const tujuan: '/(tabs)' | '/onboarding' | '/login' | null =
+    statusMemuat
+      ? null
+      : session
+        ? diGrupAuth || diOnboarding
+          ? '/(tabs)'
+          : null
+        : !onboardingSelesai
+          ? diOnboarding
+            ? null
+            : '/onboarding'
+          : diGrupAuth || diOnboarding
+            ? null
+            : '/login';
+
+  useEffect(() => {
+    if (tujuan) router.replace(tujuan);
+  }, [tujuan, router]);
+
+  // Registrasi remote push hanya dijalankan di luar Expo Go Android.
+  useEffect(() => {
+    if (!session?.user.id) return;
+
+    if (Platform.OS === 'android' && DI_EXPO_GO) {
+      console.log(
+        'Registrasi remote push dilewati karena aplikasi berjalan di Expo Go.',
+      );
+      return;
     }
-  }, [session, isLoading, diGrupAuth, router]);
 
-  // Modul 5: ketuk notifikasi -> buka halaman pengingat (hanya kalau sudah login)
+    const userId = session.user.id;
+    const hentikanListener = dengarPerubahanTokenPush(userId);
+
+    daftarkanTokenPush(userId).catch((error: unknown) => {
+      console.warn(
+        'Registrasi push notification gagal:',
+        error instanceof Error ? error.message : error,
+      );
+    });
+
+    return hentikanListener;
+  }, [session?.user.id]);
+
+  // Listener ketukan notifikasi tetap aktif untuk notifikasi lokal.
+  useEffect(() => {
+    const hentikan = dengarKetukan((response) => {
+      const data = response.notification.request.content.data;
+
+      const identifier = [
+        response.notification.request.identifier,
+        response.actionIdentifier,
+      ].join(':');
+
+      prosesKetukanNotifikasi(data, identifier);
+    });
+
+    ambilResponsNotifikasiTerakhir()
+      .then((response) => {
+        if (!response) return;
+
+        const identifier = [
+          response.notification.request.identifier,
+          response.actionIdentifier,
+        ].join(':');
+
+        prosesKetukanNotifikasi(
+          response.notification.request.content.data,
+          identifier,
+        );
+      })
+      .catch((error: unknown) => {
+        console.warn(
+          'Gagal membaca respons notifikasi terakhir:',
+          error,
+        );
+      });
+
+    return hentikan;
+  }, [prosesKetukanNotifikasi]);
+
   useEffect(() => {
     if (!session) return;
-    return dengarKetukan(() => router.push('/pengingat'));
-  }, [session, router]);
 
-  // Selama loading atau menunggu redirect, tampilkan spinner di atas Stack.
-  // Ini mencegah halaman privat sempat terlihat sekilas (flicker) sebelum dialihkan.
-  const sedangMengalihkan = isLoading || (!session && !diGrupAuth) || (!!session && diGrupAuth);
+    const pending = pendingKetukanRef.current;
+    if (!pending) return;
+
+    pendingKetukanRef.current = null;
+    prosesKetukanNotifikasi(pending.data, pending.identifier);
+  }, [session?.user.id, prosesKetukanNotifikasi]);
+
+  const sedangMengalihkan = statusMemuat || tujuan !== null;
 
   return (
     <>
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: MotoColors.navy },
-          headerTintColor: MotoColors.onNavy,
-          headerTitleStyle: { fontWeight: '700' },
-          contentStyle: { backgroundColor: MotoColors.background },
-        }}>
-        {/* Halaman login dan register (grup route (auth)) */}
-        <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-        {/* Dashboard punya header sendiri di dalam halaman, jadi header Stack disembunyikan */}
-        <Stack.Screen name="index" options={{ headerShown: false }} />
-        <Stack.Screen name="riwayat/index" options={{ title: 'Riwayat Servis' }} />
-        <Stack.Screen name="riwayat/[id]" options={{ title: 'Detail Servis' }} />
+          headerStyle: { backgroundColor: colors.header },
+          headerShadowVisible: false,
+          headerTintColor: colors.accent,
+          headerTitleStyle: {
+            fontWeight: '700',
+            color: colors.text,
+          },
+          contentStyle: { backgroundColor: colors.background },
+        }}
+      >
+        <Stack.Screen
+          name="onboarding"
+          options={{ headerShown: false, animation: 'fade' }}
+        />
+        <Stack.Screen
+          name="(auth)"
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="index"
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="(tabs)"
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="riwayat/[id]"
+          options={{ title: 'Detail Servis' }}
+        />
         <Stack.Screen
           name="tambah-servis"
-          options={{ title: 'Tambah Servis', presentation: 'modal' }}
+          options={{ title: 'Tambah Servis', presentation: 'card' }}
         />
         <Stack.Screen
           name="tambah-motor"
-          options={{ title: 'Tambah Motor', presentation: 'modal' }}
+          options={{ title: 'Tambah Motor', presentation: 'card' }}
         />
         <Stack.Screen
           name="ubah-motor"
-          options={{ title: 'Ubah Data Motor', presentation: 'modal' }}
+          options={{ title: 'Ubah Data Motor', presentation: 'card' }}
         />
-        {/* Modul 5: pengingat servis (expo-notifications) */}
-        <Stack.Screen name="pengingat" options={{ title: 'Pengingat Servis' }} />
+        <Stack.Screen
+          name="pengaturan"
+          options={{ title: 'Pengaturan' }}
+        />
+        <Stack.Screen
+          name="notifikasi"
+          options={{ title: 'Pusat Notifikasi' }}
+        />
+        <Stack.Screen
+          name="notifikasi/[id]"
+          options={{ title: 'Detail Notifikasi' }}
+        />
+        <Stack.Screen
+          name="statistik"
+          options={{ title: 'Statistik Servis' }}
+        />
+        <Stack.Screen
+          name="jenis-servis"
+          options={{ title: 'Jenis Servis' }}
+        />
       </Stack>
 
       {sedangMengalihkan && (
-        <View style={styles.pemuatan}>
-          <ActivityIndicator size="large" color={MotoColors.accent} />
+        <View
+          style={[
+            styles.pemuatan,
+            { backgroundColor: colors.background },
+          ]}
+        >
+          <ActivityIndicator
+            size="large"
+            color={colors.accent}
+          />
         </View>
       )}
     </>
@@ -88,23 +278,63 @@ function RootNavigator() {
 }
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
+    <AppThemeProvider>
+      <NavigationTheme>
+        <GlobalStatusBar />
+        <AnimatedSplashOverlay />
+        <OnboardingProvider>
+          <AuthProvider>
+            <AuthedApp />
+          </AuthProvider>
+        </OnboardingProvider>
+      </NavigationTheme>
+    </AppThemeProvider>
+  );
+}
 
-      {/* AuthProvider paling luar: status login bisa dibaca semua halaman dan oleh route guard */}
-      <AuthProvider>
-        <AuthedApp />
-      </AuthProvider>
+function NavigationTheme({ children }: { children: ReactNode }) {
+  const { resolved, colors } = useAppTheme();
+
+  const tema = useMemo(() => {
+    const dasar = resolved === 'dark' ? DarkTheme : DefaultTheme;
+
+    return {
+      ...dasar,
+      colors: {
+        ...dasar.colors,
+        primary: colors.accent,
+        background: colors.background,
+        card: colors.header,
+        text: colors.text,
+        border: colors.border,
+        notification: colors.danger,
+      },
+    };
+  }, [resolved, colors]);
+
+  return (
+    <ThemeProvider value={tema}>
+      {children}
     </ThemeProvider>
   );
 }
 
-// key = id pengguna: saat ganti akun, data MotoCare di memori ikut di-reset
-// supaya data akun lain tidak terbawa.
+function GlobalStatusBar() {
+  const { resolved } = useAppTheme();
+
+  return (
+    <StatusBar
+      barStyle={
+        resolved === 'dark' ? 'light-content' : 'dark-content'
+      }
+    />
+  );
+}
+
 function AuthedApp() {
   const { user } = useAuth();
+
   return (
     <MotoCareProvider key={user?.id ?? 'tamu'}>
       <RootNavigator />
@@ -119,7 +349,6 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: MotoColors.background,
     alignItems: 'center',
     justifyContent: 'center',
   },

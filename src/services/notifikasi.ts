@@ -1,106 +1,300 @@
-import * as Notifications from 'expo-notifications';
-import { Platform } from 'react-native';
+import Constants from "expo-constants";
+import * as Device from "expo-device";
+import * as Notifications from "expo-notifications";
+import { Platform } from "react-native";
 
-// MODUL 5 (expo-notifications): pembungkus tipis untuk izin, channel, penjadwalan, dan pembatalan
-// NOTIFIKASI LOKAL. Tidak ada push dari server dan tidak ada pembacaan kilometer di sini.
-// Di web notifikasi tidak didukung, jadi semua fungsi diam-diam tidak melakukan apa-apa.
+import {
+  deleteAuthToken,
+  getAuthToken,
+  saveAuthToken,
+} from "@/lib/secure-token";
+import { supabase } from "@/lib/supabase";
 
-export const CHANNEL_ID = 'servis';
-const DIDUKUNG = Platform.OS !== 'web';
+export type StatusIzin = "belum" | "ditolak" | "diizinkan" | "tidak-didukung";
 
-// Tanda di data notifikasi, supaya kita hanya menyentuh notifikasi milik MotoCare
-export interface DataNotifikasi extends Record<string, unknown> {
-  app: 'motocare';
-  pengingatId: number;
-  motorId: string;
-}
+export type DataNotifikasi = Record<string, unknown>;
 
-// Pasang sekali saat aplikasi mulai: notifikasi tetap muncul sebagai banner saat app terbuka
+export const CHANNEL_ID = "servis";
+
+const DIDUKUNG = Platform.OS !== "web";
+const DI_EXPO_GO = Constants.executionEnvironment === "storeClient";
+const KUNCI_TOKEN_PUSH = "motocare.expoPushToken";
+
 export function aturPenangananNotifikasi(): void {
   if (!DIDUKUNG) return;
+
   Notifications.setNotificationHandler({
     handleNotification: async () => ({
+      shouldShowAlert: true,
+      shouldPlaySound: true,
+      shouldSetBadge: false,
       shouldShowBanner: true,
       shouldShowList: true,
-      shouldPlaySound: false,
-      shouldSetBadge: false,
     }),
   });
 }
 
-// Android 8+ mewajibkan channel; Android 13+ baru memunculkan dialog izin setelah ada channel
-async function siapkanChannel(): Promise<void> {
-  if (Platform.OS !== 'android') return;
+export async function siapkanChannel(): Promise<void> {
+  if (Platform.OS !== "android" || DI_EXPO_GO) return;
+
   await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
-    name: 'Pengingat Servis',
-    importance: Notifications.AndroidImportance.HIGH,
+    name: "Pengingat Servis",
+    importance: Notifications.AndroidImportance.DEFAULT,
   });
 }
-
-export type StatusIzin = 'diizinkan' | 'belum' | 'ditolak' | 'tidak-didukung';
 
 export async function cekIzin(): Promise<StatusIzin> {
-  if (!DIDUKUNG) return 'tidak-didukung';
-  const izin = await Notifications.getPermissionsAsync();
-  if (izin.granted) return 'diizinkan';
-  return izin.canAskAgain ? 'belum' : 'ditolak';
+  if (!DIDUKUNG || !Device.isDevice) {
+    return "tidak-didukung";
+  }
+
+  const { status, granted } = await Notifications.getPermissionsAsync();
+
+  if (granted || status === "granted") return "diizinkan";
+  if (status === "undetermined") return "belum";
+
+  return "ditolak";
 }
 
-// Munculkan dialog izin sistem (kalau masih boleh ditanya). Mengembalikan status terbaru.
 export async function mintaIzin(): Promise<StatusIzin> {
-  if (!DIDUKUNG) return 'tidak-didukung';
-  await siapkanChannel();
-  const izin = await Notifications.requestPermissionsAsync();
-  if (izin.granted) return 'diizinkan';
-  return izin.canAskAgain ? 'belum' : 'ditolak';
+  if (!DIDUKUNG || !Device.isDevice) {
+    return "tidak-didukung";
+  }
+
+  const izinAwal = await Notifications.getPermissionsAsync();
+
+  if (izinAwal.granted || izinAwal.status === "granted") {
+    return "diizinkan";
+  }
+
+  if (izinAwal.status === "undetermined") {
+    const izinBaru = await Notifications.requestPermissionsAsync();
+
+    return izinBaru.granted || izinBaru.status === "granted"
+      ? "diizinkan"
+      : "ditolak";
+  }
+
+  return "ditolak";
 }
 
-// Jadwalkan satu notifikasi pada waktu tertentu. Mengembalikan id notifikasinya.
-export async function jadwalkanPadaWaktu(
-  waktu: Date,
+export async function daftarkanTokenPush(
+  userId: string,
+  tokenSebelumnya?: string,
+): Promise<string | null> {
+  if (!DIDUKUNG || !Device.isDevice) return null;
+
+  const izin = await mintaIzin();
+
+  if (izin !== "diizinkan") return null;
+
+  await siapkanChannel();
+
+  const projectId =
+    Constants.expoConfig?.extra?.eas?.projectId ??
+    Constants.easConfig?.projectId;
+
+  if (!projectId) {
+    throw new Error("EAS Project ID tidak ditemukan.");
+  }
+
+  const hasilToken = await Notifications.getExpoPushTokenAsync({
+    projectId,
+  });
+
+  const tokenBaru = hasilToken.data;
+
+  if (tokenSebelumnya && tokenSebelumnya !== tokenBaru) {
+    const { error: errorHapus } = await supabase
+      .from("device_push_tokens")
+      .delete()
+      .eq("user_id", userId)
+      .eq("token", tokenSebelumnya);
+
+    if (errorHapus) throw errorHapus;
+  }
+
+  const { error } = await supabase.from("device_push_tokens").upsert(
+    {
+      user_id: userId,
+      token: tokenBaru,
+      platform: Platform.OS,
+      updated_at: new Date().toISOString(),
+    },
+    {
+      onConflict: "user_id,token",
+    },
+  );
+
+  if (error) throw error;
+
+  await saveAuthToken(KUNCI_TOKEN_PUSH, tokenBaru);
+
+  return tokenBaru;
+}
+
+export function dengarPerubahanTokenPush(userId: string): () => void {
+  if (!DIDUKUNG || !Device.isDevice) {
+    return () => {};
+  }
+
+  const subscription = Notifications.addPushTokenListener((devicePushToken) => {
+    daftarkanTokenPush(userId, devicePushToken.data).catch((error: unknown) => {
+      console.warn(
+        "Pembaruan Expo Push Token gagal:",
+        error instanceof Error ? error.message : error,
+      );
+    });
+  });
+
+  return () => subscription.remove();
+}
+
+export async function hapusTokenPushTerdaftar(userId: string): Promise<void> {
+  const token = await getAuthToken(KUNCI_TOKEN_PUSH);
+
+  if (token) {
+    const { error } = await supabase
+      .from("device_push_tokens")
+      .delete()
+      .eq("user_id", userId)
+      .eq("token", token);
+
+    if (error) throw error;
+  }
+
+  await deleteAuthToken(KUNCI_TOKEN_PUSH);
+}
+
+export async function kirimPushKeServer(
+  userId: string,
   judul: string,
   isi: string,
-  data: DataNotifikasi,
-): Promise<string> {
-  await siapkanChannel();
-  return Notifications.scheduleNotificationAsync({
-    content: { title: judul, body: isi, data },
-    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: waktu, channelId: CHANNEL_ID },
-  });
-}
-
-// Tampilkan notifikasi sekarang juga (dipakai pengingat kilometer setelah km manual diperbarui)
-export async function kirimSekarang(judul: string, isi: string, data: DataNotifikasi): Promise<void> {
-  if (!DIDUKUNG) return;
-  await siapkanChannel();
-  await Notifications.scheduleNotificationAsync({
-    content: { title: judul, body: isi, data },
-    trigger: { channelId: CHANNEL_ID },
-  });
-}
-
-export async function batalkan(ids: string[]): Promise<void> {
-  if (!DIDUKUNG) return;
-  await Promise.all(ids.map((id) => Notifications.cancelScheduledNotificationAsync(id)));
-}
-
-// Semua notifikasi terjadwal milik MotoCare di HP ini: { id notifikasi, id pengingat }
-export async function daftarTerjadwal(): Promise<{ id: string; pengingatId: number }[]> {
-  if (!DIDUKUNG) return [];
-  const semua = await Notifications.getAllScheduledNotificationsAsync();
-  const hasil: { id: string; pengingatId: number }[] = [];
-  for (const n of semua) {
-    const data = n.content.data as Partial<DataNotifikasi> | undefined;
-    if (data?.app === 'motocare' && typeof data.pengingatId === 'number') {
-      hasil.push({ id: n.identifier, pengingatId: data.pengingatId });
-    }
+  data?: DataNotifikasi,
+) {
+  if (!userId) {
+    throw new Error("ID pengguna tidak ditemukan.");
   }
+
+  const { data: hasil, error } = await supabase.functions.invoke("send-push", {
+    body: {
+      userId,
+      title: judul,
+      body: isi,
+      data: data ?? {},
+    },
+  });
+
+  if (error) throw error;
+
   return hasil;
 }
 
-// Dengarkan ketukan pada notifikasi; mengembalikan fungsi untuk berhenti mendengarkan
-export function dengarKetukan(aksi: () => void): () => void {
+export async function jadwalkanPadaWaktu(
+  judul: string,
+  isi: string,
+  waktu: Date,
+  data?: DataNotifikasi,
+): Promise<string | null> {
+  if (!DIDUKUNG) return null;
+
+  if (!(waktu instanceof Date) || Number.isNaN(waktu.getTime())) {
+    throw new Error("Waktu notifikasi tidak valid.");
+  }
+
+  if (waktu.getTime() <= Date.now()) {
+    throw new Error("Waktu notifikasi harus lebih besar dari waktu sekarang.");
+  }
+
+  await siapkanChannel();
+
+  return Notifications.scheduleNotificationAsync({
+    content: {
+      title: judul,
+      body: isi,
+      data: data ?? {},
+      sound: "default",
+    },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.DATE,
+      date: waktu,
+      ...(Platform.OS === "android" && !DI_EXPO_GO
+        ? { channelId: CHANNEL_ID }
+        : {}),
+    },
+  });
+}
+
+export async function kirimSekarang(
+  judul: string,
+  isi: string,
+  data?: DataNotifikasi,
+): Promise<string | null> {
+  if (!DIDUKUNG) return null;
+
+  await siapkanChannel();
+
+  return Notifications.scheduleNotificationAsync({
+    content: {
+      title: judul,
+      body: isi,
+      data: data ?? {},
+      sound: "default",
+    },
+    trigger: null,
+  });
+}
+
+export async function batalkan(identifier?: string | string[]): Promise<void> {
+  if (!DIDUKUNG) return;
+
+  if (!identifier) {
+    await Notifications.cancelAllScheduledNotificationsAsync();
+    return;
+  }
+
+  const identifiers = Array.isArray(identifier) ? identifier : [identifier];
+
+  for (const id of identifiers) {
+    if (id) {
+      await Notifications.cancelScheduledNotificationAsync(id);
+    }
+  }
+}
+
+export async function daftarTerjadwal() {
+  if (!DIDUKUNG) return [];
+
+  return Notifications.getAllScheduledNotificationsAsync();
+}
+
+export function tujuanDariNotifikasi(
+  response: Notifications.NotificationResponse,
+): string | null {
+  const data = response.notification.request.content.data;
+
+  return typeof data?.screen === "string" ? data.screen : null;
+}
+
+export async function ambilResponsNotifikasiTerakhir() {
+  if (!DIDUKUNG) return null;
+
+  return Notifications.getLastNotificationResponseAsync();
+}
+
+export async function bersihkanResponsNotifikasiTerakhir(): Promise<void> {
+  if (!DIDUKUNG) return;
+
+  await Notifications.clearLastNotificationResponseAsync();
+}
+
+export function dengarKetukan(
+  callback: (response: Notifications.NotificationResponse) => void,
+): () => void {
   if (!DIDUKUNG) return () => {};
-  const langganan = Notifications.addNotificationResponseReceivedListener(() => aksi());
-  return () => langganan.remove();
+
+  const subscription =
+    Notifications.addNotificationResponseReceivedListener(callback);
+
+  return () => subscription.remove();
 }

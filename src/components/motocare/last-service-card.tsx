@@ -1,7 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { CardShadow, MotoColors } from '@/constants/motocare-theme';
+import { useAppTheme } from '@/context/theme-context';
 import {
   cariIkon,
   formatKm,
@@ -9,6 +9,8 @@ import {
   hitungJarakSejakServis,
   type RiwayatServis,
 } from '@/data/motocare';
+import { cardShadow, type MotoPalette } from '@/constants/motocare-theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 type LastServiceCardProps = {
   servis: RiwayatServis | null;
@@ -17,19 +19,23 @@ type LastServiceCardProps = {
 
 // Satu kolom informasi kecil: label di atas, nilai di bawah
 function InfoItem({ label, nilai }: { label: string; nilai: string }) {
+  const styles = useThemedStyles(createStyles);
+  const { colors } = useAppTheme();
   return (
     <View style={styles.infoItem}>
-      <Text style={styles.infoLabel}>{label}</Text>
-      <Text style={styles.infoNilai}>{nilai}</Text>
+      <Text style={[styles.infoLabel, { color: colors.textSecondary }]}>{label}</Text>
+      <Text style={[styles.infoNilai, { color: colors.text }]}>{nilai}</Text>
     </View>
   );
 }
 
 export function LastServiceCard({ servis, kilometerSaatIni }: LastServiceCardProps) {
+  const styles = useThemedStyles(createStyles);
+  const { colors } = useAppTheme();
   if (!servis) {
     return (
-      <View style={styles.card}>
-        <Text style={styles.kosong}>Belum ada servis yang tercatat.</Text>
+      <View style={[styles.card, { backgroundColor: colors.card }]}>
+        <Text style={[styles.kosong, { color: colors.textSecondary }]}>Belum ada servis yang tercatat.</Text>
       </View>
     );
   }
@@ -37,33 +43,35 @@ export function LastServiceCard({ servis, kilometerSaatIni }: LastServiceCardPro
   const jarak = hitungJarakSejakServis(kilometerSaatIni, servis);
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, { backgroundColor: colors.card }]}>
       <View style={styles.header}>
-        <View style={styles.ikon}>
-          <MaterialCommunityIcons name={cariIkon(servis.jenis)} size={22} color={MotoColors.accent} />
+        <View style={[styles.ikon, { backgroundColor: colors.accentSoft }]}>
+          <MaterialCommunityIcons name={cariIkon(servis.jenis)} size={22} color={colors.accent} />
         </View>
         <View style={styles.headerText}>
-          <Text style={styles.jenis}>{servis.jenis}</Text>
-          <Text style={styles.tanggal}>{formatTanggal(servis.tanggal)}</Text>
+          <Text style={[styles.jenis, { color: colors.text }]}>{servis.jenis}</Text>
+          <Text style={[styles.tanggal, { color: colors.textSecondary }]}>{formatTanggal(servis.tanggal)}</Text>
         </View>
       </View>
 
-      <View style={styles.infoBaris}>
+      <View style={[styles.infoBaris, { backgroundColor: colors.mutedSurface }]} >
         <InfoItem label="Saat servis" nilai={`${formatKm(servis.kilometer)} km`} />
-        <View style={styles.pemisah} />
+        <View style={[styles.pemisah, { backgroundColor: colors.border }]} />
         <InfoItem label="Sejak servis" nilai={`${formatKm(jarak)} km`} />
       </View>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: MotoPalette) => StyleSheet.create({
   card: {
-    backgroundColor: MotoColors.card,
+    backgroundColor: c.card,
     borderRadius: 20,
     padding: 16,
     gap: 16,
-    ...CardShadow,
+    borderWidth: 1,
+    borderColor: c.border,
+    ...cardShadow(c),
   },
   header: {
     flexDirection: 'row',
@@ -74,7 +82,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 14,
-    backgroundColor: MotoColors.accentSoft,
+    backgroundColor: c.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -84,17 +92,17 @@ const styles = StyleSheet.create({
   jenis: {
     fontSize: 16,
     fontWeight: '700',
-    color: MotoColors.text,
+    color: c.text,
   },
   tanggal: {
     fontSize: 14,
-    color: MotoColors.textSecondary,
+    color: c.textSecondary,
     marginTop: 2,
   },
   infoBaris: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: MotoColors.background,
+    backgroundColor: c.mutedSurface,
     borderRadius: 14,
     paddingVertical: 12,
   },
@@ -105,21 +113,21 @@ const styles = StyleSheet.create({
   },
   infoLabel: {
     fontSize: 13,
-    color: MotoColors.textSecondary,
+    color: c.textSecondary,
   },
   infoNilai: {
     fontSize: 18,
     fontWeight: '700',
-    color: MotoColors.text,
+    color: c.text,
   },
   pemisah: {
     width: 1,
     height: 32,
-    backgroundColor: MotoColors.border,
+    backgroundColor: c.border,
   },
   kosong: {
     fontSize: 14,
-    color: MotoColors.textSecondary,
+    color: c.textSecondary,
     textAlign: 'center',
   },
 });

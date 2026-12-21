@@ -1,9 +1,12 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Keyboard,
+  KeyboardAvoidingView,
   Alert,
   Pressable,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -13,13 +16,26 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MerekPicker } from '@/components/motocare/merek-picker';
-import { MotoColors, StatusColors } from '@/constants/motocare-theme';
+import { useAppTheme } from '@/context/theme-context';
 import { useMotoCare } from '@/context/motocare-context';
 import { formatKm } from '@/data/motocare';
+import { type MotoPalette } from '@/constants/motocare-theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 // Halaman /ubah-motor (tampil sebagai modal): mengubah nama, merek, dan kilometer motor
 export default function UbahMotorScreen() {
+  const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
+  const scrollViewRef = useRef<ComponentRef<typeof ScrollView>>(null);
+
+  useEffect(() => {
+    const subscription = Keyboard.addListener('keyboardDidShow', () => {
+      // Beri Android waktu menyelesaikan resize window sebelum menggulir form.
+      setTimeout(() => scrollViewRef.current?.scrollToEnd({ animated: true }), 80);
+    });
+    return () => subscription.remove();
+  }, []);
+  const { colors } = useAppTheme();
   const { motor, riwayat, ubahMotor, hapusMotor } = useMotoCare();
   const [loading, setLoading] = useState(false);
   const [konfirmasiHapus, setKonfirmasiHapus] = useState(false);
@@ -91,52 +107,53 @@ export default function UbahMotorScreen() {
   };
 
   return (
-    <ScrollView
-      style={styles.layar}
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <ScrollView ref={scrollViewRef} keyboardDismissMode="on-drag"
+      style={[styles.layar, { backgroundColor: colors.background }]}
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={[styles.konten, { paddingBottom: insets.bottom + 24 }]}>
-      <Text style={styles.label}>Nama motor</Text>
+      <Text style={[styles.label, { color: colors.text }]}>Nama motor</Text>
       <TextInput
         value={nama}
         onChangeText={setNama}
         placeholder="Contoh: Honda Vario 150"
-        placeholderTextColor={MotoColors.textSecondary}
-        style={styles.input}
+        placeholderTextColor={colors.textSecondary}
+        style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
       />
 
-      <Text style={styles.label}>Merek</Text>
+      <Text style={[styles.label, { color: colors.text }]}>Merek</Text>
       <TextInput
         value={merek}
         onChangeText={setMerek}
         placeholder="Contoh: Honda"
-        placeholderTextColor={MotoColors.textSecondary}
-        style={styles.input}
+        placeholderTextColor={colors.textSecondary}
+        style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
       />
 
       {/* Modul 3: daftar merek dari External API. Memilih merek mengisi kolom Merek di atas */}
       <MerekPicker merekTerpilih={merek} onPilih={setMerek} />
 
-      <Text style={styles.label}>Model (opsional)</Text>
+      <Text style={[styles.label, { color: colors.text }]}>Model (opsional)</Text>
       <TextInput
         value={model}
         onChangeText={setModel}
         placeholder="Contoh: Vario 150"
-        placeholderTextColor={MotoColors.textSecondary}
-        style={styles.input}
+        placeholderTextColor={colors.textSecondary}
+        style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
       />
 
-      <Text style={styles.label}>Kilometer saat ini</Text>
+      <Text style={[styles.label, { color: colors.text }]}>Kilometer saat ini</Text>
       <TextInput
         value={kilometer}
         onChangeText={setKilometer}
         placeholder="Contoh: 12450"
-        placeholderTextColor={MotoColors.textSecondary}
+        placeholderTextColor={colors.textSecondary}
         keyboardType="numeric"
-        style={styles.input}
+        style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
       />
 
       {pesanError !== '' && (
-        <View style={styles.kotakError}>
+        <View style={[styles.kotakError, { borderColor: colors.border }]}>
           <Text style={styles.kotakErrorText}>{pesanError}</Text>
         </View>
       )}
@@ -146,13 +163,13 @@ export default function UbahMotorScreen() {
         onPress={simpan}
         disabled={loading}>
         {loading ? (
-          <ActivityIndicator color={MotoColors.onNavy} />
+          <ActivityIndicator color={colors.onNavy} />
         ) : (
           <Text style={styles.tombolText}>Simpan Data Motor</Text>
         )}
       </Pressable>
-      <Pressable style={styles.tombolSekunder} onPress={() => router.back()} disabled={loading}>
-        <Text style={styles.tombolSekunderText}>Batal</Text>
+      <Pressable style={[styles.tombolSekunder, { backgroundColor: colors.card, borderColor: colors.border }]} onPress={() => router.back()} disabled={loading}>
+        <Text style={[styles.tombolSekunderText, { color: colors.accent }]}>Batal</Text>
       </Pressable>
       <Pressable style={styles.tombolHapus} onPress={hapus} disabled={loading}>
         <Text style={styles.tombolHapusText}>
@@ -160,13 +177,14 @@ export default function UbahMotorScreen() {
         </Text>
       </Pressable>
     </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: MotoPalette) => StyleSheet.create({
   layar: {
     flex: 1,
-    backgroundColor: MotoColors.background,
+    backgroundColor: c.background,
   },
   konten: {
     padding: 20,
@@ -175,45 +193,45 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: '600',
-    color: MotoColors.text,
+    color: c.text,
     marginBottom: -8,
   },
   input: {
     borderWidth: 1,
-    borderColor: MotoColors.border,
-    backgroundColor: MotoColors.card,
+    borderColor: c.border,
+    backgroundColor: c.card,
     borderRadius: 14,
     paddingHorizontal: 16,
     paddingVertical: 14,
     fontSize: 16,
-    color: MotoColors.text,
+    color: c.text,
   },
   kotakError: {
-    backgroundColor: StatusColors.perlu.bg,
+    backgroundColor: c.status.perlu.bg,
     borderRadius: 14,
     padding: 14,
   },
   kotakErrorText: {
-    color: StatusColors.perlu.fg,
+    color: c.status.perlu.fg,
     fontSize: 14,
     fontWeight: '600',
     lineHeight: 20,
   },
   tombol: {
-    backgroundColor: MotoColors.accent,
+    backgroundColor: c.primary,
     borderRadius: 14,
     paddingVertical: 15,
     alignItems: 'center',
   },
   tombolText: {
-    color: MotoColors.onNavy,
+    color: c.onNavy,
     fontSize: 16,
     fontWeight: '700',
   },
   tombolSekunder: {
-    backgroundColor: MotoColors.card,
+    backgroundColor: c.card,
     borderWidth: 1,
-    borderColor: MotoColors.border,
+    borderColor: c.border,
     borderRadius: 14,
     paddingVertical: 15,
     alignItems: 'center',
@@ -222,15 +240,15 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     paddingVertical: 15,
     alignItems: 'center',
-    backgroundColor: StatusColors.perlu.bg,
+    backgroundColor: c.status.perlu.bg,
   },
   tombolHapusText: {
-    color: StatusColors.perlu.fg,
+    color: c.status.perlu.fg,
     fontSize: 15,
     fontWeight: '700',
   },
   tombolSekunderText: {
-    color: MotoColors.accent,
+    color: c.accent,
     fontSize: 16,
     fontWeight: '700',
   },

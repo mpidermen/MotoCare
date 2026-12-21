@@ -1,11 +1,14 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
-import { useEffect, useState } from 'react';
+import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Keyboard,
+  KeyboardAvoidingView,
   Alert,
   Image,
   Pressable,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -14,14 +17,27 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { MotoColors, StatusColors } from '@/constants/motocare-theme';
+import { useAppTheme } from '@/context/theme-context';
 import { useMotoCare } from '@/context/motocare-context';
 import { formatKm, tanggalHariIni } from '@/data/motocare';
 import { hapusFotoServis, unggahFotoServis } from '@/services/motocare-db';
+import { type MotoPalette } from '@/constants/motocare-theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 // Halaman /tambah-servis (tampil sebagai modal). Bisa dibuka dengan /tambah-servis?jenis=...
 export default function TambahServisScreen() {
+  const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
+  const scrollViewRef = useRef<ComponentRef<typeof ScrollView>>(null);
+
+  useEffect(() => {
+    const subscription = Keyboard.addListener('keyboardDidShow', () => {
+      // Beri Android waktu menyelesaikan resize window sebelum menggulir form.
+      setTimeout(() => scrollViewRef.current?.scrollToEnd({ animated: true }), 80);
+    });
+    return () => subscription.remove();
+  }, []);
+  const { colors } = useAppTheme();
   const { motor, riwayat, aturan, tambahServis } = useMotoCare();
   const { jenis: jenisDariRoute } = useLocalSearchParams<{ jenis?: string }>();
 
@@ -140,11 +156,12 @@ export default function TambahServisScreen() {
   };
 
   return (
-    <ScrollView
-      style={styles.layar}
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <ScrollView ref={scrollViewRef} keyboardDismissMode="on-drag"
+      style={[styles.layar, { backgroundColor: colors.background }]}
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={[styles.konten, { paddingBottom: insets.bottom + 24 }]}>
-      <Text style={styles.label}>Jenis servis</Text>
+      <Text style={[styles.label, { color: colors.text }]}>Jenis servis</Text>
       <View style={styles.chipBaris}>
         {aturan.map((item) => {
           const aktif = item.jenis === jenis;
@@ -152,38 +169,38 @@ export default function TambahServisScreen() {
             <Pressable
               key={item.jenis}
               onPress={() => setJenis(item.jenis)}
-              style={[styles.chip, aktif && styles.chipAktif]}>
-              <Text style={[styles.chipText, aktif && styles.chipTextAktif]}>{item.jenis}</Text>
+              style={[styles.chip, { backgroundColor: aktif ? colors.primary : colors.card, borderColor: aktif ? colors.primary : colors.border }]}>
+              <Text style={[styles.chipText, { color: aktif ? colors.onNavy : colors.text }]}>{item.jenis}</Text>
             </Pressable>
           );
         })}
       </View>
 
-      <Text style={styles.label}>Kilometer saat servis</Text>
+      <Text style={[styles.label, { color: colors.text }]}>Kilometer saat servis</Text>
       <TextInput
         value={kilometer}
         onChangeText={setKilometer}
         placeholder={`Kosongkan untuk ${formatKm(motor.kilometerSaatIni)} km`}
-        placeholderTextColor={MotoColors.textSecondary}
+        placeholderTextColor={colors.textSecondary}
         keyboardType="numeric"
-        style={styles.input}
+        style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
       />
 
-      <Text style={styles.label}>Catatan (opsional)</Text>
+      <Text style={[styles.label, { color: colors.text }]}>Catatan (opsional)</Text>
       <TextInput
         value={catatan}
         onChangeText={setCatatan}
         placeholder="Contoh: ganti oli 0,8 liter"
-        placeholderTextColor={MotoColors.textSecondary}
-        style={styles.input}
+        placeholderTextColor={colors.textSecondary}
+        style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
       />
 
-      <Text style={styles.label}>Foto dokumentasi servis (opsional)</Text>
+      <Text style={[styles.label, { color: colors.text }]}>Foto dokumentasi servis (opsional)</Text>
       <View style={styles.fotoAksi}>
-        <Pressable style={styles.tombolFoto} onPress={ambilFoto}>
-          <Text style={styles.tombolFotoText}>Ambil Foto</Text>
+        <Pressable style={[styles.tombolFoto, { backgroundColor: colors.accentSoft, borderColor: colors.accent }]} onPress={ambilFoto}>
+          <Text style={[styles.tombolFotoText, { color: colors.accent }]}>Ambil Foto</Text>
         </Pressable>
-        <Pressable style={styles.tombolFoto} onPress={pilihDariGaleri}>
+        <Pressable style={[styles.tombolFoto, { backgroundColor: colors.accentSoft, borderColor: colors.accent }]} onPress={pilihDariGaleri}>
           <Text style={styles.tombolFotoText}>Pilih dari Galeri</Text>
         </Pressable>
       </View>
@@ -196,7 +213,7 @@ export default function TambahServisScreen() {
         </View>
       )}
 
-      <Text style={styles.info}>
+      <Text style={[styles.info, { color: colors.textSecondary }]}>
         {kmTerakhirJenis > 0
           ? `Isi antara ${formatKm(kmTerakhirJenis)} km (${jenis} terakhir) dan ${formatKm(motor.kilometerSaatIni)} km (kilometer saat ini). `
           : ''}
@@ -214,22 +231,23 @@ export default function TambahServisScreen() {
         onPress={simpan}
         disabled={loading}>
         {loading ? (
-          <ActivityIndicator color={MotoColors.onNavy} />
+          <ActivityIndicator color={colors.onNavy} />
         ) : (
           <Text style={styles.tombolText}>Simpan Servis</Text>
         )}
       </Pressable>
-      <Pressable style={styles.tombolSekunder} onPress={() => router.back()}>
-        <Text style={styles.tombolSekunderText}>Batal</Text>
+      <Pressable style={[styles.tombolSekunder, { backgroundColor: colors.card, borderColor: colors.border }]} onPress={() => router.back()}>
+        <Text style={[styles.tombolSekunderText, { color: colors.accent }]}>Batal</Text>
       </Pressable>
     </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: MotoPalette) => StyleSheet.create({
   layar: {
     flex: 1,
-    backgroundColor: MotoColors.background,
+    backgroundColor: c.background,
   },
   konten: {
     padding: 20,
@@ -238,7 +256,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: '600',
-    color: MotoColors.text,
+    color: c.text,
     marginBottom: -8,
   },
   chipBaris: {
@@ -250,31 +268,31 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 9,
     borderRadius: 999,
-    backgroundColor: MotoColors.card,
+    backgroundColor: c.card,
     borderWidth: 1,
-    borderColor: MotoColors.border,
+    borderColor: c.border,
   },
   chipAktif: {
-    backgroundColor: MotoColors.accent,
-    borderColor: MotoColors.accent,
+    backgroundColor: c.primary,
+    borderColor: c.accent,
   },
   chipText: {
     fontSize: 14,
     fontWeight: '600',
-    color: MotoColors.text,
+    color: c.text,
   },
   chipTextAktif: {
-    color: MotoColors.onNavy,
+    color: c.onNavy,
   },
   input: {
     borderWidth: 1,
-    borderColor: MotoColors.border,
-    backgroundColor: MotoColors.card,
+    borderColor: c.border,
+    backgroundColor: c.card,
     borderRadius: 14,
     paddingHorizontal: 16,
     paddingVertical: 14,
     fontSize: 16,
-    color: MotoColors.text,
+    color: c.text,
   },
   fotoAksi: {
     flexDirection: 'row',
@@ -283,14 +301,14 @@ const styles = StyleSheet.create({
   tombolFoto: {
     flex: 1,
     borderWidth: 1,
-    borderColor: MotoColors.accent,
+    borderColor: c.accent,
     borderRadius: 12,
     paddingVertical: 13,
     alignItems: 'center',
-    backgroundColor: MotoColors.accentSoft,
+    backgroundColor: c.accentSoft,
   },
   tombolFotoText: {
-    color: MotoColors.accent,
+    color: c.accent,
     fontWeight: '700',
     fontSize: 13,
   },
@@ -302,54 +320,54 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 210,
     borderRadius: 14,
-    backgroundColor: MotoColors.border,
+    backgroundColor: c.border,
   },
   hapusFoto: {
     paddingVertical: 8,
     paddingHorizontal: 12,
     borderRadius: 10,
-    backgroundColor: StatusColors.perlu.bg,
+    backgroundColor: c.status.perlu.bg,
   },
   hapusFotoText: {
-    color: StatusColors.perlu.fg,
+    color: c.status.perlu.fg,
     fontWeight: '700',
   },
   kotakError: {
-    backgroundColor: StatusColors.perlu.bg,
+    backgroundColor: c.status.perlu.bg,
     borderRadius: 14,
     padding: 14,
   },
   kotakErrorText: {
-    color: StatusColors.perlu.fg,
+    color: c.status.perlu.fg,
     fontSize: 14,
     fontWeight: '600',
     lineHeight: 20,
   },
   info: {
     fontSize: 13,
-    color: MotoColors.textSecondary,
+    color: c.textSecondary,
   },
   tombol: {
-    backgroundColor: MotoColors.accent,
+    backgroundColor: c.primary,
     borderRadius: 14,
     paddingVertical: 15,
     alignItems: 'center',
   },
   tombolText: {
-    color: MotoColors.onNavy,
+    color: c.onNavy,
     fontSize: 16,
     fontWeight: '700',
   },
   tombolSekunder: {
-    backgroundColor: MotoColors.card,
+    backgroundColor: c.card,
     borderWidth: 1,
-    borderColor: MotoColors.border,
+    borderColor: c.border,
     borderRadius: 14,
     paddingVertical: 15,
     alignItems: 'center',
   },
   tombolSekunderText: {
-    color: MotoColors.accent,
+    color: c.accent,
     fontSize: 16,
     fontWeight: '700',
   },

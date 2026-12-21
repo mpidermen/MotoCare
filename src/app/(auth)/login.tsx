@@ -1,13 +1,15 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { useAppTheme } from '@/context/theme-context';
 import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
 
-import { AuthLayout, formStyles as s } from '@/components/motocare/auth-layout';
-import { MotoColors } from '@/constants/motocare-theme';
+import { AuthLayout, useFormStyles } from '@/components/motocare/auth-layout';
 import { masuk, validasiEmail, validasiPassword } from '@/services/auth-service';
 
 // Halaman /login. Kalau berhasil masuk, route guard di _layout.tsx otomatis mengarahkan ke dashboard.
 export default function LoginScreen() {
+  const { colors } = useAppTheme();
+  const s = useFormStyles();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -40,7 +42,7 @@ export default function LoginScreen() {
         value={email}
         onChangeText={setEmail}
         placeholder="nama@email.com"
-        placeholderTextColor={MotoColors.textSecondary}
+        placeholderTextColor={colors.placeholder}
         keyboardType="email-address"
         autoCapitalize="none"
         autoCorrect={false}
@@ -53,7 +55,7 @@ export default function LoginScreen() {
         value={password}
         onChangeText={setPassword}
         placeholder="Minimal 6 karakter"
-        placeholderTextColor={MotoColors.textSecondary}
+        placeholderTextColor={colors.placeholder}
         secureTextEntry
         autoCapitalize="none"
         autoCorrect={false}
@@ -73,7 +75,7 @@ export default function LoginScreen() {
         onPress={kirim}
         disabled={loading}>
         {loading ? (
-          <ActivityIndicator color={MotoColors.onNavy} />
+          <ActivityIndicator color={colors.onPrimary} />
         ) : (
           <Text style={s.tombolText}>Masuk</Text>
         )}

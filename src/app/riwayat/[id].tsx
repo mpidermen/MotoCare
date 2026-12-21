@@ -3,15 +3,19 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAppTheme } from '@/context/theme-context';
 
-import { CardShadow, MotoColors, StatusColors } from '@/constants/motocare-theme';
 import { useMotoCare } from '@/context/motocare-context';
 import { cariIkon, formatKm, formatTanggal, hitungJarakSejakServis } from '@/data/motocare';
 import { ambilUrlFotoServis } from '@/services/motocare-db';
+import { cardShadow, type MotoPalette } from '@/constants/motocare-theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 // Dynamic route: /riwayat/1, /riwayat/2, dst. Nilai id diambil dari URL.
 export default function DetailServisScreen() {
+  const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
+  const { colors } = useAppTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { motor, riwayat, hapusServis } = useMotoCare();
   const [konfirmasiHapus, setKonfirmasiHapus] = useState(false);
@@ -74,8 +78,8 @@ export default function DetailServisScreen() {
   // Saat sedang menghapus, data sudah hilang dari daftar: tampilkan spinner (bukan "tidak ditemukan")
   if (!servis && menghapus) {
     return (
-      <View style={styles.kosong}>
-        <ActivityIndicator color={MotoColors.accent} />
+      <View style={[styles.kosong, { backgroundColor: colors.background }]}>
+        <ActivityIndicator color={colors.accent} />
       </View>
     );
   }
@@ -83,8 +87,8 @@ export default function DetailServisScreen() {
   if (!servis) {
     return (
       <View style={styles.kosong}>
-        <Text style={styles.kosongJudul}>Data servis tidak ditemukan</Text>
-        <Pressable style={styles.tombol} onPress={kembali}>
+        <Text style={[styles.kosongJudul, { color: colors.textSecondary }]}>Data servis tidak ditemukan</Text>
+        <Pressable style={[styles.tombol, { backgroundColor: colors.primary }]} onPress={kembali}>
           <Text style={styles.tombolText}>Kembali</Text>
         </Pressable>
       </View>
@@ -94,45 +98,45 @@ export default function DetailServisScreen() {
   const jarak = hitungJarakSejakServis(motor.kilometerSaatIni, servis);
 
   return (
-    <ScrollView
-      style={styles.layar}
+    <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
+      style={[styles.layar, { backgroundColor: colors.background }]}
       contentContainerStyle={[styles.konten, { paddingBottom: insets.bottom + 24 }]}>
       {/* Mengubah judul header sesuai jenis servis yang sedang dibuka */}
       <Stack.Screen options={{ title: servis.jenis }} />
 
-      <View style={styles.card}>
-        <View style={styles.ikon}>
-          <MaterialCommunityIcons name={cariIkon(servis.jenis)} size={32} color={MotoColors.accent} />
+      <View style={[styles.card, { backgroundColor: colors.card }]} >
+        <View style={[styles.ikon, { backgroundColor: colors.accentSoft }]}>
+          <MaterialCommunityIcons name={cariIkon(servis.jenis)} size={32} color={colors.accent} />
         </View>
-        <Text style={styles.jenis}>{servis.jenis}</Text>
-        <Text style={styles.tanggal}>{formatTanggal(servis.tanggal)}</Text>
+        <Text style={[styles.jenis, { color: colors.text }]}>{servis.jenis}</Text>
+        <Text style={[styles.tanggal, { color: colors.textSecondary }]}>{formatTanggal(servis.tanggal)}</Text>
 
-        <View style={styles.baris}>
+        <View style={[styles.baris, { backgroundColor: colors.mutedSurface }]} >
           <View style={styles.info}>
-            <Text style={styles.infoLabel}>Saat servis</Text>
-            <Text style={styles.infoNilai}>{formatKm(servis.kilometer)} km</Text>
+            <Text style={[styles.infoLabel, { color: colors.textSecondary }]}>Saat servis</Text>
+            <Text style={[styles.infoNilai, { color: colors.text }]}>{formatKm(servis.kilometer)} km</Text>
           </View>
-          <View style={styles.pemisah} />
+          <View style={[styles.pemisah, { backgroundColor: colors.border }]} />
           <View style={styles.info}>
-            <Text style={styles.infoLabel}>Sejak servis</Text>
-            <Text style={styles.infoNilai}>{formatKm(jarak)} km</Text>
+            <Text style={[styles.infoLabel, { color: colors.textSecondary }]}>Sejak servis</Text>
+            <Text style={[styles.infoNilai, { color: colors.text }]}>{formatKm(jarak)} km</Text>
           </View>
         </View>
 
-        <Text style={styles.catatanLabel}>Catatan</Text>
-        <Text style={styles.catatan}>
+        <Text style={[styles.catatanLabel, { color: colors.text }]}>Catatan</Text>
+        <Text style={[styles.catatan, { color: colors.text }]}>
           {servis.catatan.length > 0 ? servis.catatan : 'Tidak ada catatan.'}
         </Text>
 
         {servis.fotoPath && (
           <View style={styles.bagianFoto}>
-            <Text style={styles.catatanLabel}>Foto Dokumentasi</Text>
+            <Text style={[styles.catatanLabel, { color: colors.text }]}>Foto Dokumentasi</Text>
             {memuatFoto ? (
-              <ActivityIndicator color={MotoColors.accent} />
+              <ActivityIndicator color={colors.accent} />
             ) : urlFoto ? (
               <Image source={{ uri: urlFoto }} style={styles.fotoDokumentasi} resizeMode="cover" />
             ) : (
-              <Text style={styles.catatan}>Foto belum dapat ditampilkan.</Text>
+              <Text style={[styles.catatan, { color: colors.text }]}>Foto belum dapat ditampilkan.</Text>
             )}
           </View>
         )}
@@ -149,15 +153,15 @@ export default function DetailServisScreen() {
       <Pressable
         style={({ pressed }) => [styles.tombolSekunder, pressed && styles.ditekan]}
         onPress={kembali}>
-        <Text style={styles.tombolSekunderText}>Kembali</Text>
+        <Text style={[styles.tombolSekunderText, { color: colors.accent }]}>Kembali</Text>
       </Pressable>
 
       {pesanError !== '' && (
-        <View style={styles.kotakError}>
+        <View style={[styles.kotakError, { borderColor: colors.border }]}>
           <Text style={styles.kotakErrorText}>{pesanError}</Text>
         </View>
       )}
-      <Pressable style={styles.tombolHapus} onPress={hapus} disabled={menghapus}>
+      <Pressable style={[styles.tombolHapus, { backgroundColor: colors.status.perlu.bg }]} onPress={hapus} disabled={menghapus}>
         <Text style={styles.tombolHapusText}>
           {konfirmasiHapus ? 'Tekan lagi untuk menghapus servis ini' : 'Hapus Servis'}
         </Text>
@@ -166,7 +170,7 @@ export default function DetailServisScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: MotoPalette) => StyleSheet.create({
   bagianFoto: {
     alignSelf: 'stretch',
     gap: 8,
@@ -176,15 +180,15 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 230,
     borderRadius: 14,
-    backgroundColor: MotoColors.border,
+    backgroundColor: c.border,
   },
   kotakError: {
-    backgroundColor: StatusColors.perlu.bg,
+    backgroundColor: c.status.perlu.bg,
     borderRadius: 14,
     padding: 14,
   },
   kotakErrorText: {
-    color: StatusColors.perlu.fg,
+    color: c.status.perlu.fg,
     fontSize: 14,
     fontWeight: '600',
   },
@@ -192,34 +196,34 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     paddingVertical: 15,
     alignItems: 'center',
-    backgroundColor: StatusColors.perlu.bg,
+    backgroundColor: c.status.perlu.bg,
   },
   tombolHapusText: {
-    color: StatusColors.perlu.fg,
+    color: c.status.perlu.fg,
     fontSize: 15,
     fontWeight: '700',
   },
   layar: {
     flex: 1,
-    backgroundColor: MotoColors.background,
+    backgroundColor: c.background,
   },
   konten: {
     padding: 20,
     gap: 16,
   },
   card: {
-    backgroundColor: MotoColors.card,
+    backgroundColor: c.card,
     borderRadius: 20,
     padding: 20,
     gap: 6,
     alignItems: 'center',
-    ...CardShadow,
+    ...cardShadow(c),
   },
   ikon: {
     width: 64,
     height: 64,
     borderRadius: 20,
-    backgroundColor: MotoColors.accentSoft,
+    backgroundColor: c.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 8,
@@ -227,19 +231,19 @@ const styles = StyleSheet.create({
   jenis: {
     fontSize: 22,
     fontWeight: '800',
-    color: MotoColors.text,
+    color: c.text,
     textAlign: 'center',
   },
   tanggal: {
     fontSize: 15,
-    color: MotoColors.textSecondary,
+    color: c.textSecondary,
     marginBottom: 12,
   },
   baris: {
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'stretch',
-    backgroundColor: MotoColors.background,
+    backgroundColor: c.background,
     borderRadius: 14,
     paddingVertical: 12,
   },
@@ -250,53 +254,53 @@ const styles = StyleSheet.create({
   },
   infoLabel: {
     fontSize: 13,
-    color: MotoColors.textSecondary,
+    color: c.textSecondary,
   },
   infoNilai: {
     fontSize: 18,
     fontWeight: '700',
-    color: MotoColors.text,
+    color: c.text,
   },
   pemisah: {
     width: 1,
     height: 32,
-    backgroundColor: MotoColors.border,
+    backgroundColor: c.border,
   },
   catatanLabel: {
     alignSelf: 'flex-start',
     fontSize: 14,
     fontWeight: '600',
-    color: MotoColors.text,
+    color: c.text,
     marginTop: 16,
   },
   catatan: {
     alignSelf: 'flex-start',
     fontSize: 15,
     lineHeight: 22,
-    color: MotoColors.text,
+    color: c.text,
   },
   tombol: {
-    backgroundColor: MotoColors.accent,
+    backgroundColor: c.primary,
     borderRadius: 14,
     paddingVertical: 15,
     paddingHorizontal: 20,
     alignItems: 'center',
   },
   tombolText: {
-    color: MotoColors.onNavy,
+    color: c.onNavy,
     fontSize: 16,
     fontWeight: '700',
   },
   tombolSekunder: {
-    backgroundColor: MotoColors.card,
+    backgroundColor: c.card,
     borderWidth: 1,
-    borderColor: MotoColors.border,
+    borderColor: c.border,
     borderRadius: 14,
     paddingVertical: 15,
     alignItems: 'center',
   },
   tombolSekunderText: {
-    color: MotoColors.accent,
+    color: c.accent,
     fontSize: 16,
     fontWeight: '700',
   },
@@ -309,10 +313,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 16,
     padding: 20,
-    backgroundColor: MotoColors.background,
+    backgroundColor: c.background,
   },
   kosongJudul: {
     fontSize: 16,
-    color: MotoColors.textSecondary,
+    color: c.textSecondary,
   },
 });
