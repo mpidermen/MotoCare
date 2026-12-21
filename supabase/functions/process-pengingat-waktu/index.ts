@@ -107,6 +107,8 @@ Deno.serve(async (req: Request) => {
           },
           channelId: "servis",
           priority: "high",
+          // Gunakan drawable kecil MotoCare yang sudah dibundel di APK Android.
+          icon: "notification_icon",
         }));
 
         const expoResponse = await fetch("https://exp.host/--/api/v2/push/send", {
