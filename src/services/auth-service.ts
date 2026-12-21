@@ -1,130 +1,131 @@
+import type { AuthError } from "@supabase/supabase-js";
 
-import type { AuthError } from '@supabase/supabase-js';
+import { supabase } from "@/lib/supabase";
+import { hapusTokenPushTerdaftar } from "@/services/notifikasi";
 
-import { supabase } from '@/lib/supabase';
-import { hapusTokenPushTerdaftar } from '@/services/notifikasi';
+function terjemahkanError(error: AuthError): string {
+  const pesan = error.message.toLowerCase();
 
-// CODELAB 3: fungsi autentikasi (Sign Up, Sign In, Sign Out) + validasi form.
+  if (pesan.includes("invalid login credentials")) {
+    return "Email atau password salah.";
+  }
 
-export const PASSWORD_MINIMAL = 6;
+  if (pesan.includes("email not confirmed")) {
+    return "Email belum dikonfirmasi.";
+  }
 
-// ---------- Validasi form ----------
+  if (pesan.includes("user already registered")) {
+    return "Email sudah terdaftar.";
+  }
 
-export function validasiNama(nama: string): string | null {
-  if (nama.trim() === '') return 'Nama wajib diisi.';
-  return null;
+  if (pesan.includes("password")) {
+    return "Password tidak memenuhi ketentuan.";
+  }
+
+  return error.message;
 }
 
 export function validasiEmail(email: string): string | null {
-  const bersih = email.trim();
+  const nilai = email.trim();
 
-  if (bersih === '') return 'Email wajib diisi.';
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(bersih)) {
-    return 'Format email tidak valid.';
+  if (!nilai) return "Email wajib diisi.";
+
+  const pola = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  if (!pola.test(nilai)) return "Format email tidak valid.";
+
+  return null;
+}
+
+export function validasiNama(nama: string): string | null {
+  if (!nama.trim()) return "Nama wajib diisi.";
+
+  if (nama.trim().length < 3) {
+    return "Nama minimal 3 karakter.";
   }
 
   return null;
 }
 
 export function validasiPassword(password: string): string | null {
-  if (password === '') return 'Kata sandi wajib diisi.';
+  if (!password) return "Password wajib diisi.";
 
-  if (password.length < PASSWORD_MINIMAL) {
-    return `Kata sandi minimal ${PASSWORD_MINIMAL} karakter.`;
+  if (password.length < 8) {
+    return "Password minimal 8 karakter.";
   }
 
   return null;
 }
 
-// ---------- Pesan error ----------
+export async function masuk(email: string, password: string) {
+  const errorEmail = validasiEmail(email);
+  if (errorEmail) throw new Error(errorEmail);
 
-function terjemahkanError(error: AuthError): string {
-  const pesan = error.message.toLowerCase();
+  const errorPassword = validasiPassword(password);
+  if (errorPassword) throw new Error(errorPassword);
 
-  if (pesan.includes('invalid login credentials')) {
-    return 'Email atau kata sandi salah.';
-  }
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: email.trim(),
+    password,
+  });
 
-  if (
-    pesan.includes('already registered') ||
-    pesan.includes('already been registered')
-  ) {
-    return 'Email ini sudah terdaftar. Silakan masuk.';
-  }
+  if (error) throw new Error(terjemahkanError(error));
 
-  if (pesan.includes('password should be at least')) {
-    return `Kata sandi minimal ${PASSWORD_MINIMAL} karakter.`;
-  }
-
-  if (pesan.includes('email not confirmed')) {
-    return 'Email belum dikonfirmasi. Cek kotak masuk email Anda.';
-  }
-
-  if (pesan.includes('rate limit') || pesan.includes('too many requests')) {
-    return 'Terlalu banyak percobaan. Coba lagi beberapa saat lagi.';
-  }
-
-  if (
-    pesan.includes('invalid email') ||
-    pesan.includes('unable to validate email')
-  ) {
-    return 'Format email tidak valid.';
-  }
-
-  if (pesan.includes('fetch') || pesan.includes('network')) {
-    return 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.';
-  }
-
-  return `Terjadi kesalahan: ${error.message}`;
+  return data;
 }
 
-// ---------- Fungsi autentikasi ----------
+export async function daftar(nama: string, email: string, password: string) {
+  const errorNama = validasiNama(nama);
+  if (errorNama) throw new Error(errorNama);
 
-export async function daftar(
-  nama: string,
-  email: string,
-  password: string,
-): Promise<boolean> {
+  const errorEmail = validasiEmail(email);
+  if (errorEmail) throw new Error(errorEmail);
+
+  const errorPassword = validasiPassword(password);
+  if (errorPassword) throw new Error(errorPassword);
+
   const { data, error } = await supabase.auth.signUp({
     email: email.trim(),
     password,
     options: {
-      data: { nama: nama.trim() },
+      data: {
+        nama: nama.trim(),
+        full_name: nama.trim(),
+      },
     },
   });
 
   if (error) throw new Error(terjemahkanError(error));
 
-  return data.session !== null;
+  return data;
 }
 
-export async function masuk(
-  email: string,
-  password: string,
-): Promise<void> {
-  const { error } = await supabase.auth.signInWithPassword({
-    email: email.trim(),
-    password,
-  });
-
-  if (error) throw new Error(terjemahkanError(error));
-}
-
-// Logout: hapus token push perangkat terlebih dahulu,
-// kemudian akhiri sesi Supabase.
 export async function keluar(): Promise<void> {
-  try {
-    await hapusTokenPushTerdaftar();
-  } catch (error) {
-    const pesan =
-      error instanceof Error ? error.message : 'Kesalahan tidak diketahui.';
+  const {
+    data: { user },
+    error: errorUser,
+  } = await supabase.auth.getUser();
 
-    throw new Error(
-      `Logout dibatalkan karena token notifikasi belum berhasil dihapus. ${pesan}`,
-    );
+  if (errorUser) {
+    throw new Error(terjemahkanError(errorUser));
+  }
+
+  if (user) {
+    try {
+      await hapusTokenPushTerdaftar(user.id);
+    } catch (error) {
+      const pesan =
+        error instanceof Error ? error.message : "Kesalahan tidak diketahui.";
+
+      throw new Error(
+        `Logout dibatalkan karena token notifikasi belum berhasil dihapus. ${pesan}`,
+      );
+    }
   }
 
   const { error } = await supabase.auth.signOut();
 
-  if (error) throw new Error(terjemahkanError(error));
+  if (error) {
+    throw new Error(terjemahkanError(error));
+  }
 }
