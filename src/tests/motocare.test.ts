@@ -114,16 +114,20 @@ describe('Unit Test Algoritma Pengingat MotoCare', () => {
     expect(cariServisTerakhir([])).toBeNull();
   });
 
-  it('TC14 - Pengingat diurutkan berdasarkan status', () => {
+  
+  it('TC14 - Pengingat diurutkan berdasarkan status dan sisa kilometer', () => {
     const daftar = [
       { jenis: 'A', status: 'aman', sisaKm: 2000 },
       { jenis: 'B', status: 'perlu', sisaKm: -100 },
-      { jenis: 'C', status: 'segera', sisaKm: 300 },
+      { jenis: 'C', status: 'perlu', sisaKm: -500 },
+      { jenis: 'D', status: 'segera', sisaKm: 300 },
+      { jenis: 'E', status: 'aman', sisaKm: 1000 },
     ] as Pengingat[];
 
     expect(urutkanPengingat(daftar).map(x => x.jenis))
-      .toEqual(['B', 'C', 'A']);
+      .toEqual(['C', 'B', 'D', 'E', 'A']);
   });
+
 
   it('TC15 - Pengurutan tidak mengubah array asli', () => {
     const daftar = [
