@@ -31,3 +31,7 @@ Jalankan migration SQL yang tersedia di `supabase/migrations` pada proyek Supaba
 - Edge Function `send-push` mengirim notifikasi ke perangkat aktif milik pengguna yang terautentikasi.
 - Edge Function `process-pengingat-waktu` memproses pengingat waktu melalui cron.
 - Push yang diterima server dicatat ke kotak masuk notifikasi pengguna.
+
+## install application
+🤖 Open this link on your Android devices (or scan the QR code) to install the app:
+https://expo.dev/accounts/mpidermen/projects/MotoCare/builds/46807798-930f-42cb-91fc-68045e43b617
